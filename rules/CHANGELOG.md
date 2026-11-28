@@ -2,6 +2,15 @@
 
 Newest first. Written by scripts/build-rules-bundle.js.
 
+## 2026.11.28
+
+Generated 2026-11-28T13:16:14.114Z.
+
+- rules: injection 11, secrets 22, pii 3, code 31
+- OFAC EVM addresses: 127
+- scam addresses: 3182
+- malicious packages: 224698 npm, 12097 PyPI (31017 pinned to specific versions, 362 withdrawn advisories excluded)
+
 ## 2026.11.27
 
 Generated 2026-11-27T14:00:20.288Z.
