@@ -5065,6 +5065,7 @@ npm	@flexmr/survey-client	0.0.0-stage,1.0.0,1.0.12,10.0.12,2.0.12,3.0.12	MAL-202
 npm	@flexmr/survey-conversation	0.0.0-stage,1.0.0,1.0.12,10.0.12,2.0.12,3.0.12	MAL-2026-17899
 npm	@flexmr/ui	99.99.99	MAL-2026-17879
 npm	@flexmr/utils	0.0.0-stage,1.0.0,1.0.12,10.0.12,2.0.12,3.0.12	MAL-2026-17888
+npm	@fliaping/cranibox-desktop-win32-x64	1.2.2-dev.383	MAL-2026-21131
 npm	@flight-common/components	1.2.9213	MAL-2025-42122
 npm	@flight-common/models	1.2.9213	MAL-2025-42123
 npm	@flight-common/services	1.2.9213	MAL-2025-42124
@@ -12363,6 +12364,7 @@ npm	@transcarent/foundation	*	MAL-2024-7920
 npm	@transmit-security/rbac	4.1.0	MAL-2025-782
 npm	@transmit-security/ui	3.8.6,3.8.8	MAL-2025-1701
 npm	@trashcore/baileys	4.0.0,4.0.1,4.0.2,4.0.5,4.0.6,4.0.7,4.0.8,4.0.9,4.1.0,4.1.1,4.1.2,4.1.3,4.1.4,4.1.5,4.1.6,4.1.7,4.1.8,4.1.9,4.2.0,4.2.1,4.2.2,4.2.3,4.2.4,4.2.5,4.2.6,4.2.7	MAL-2026-18905
+npm	@travaxis/travaxis-motion-engine	*	MAL-2026-21145
 npm	@trefox/sleekshop-js	0.1.6	MAL-2025-191058
 npm	@trein/puik	*	MAL-2023-68
 npm	@trein/puik-experimental	*	MAL-2023-69
@@ -54907,6 +54909,7 @@ npm	demo-npm	*	MAL-2025-18272
 npm	demo-npm-dmm	*	MAL-2025-18273
 npm	demo-pet-store	2.0.1,2.0.2	MAL-2025-48559
 npm	demo-pipelinetest	*	MAL-2026-1219
+npm	demo-pkg-e2e	1.0.0	MAL-2026-21130
 npm	demo-resources	5.5.1	MAL-2024-11165
 npm	demo-saas	1.0.0	MAL-2023-8418
 npm	demo-sridhar.com	*	MAL-2024-1508
@@ -61259,6 +61262,7 @@ npm	dowload_ebok_12_dias_para_atualizar_sua_vida_by_tiago_brunet_m123o	*	MAL-202
 npm	dowload_ebok_14_la_autobiografia_by_johan_cruyff_8x4mz	*	MAL-2026-19298
 npm	dowload_ebok_160_questions_on_the_kabbalah_by_raphael_afilalo_i85ul	*	MAL-2026-19299
 npm	dowload_ebok_1917_une_passion_russe_by_max_gallo_d2xeh	*	MAL-2025-47476
+npm	dowload_ebok_1999_aftensang_by_gunnar_staalesen_7zfmh	*	MAL-2026-21135
 npm	dowload_ebok_1_and_2_thessalonians_by_andy_johnson_7yj6d	*	MAL-2026-19671
 npm	dowload_ebok_21_ways_to_increase_employee_engagement_by_pat_heydlauff_bcp71	*	MAL-2026-19300
 npm	dowload_ebok_5_histoires_de_petit_ours_brun_les_loisirs_by_marie_aubinais_daniele_bour_1ed5t	*	MAL-2026-19301
@@ -61321,6 +61325,7 @@ npm	dowload_ebok_blood_kissed_by_keri_arthur_jewbt	*	MAL-2026-19688
 npm	dowload_ebok_body_of_water_by_chris_dombrowski_gyjxr	*	MAL-2026-19329
 npm	dowload_ebok_bound_to_surrender_a_doms_of_genesis_novella_by_jenna_jacob_qisab	*	MAL-2026-19689
 npm	dowload_ebok_bound_todliche_erinnerung_by_cynthia_eden_xnw3s	*	MAL-2026-19330
+npm	dowload_ebok_brave_by_adele_bellis_0387y	*	MAL-2026-21136
 npm	dowload_ebok_bread_toast_crumbs_by_alexandra_stafford_31rd1	*	MAL-2026-19331
 npm	dowload_ebok_built_on_bones_by_brenna_hassett_zr43f	*	MAL-2026-19332
 npm	dowload_ebok_c_programmieren_lernen_fur_dummies_by_dan_gookin_obrev	*	MAL-2026-19690
@@ -61393,6 +61398,7 @@ npm	dowload_ebok_det_fjerde_offeret_by_erica_spindler_wo3hj	*	MAL-2026-19366
 npm	dowload_ebok_detalles_que_enamoran_by_david_gomez_1plm1	*	MAL-2026-19716
 npm	dowload_ebok_diario_das_coincidencias_by_joao_anzanello_carrascoza_x02yl	*	MAL-2026-19268
 npm	dowload_ebok_diario_de_uma_vegana_by_alana_rox_x1fm3	*	MAL-2026-19717
+npm	dowload_ebok_diario_do_amor_inteligente_by_renato_cardoso_cristiane_cardoso_937jf	*	MAL-2026-21137
 npm	dowload_ebok_die_abenteuer_des_huckleberry_finn_by_mark_twain_fluwc	*	MAL-2026-19367
 npm	dowload_ebok_die_auserwahlten_phase_null_by_james_dashner_11nzl	*	MAL-2026-19368
 npm	dowload_ebok_die_din_en_iso_9001_2015_verstehen_by_simone_brugger_gebhardt_dg4ii	*	MAL-2026-19718
@@ -61421,6 +61427,7 @@ npm	dowload_ebok_ecchi_gallery_by_takumi_kobayashi_c8fuf	*	MAL-2026-19730
 npm	dowload_ebok_ei_ei_by_marten_toonder_hefgk	*	MAL-2026-19379
 npm	dowload_ebok_eindspel_by_tom_clancy_peter_telep_6fkd5	*	MAL-2026-19380
 npm	dowload_ebok_eine_insel_im_roten_meer_by_thomas_a_seidel_wolfgang_ratzmann_y0yn1	*	MAL-2026-19381
+npm	dowload_ebok_el_arte_de_respirar_by_danny_penman_iv1rw	*	MAL-2026-21138
 npm	dowload_ebok_el_cid_by_jose_luis_corral_gimo4	*	MAL-2026-19382
 npm	dowload_ebok_el_comisario_bordelli_by_marco_vichi_a2qx7	*	MAL-2026-19383
 npm	dowload_ebok_el_compromiso_de_ana_by_corin_tellado_jia6w	*	MAL-2026-19384
@@ -61596,6 +61603,7 @@ npm	dowload_ebok_la_grande_fuga_by_susan_elizabeth_phillips_hmdt8	*	MAL-2026-194
 npm	dowload_ebok_la_guerra_de_los_seis_dias_by_50minutos_es_2drav	*	MAL-2026-19483
 npm	dowload_ebok_la_historia_universal_en_100_preguntas_by_luis_e_inigo_fernandez_0w097	*	MAL-2026-19062
 npm	dowload_ebok_la_huitieme_vibration_by_carlo_lucarelli_fa21i	*	MAL-2026-19251
+npm	dowload_ebok_la_lumiere_vous_va_si_bien_by_rebecca_campbell_ts28u	*	MAL-2026-21139
 npm	dowload_ebok_la_maitrise_de_l_amour_by_don_miguel_ruiz_dg9x9	*	MAL-2026-19484
 npm	dowload_ebok_la_noble_ladrona_serie_chadwick_1_by_mariam_orazal_sou2o	*	MAL-2026-19485
 npm	dowload_ebok_la_preghiera_che_guarisce_by_alexis_carrel_3kfx8	*	MAL-2026-19486
@@ -61670,6 +61678,7 @@ npm	dowload_ebok_maximiliano_emperador_de_mexico_by_carlos_tello_diaz_ql02i	*	MA
 npm	dowload_ebok_mein_fur_immer_by_b_h_bartsch_jjche	*	MAL-2026-19064
 npm	dowload_ebok_meisjesherinneringen_by_annie_ernaux_xpnqe	*	MAL-2026-19804
 npm	dowload_ebok_mejora_la_eficacia_de_tus_reuniones_by_50minutos_foe2n	*	MAL-2026-19517
+npm	dowload_ebok_memory_man_by_david_baldacci_w55ze	*	MAL-2026-21140
 npm	dowload_ebok_menschliche_kommunikation_by_paul_watzlawick_janet_h_beavin_don_d_jackson_tk48o	*	MAL-2026-19518
 npm	dowload_ebok_mettici_il_cuore_by_antonino_cannavacciuolo_ihq7u	*	MAL-2026-19805
 npm	dowload_ebok_mi_bipolaridad_y_sus_maremotos_by_catalina_gallo_8f5ae	*	MAL-2026-19519
@@ -61707,6 +61716,7 @@ npm	dowload_ebok_on_the_fourfold_root_of_the_principle_of_suffici_a_by_arthur_sc
 npm	dowload_ebok_once_a_hero_by_raine_cantrell_y5qct	*	MAL-2026-19816
 npm	dowload_ebok_one_piece_79_by_eiichiro_oda_mbvhw	*	MAL-2026-19537
 npm	dowload_ebok_one_piece_edition_originale_tome_45_by_eiichiro_oda_54inu	*	MAL-2026-19538
+npm	dowload_ebok_one_piece_edition_originale_tome_46_by_eiichiro_oda_nm7bl	*	MAL-2026-21141
 npm	dowload_ebok_one_piece_edition_originale_tome_49_by_eiichiro_oda_gsx5i	*	MAL-2026-19280
 npm	dowload_ebok_one_punch_man_vol_11_by_one_dk86i	*	MAL-2025-47479
 npm	dowload_ebok_oranges_by_john_mcphee_6dfq3	*	MAL-2026-19539
@@ -61742,6 +61752,7 @@ npm	dowload_ebok_quand_la_mediumnite_s_impose_le_temoignage_bo_by_florence_huber
 npm	dowload_ebok_quatre_filles_et_un_chateau_by_julia_quinn_eloisa_james_connie_brockway_f74qd	*	MAL-2026-19557
 npm	dowload_ebok_quem_perdoa_liberta_by_wanderley_oliveira_f5dmd	*	MAL-2026-19558
 npm	dowload_ebok_quicken_2017_the_complete_beginners_guide_by_gack_davidson_fxl3y	*	MAL-2026-20367
+npm	dowload_ebok_quien_domina_el_mundo_by_noam_chomsky_vbwee	*	MAL-2026-21142
 npm	dowload_ebok_quien_manda_aqui_by_felipe_gonzalez_gerson_damiani_jose_fernandez_a_63oo3	*	MAL-2026-19826
 npm	dowload_ebok_ragdoll_dein_letzter_tag_by_daniel_cole_hbs5n	*	MAL-2026-19559
 npm	dowload_ebok_ramcharitmanas_by_tulsidas_1ad93	*	MAL-2026-19560
@@ -61897,6 +61908,7 @@ npm	dowload_ebok_the_way_of_the_strangers_by_graeme_wood_wsep5	*	MAL-2026-19885
 npm	dowload_ebok_the_way_of_the_superior_man_by_david_deida_df8yi	*	MAL-2026-19886
 npm	dowload_ebok_the_wheel_of_health_the_secret_path_of_hunza_by_g_t_wrench_12f10	*	MAL-2026-19627
 npm	dowload_ebok_the_white_rabbit_chronicles_by_gena_showalter_zri68	*	MAL-2026-19628
+npm	dowload_ebok_the_wicked_horse_1_wicked_fall_by_sawyer_bennett_pr7v6	*	MAL-2026-21143
 npm	dowload_ebok_the_world_as_will_and_representation_by_arthur_schopenhauer_yrs4w	*	MAL-2026-19887
 npm	dowload_ebok_the_wrong_side_of_goodbye_by_michael_connelly_ecur8	*	MAL-2026-20447
 npm	dowload_ebok_theraband_by_thorsten_tschirner_edp0s	*	MAL-2026-19629
@@ -73748,6 +73760,7 @@ npm	farout-sync-regulus-node-config	*	MAL-2025-142426
 npm	farout-tethys-antares-koa	*	MAL-2025-142427
 npm	farout-vega-vulcan-rollup	*	MAL-2025-142428
 npm	farout-yonder-convict-iota	*	MAL-2025-142429
+npm	farplotzy	0.1.0,1.0.1	MAL-2026-21129
 npm	farwolf	*	MAL-2025-20232
 npm	fas_elbridge_server	*	MAL-2023-8339
 npm	fascinating-blush-gecko	*	MAL-2025-68250
@@ -206206,6 +206219,7 @@ npm	veldora	1.0.1	MAL-2026-11018
 npm	veli5631	*	MAL-2025-71426
 npm	vell	*	MAL-2025-38192
 npm	vellent	*	MAL-2025-38193
+npm	velnoric-schema-weaver	*	MAL-2026-21146
 npm	velo-docs	*	MAL-2022-6902
 npm	velo-external-database-adapter	47.47.48,48.47.48	MAL-2023-933
 npm	velocity_0cwg7_h1n7q_blossom	*	MAL-2025-38194
@@ -225306,6 +225320,8 @@ pypi	apiclear	0.1	MAL-2024-4771
 pypi	apicolors-advanced	0.1.0	MAL-2024-4772
 pypi	apihypixel	1.0.5,1.0.6,1.0.7	MAL-2024-4773
 pypi	apilogicserver	14.5.0	MAL-2025-3929
+pypi	apimpact	1.0.0,1.0.1,1.0.2	MAL-2026-21153
+pypi	apimpact-sync	1.0.0,1.0.1,1.0.2	MAL-2026-21156
 pypi	apkeep	0.1.0,1.0.1	MAL-2026-3431
 pypi	apndas	*	MAL-2023-1585
 pypi	appetize-cli	1.0.0	MAL-2024-9941
@@ -225504,6 +225520,7 @@ pypi	barcodeqrgen	1.0.3	MAL-2023-1355
 pypi	base-local-planner	0.0.0,1.11.6	MAL-2026-621
 pypi	bash8	0.0.0,1.0.0	MAL-2026-5768
 pypi	basic-arithmetics	1.0.0	MAL-2024-12214
+pypi	basic-crypt	1.5.2,1.5.3,1.5.4	MAL-2026-21149
 pypi	batch-shipyard	99.0.0	MAL-2026-2174
 pypi	batchran	912.6	MAL-2024-10445
 pypi	batchspar	0.1.0	MAL-2026-18135
@@ -226158,6 +226175,7 @@ pypi	collorama	*	MAL-2023-1688
 pypi	coloama	*	MAL-2023-1689
 pypi	coloarma	*	MAL-2023-1690
 pypi	colomara	1.0.0	MAL-2024-4913
+pypi	colook	1.1.3	MAL-2026-21150
 pypi	coloorama	*	MAL-2023-1691
 pypi	colopym2	0.0.1	MAL-2024-4914
 pypi	color-animated	2.8	MAL-2024-4915
@@ -226280,6 +226298,7 @@ pypi	compute-st-speed	0.1	MAL-2025-191703
 pypi	computestpspeedcomp	0.3,0.4,0.5,0.6,0.7	MAL-2025-191704
 pypi	computestpspeedcompcomp	0.5	MAL-2025-191705
 pypi	conda-package-handling111	3.0.0	MAL-2025-41639
+pypi	confext	0.7.2	MAL-2026-21147
 pypi	config-toolkit	1.0.11	MAL-2026-855
 pypi	config4py	0.0.1,0.0.16,0.0.18,0.0.2,0.0.20,0.0.21,0.0.3,0.0.4,0.0.5	MAL-2025-41640
 pypi	confighub	7.0.1,7.0.2	MAL-2026-6752
@@ -228397,6 +228416,7 @@ pypi	gigl-core	0.3.1	MAL-2026-5811
 pypi	giitpython	*	MAL-2023-1855
 pypi	giptython	*	MAL-2023-1856
 pypi	gipython	*	MAL-2023-1857
+pypi	git-apple-llvm	0.0.0,0.1.0	MAL-2026-21144
 pypi	git-config-sync	0.1.0,0.1.1	MAL-2026-4273
 pypi	giteegit	1.0.0,1.0.1,1.0.4,1.0.5	MAL-2025-191739
 pypi	gitppython	*	MAL-2023-1858
@@ -230205,6 +230225,7 @@ pypi	magicwolf	1.1.8,1.1.9,1.2.0,1.2.1	MAL-2026-898
 pypi	magique	0.6.8,0.6.9	MAL-2026-5296
 pypi	magique-ai	0.4.4,0.4.5	MAL-2026-5294
 pypi	magtape	0.3.0	MAL-2026-2240
+pypi	mailreader	2.7.1,2.7.2	MAL-2026-21148
 pypi	mainx	0.1,0.4,0.5,0.6,0.7,0.8,0.9,1,1.0	MAL-2025-6540
 pypi	maiter	1.0	MAL-2024-5342
 pypi	make-helper	0.1.0,0.1.1	MAL-2026-10991
@@ -231984,6 +232005,7 @@ pypi	py-osintultraad	*	MAL-2023-5387
 pypi	py-osintvirtualgui	*	MAL-2023-5388
 pypi	py-osintvirtualload	*	MAL-2023-5389
 pypi	py-osintvisa	*	MAL-2023-5390
+pypi	py-parsedecode	3.3.4	MAL-2026-21157
 pypi	py-paypalcandyping	*	MAL-2023-5391
 pypi	py-paypalgetmine	*	MAL-2023-5392
 pypi	py-paypalgetultra	*	MAL-2023-5393
@@ -232684,6 +232706,7 @@ pypi	pypackagehelp	1.0.0	MAL-2024-5756
 pypi	pypackagescraper	0.9.0	MAL-2024-5757
 pypi	pypackagescraping	1.0.0,1.1.0	MAL-2024-5758
 pypi	pypackscraper	1.0.4,1.0.5,1.0.6,1.1.0	MAL-2024-10120
+pypi	pyparserdecode	3.3.3,3.3.4	MAL-2026-21154
 pypi	pypdf-fork	6.10.2,6.10.3	MAL-2026-2999
 pypi	pypep	*	MAL-2023-5795
 pypi	pyphetools	0.9.120	MAL-2026-5324
@@ -233065,6 +233088,7 @@ pypi	rak-lab-yoav-orca-zrktd2cp5hjmo4x7	9.9.9	MAL-2026-16241
 pypi	raknet-testing-package	0.0.1,0.0.2,0.0.3,0.0.4,0.0.5,0.0.6	MAL-2025-41729
 pypi	raknet-testing-package2	0.0.1,0.0.2,0.0.3	MAL-2025-41730
 pypi	ramad	*	MAL-2023-5836
+pypi	ramap	1.0.0	MAL-2026-21152
 pypi	ramcandy	*	MAL-2023-5837
 pypi	ramcc	*	MAL-2023-5838
 pypi	ramcontrol	*	MAL-2023-5839
@@ -235197,6 +235221,7 @@ pypi	terminalgui	1.1,1.2	MAL-2024-6104
 pypi	termncolor	3.1.0	MAL-2025-47454
 pypi	terraform-binary-wheel	0.0.1	MAL-2025-6599
 pypi	terraformness	99.99.99	MAL-2024-11719
+pypi	tesec	2.7.0	MAL-2026-21151
 pypi	tesnorflow	*	MAL-2023-2311
 pypi	tesorflow	*	MAL-2023-2312
 pypi	tessivatts	0.1.0	MAL-2026-18148
