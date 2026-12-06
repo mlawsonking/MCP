@@ -10440,7 +10440,7 @@ npm	@quantixfinance/token	1.0.0	MAL-2026-15854
 npm	@quantixfinance/tron	1.0.0	MAL-2026-15855
 npm	@quantixfinance/ui	1.0.0	MAL-2026-15856
 npm	@quantixfinance/wallet	1.0.0	MAL-2026-15857
-npm	@querying/sneaky-win32-x64	0.5.15	MAL-2026-21002
+npm	@querying/sneaky-win32-x64	0.5.14,0.5.15	MAL-2026-21002
 npm	@quick-start-soft/quick-document-translator	1.4.2511142126	MAL-2025-190819
 npm	@quick-start-soft/quick-git-clean-markdown	1.4.2511142126	MAL-2025-190820
 npm	@quick-start-soft/quick-markdown	1.4.2511142126	MAL-2025-190821
@@ -13462,7 +13462,7 @@ npm	@zaip-ai/cli	6.4.0,6.5.0,7.0.0,7.1.0,7.10.0,7.11.0,7.12.0,7.13.0,7.14.0,7.2.
 npm	@zaka13/thing	1.0.0	MAL-2026-16200
 npm	@zaka13/zakasite	*	MAL-2026-17810
 npm	@zakhaevv/envai	*	MAL-2026-1172
-npm	@zakir300408/wechat-companion	0.1.0	MAL-2026-20133
+npm	@zakir300408/wechat-companion	0.1.0,0.2.0	MAL-2026-20133
 npm	@zalastax/nolb-_-	*	MAL-2025-9712
 npm	@zalastax/nolb-_0	*	MAL-2025-9713
 npm	@zalastax/nolb-__	*	MAL-2025-9714
@@ -106121,6 +106121,7 @@ npm	kahanmpi	*	MAL-2025-24160
 npm	kahoot-wp	10.99.9	MAL-2024-8779
 npm	kaiko-adapter	*	MAL-2022-4094
 npm	kaileys	*	MAL-2026-20779
+npm	kairo-bail-f3	7.0.0-rc13	MAL-2026-21159
 npm	kaisarameen	*	MAL-2025-171433
 npm	kaisarazeshem	*	MAL-2025-171434
 npm	kaitlynrivera	*	MAL-2025-171435
@@ -216559,6 +216560,7 @@ npm	wynk_data_module	*	MAL-2025-39540
 npm	wynn-and-encore	1.0.0,100.0.5	MAL-2024-11503
 npm	wynston	*	MAL-2025-39541
 npm	wyrj3i	*	MAL-2026-18577
+npm	wyverent	99.0.0	MAL-2026-21160
 npm	wzdui	1.0.0,1.9.9,10.9.9,11.9.9,12.9.9,13.9.9,14.9.9,2.9.9,3.9.9,4.9.9,5.9.9,6.9.9,7.9.9,8.9.9,9.9.9	MAL-2025-2722
 npm	wzkbyd-devapp	*	MAL-2025-111047
 npm	wzlsfhxyaqgrnptc	*	MAL-2025-39542
@@ -226292,6 +226294,7 @@ pypi	compilecls	1.0.0,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6	MAL-2024-4990
 pypi	compose-rl	99.0.0	MAL-2026-2145
 pypi	composer-dev	9.9.9	MAL-2026-1987
 pypi	compresai	94.6	MAL-2024-10637
+pypi	compress-template	0.4.6	MAL-2026-21158
 pypi	compressa	94.6	MAL-2024-10638
 pypi	compressi	94.6	MAL-2024-10639
 pypi	compute-st-speed	0.1	MAL-2025-191703
