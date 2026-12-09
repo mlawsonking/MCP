@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "version": "2026.12.08",
- "generated": "2026-12-08T15:41:54.714Z",
+ "version": "2026.12.09",
+ "generated": "2026-12-09T18:03:24.021Z",
  "bytes": 273799,
- "sha256": "5b6c57d50b8b65c5ceaeee9b90192eac308732a0b2262a3a9d1937fa65165e25",
+ "sha256": "fa30a598eb8780f5747c05c3329cc35d9280136026f65dcc23761601755ae03f",
  "url": "https://raw.githubusercontent.com/mlawsonking/MCP/main/rules/bundle.json",
- "signature": "Ywn+ZrEBPn+GFXjtiUW5SPqzVb8G1gEiSa6mmSZy/USy+3eChBWoUr28LNJIO+iQ9rie+vhk6sUSb9khVaKvDg==",
+ "signature": "bdvoVs/judYSFYk4ZkiVK7QhnKbHSADWzpBV8HNxLd9L17Ax/t+RuV9HLAwaDvZLOnvmeU5LRnBmlzB90guiAw==",
  "notes": "all sources refreshed",
  "counts": {
   "injection": 11,
@@ -14,14 +14,14 @@
   "code": 31,
   "ofac_addresses": 127,
   "scam_addresses": 3182,
-  "malicious_packages": 237636
+  "malicious_packages": 237762
  },
  "sources": [
   {
    "id": "ethereum-lists-darklist",
    "ok": true,
    "url": "https://raw.githubusercontent.com/MyEtherWallet/ethereum-lists/master/src/addresses/addresses-darklist.json",
-   "fetched": "2026-12-08",
+   "fetched": "2026-12-09",
    "age_days": 0,
    "note": ""
   },
@@ -29,7 +29,7 @@
    "id": "ofac-evm",
    "ok": true,
    "url": "https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_*.txt",
-   "fetched": "2026-12-08",
+   "fetched": "2026-12-09",
    "age_days": 0,
    "note": ""
   },
@@ -37,7 +37,7 @@
    "id": "osv-npm",
    "ok": true,
    "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip",
-   "fetched": "2026-12-08",
+   "fetched": "2026-12-09",
    "age_days": 0,
    "note": ""
   },
@@ -45,7 +45,7 @@
    "id": "osv-pypi",
    "ok": true,
    "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip",
-   "fetched": "2026-12-08",
+   "fetched": "2026-12-09",
    "age_days": 0,
    "note": ""
   },
@@ -53,14 +53,14 @@
    "id": "scamsniffer-blacklist",
    "ok": true,
    "url": "https://raw.githubusercontent.com/scamsniffer/scam-database/main/blacklist/address.json",
-   "fetched": "2026-12-08",
+   "fetched": "2026-12-09",
    "age_days": 0,
    "note": ""
   }
  ],
  "packages": {
   "file": "packages.tsv",
-  "bytes": 10540649,
-  "sha256": "94fe6ffaf5863b23f7a7c095f1c10c85ac926e36df4f271afacccf422f2ac1c8"
+  "bytes": 10546237,
+  "sha256": "78ccb45314c1f0dcf9880a00cef01f09a9bdb61f12f0957d325e5f400c407a78"
  }
 }
