@@ -13607,6 +13607,7 @@ npm	@yonzxofficiall/baileys	9.0.0,9.0.1	MAL-2026-18920
 npm	@yoobic/design-system	6.5.17	MAL-2025-47291
 npm	@yoobic/jpeg-camera-es6	1.0.13	MAL-2025-47225
 npm	@yoobic/yobi	8.7.53	MAL-2025-47292
+npm	@yoonseoklee/lac	1.4.2	MAL-2026-21796
 npm	@yoshinos1/npm-shell	*	MAL-2026-20000
 npm	@yotpo-platform-packages/platform-bridge	*	MAL-2025-9710
 npm	@youcanneverguessthisonereally/test-pkg	1.0.0	MAL-2026-2719
@@ -18195,6 +18196,7 @@ npm	@zapier/stubtree	0.1.2,0.1.3,0.1.4	MAL-2025-190920
 npm	@zapier/zapier-sdk	0.15.5,0.15.6,0.15.7	MAL-2025-190648
 npm	@zarafront/lib-zds	99.50.55	MAL-2024-8838
 npm	@zaxius/baileys	1.0.1	MAL-2026-18683
+npm	@zebbern/hacktricks-mcp	0.3.2,0.3.6	MAL-2026-21794
 npm	@zecho/baileys-mod	*	MAL-2026-2228
 npm	@zecho/libsignal	*	MAL-2026-2229
 npm	@zener-soft-consulting/ab-webcomponents-library	1.0.0,1.1.0,1.2.0,1.3.0	MAL-2025-3485
@@ -225938,6 +225940,7 @@ pypi	archiveact	0.0.13	MAL-2024-4774
 pypi	args-python	12.4.5,12.5.5	MAL-2024-4775
 pypi	argspython	12.5.5,12.6.5	MAL-2024-4776
 pypi	argsreq	1.1,1.2,1.3,1.5,1.6,1.7,1.8,2.0	MAL-2024-4777
+pypi	argus-fim	1.1.0,1.2.0,1.3.0	MAL-2026-21795
 pypi	ariadne-federation	1.0.0	MAL-2026-1431
 pypi	arielbogo	0.0.4	MAL-2024-11524
 pypi	aristanetworks	99.0.0	MAL-2026-2173
