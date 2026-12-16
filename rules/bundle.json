@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.16",
- "generated": "2026-12-16T00:32:31.740Z",
+ "version": "2026.12.16.1",
+ "generated": "2026-12-16T15:29:17.347Z",
  "notes": "all sources refreshed",
  "rulesets": {
   "injection": [
@@ -3927,11 +3927,11 @@
    "source": "OSV malicious-package advisories (MAL-) for npm and PyPI, from osv-vulnerabilities.storage.googleapis.com",
    "fetched": "2026-12-16",
    "file": "packages.tsv",
-   "sha256": "2e1fea71dc2d4a5bbcf73eed993d8f8192112c4282ef0b82dccd2bf9e66730d3",
-   "bytes": 10555170,
-   "npm_count": 225770,
+   "sha256": "f8caa59e64ee1f5fd6e979f0af5963a7f7430f2e6b8fab4d7d267f1ccdb4e1d3",
+   "bytes": 10557064,
+   "npm_count": 225783,
    "pypi_count": 12158,
-   "versioned_count": 31376
+   "versioned_count": 31395
   }
  },
  "sources": [

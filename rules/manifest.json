@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "version": "2026.12.16",
- "generated": "2026-12-16T00:32:31.740Z",
- "bytes": 273799,
- "sha256": "467335315677385467fef8cd25558a3dcab5792b731556e6c6aa87af248e0e4b",
+ "version": "2026.12.16.1",
+ "generated": "2026-12-16T15:29:17.347Z",
+ "bytes": 273801,
+ "sha256": "7c551295226975a6e36a9fe9ba78a0673f215b9b9e316cec585ea282f799db85",
  "url": "https://raw.githubusercontent.com/mlawsonking/MCP/main/rules/bundle.json",
- "signature": "Twd2NIv6v53niy+Wi80G+1lKNFvee/OGmFfc88p4M4mpEsfsKwxVmgJ9gc6glNozp+QXRjzOtAOLrdZPHyaxDQ==",
+ "signature": "O9Hh+q+7RJI7MYVB3sHjEt49BmnJtY6izEcXppfaumXKcZnguB/P6yf3ZNXouLf7lzHHQ75oGWZ0oFngks9TBg==",
  "notes": "all sources refreshed",
  "counts": {
   "injection": 11,
@@ -14,7 +14,7 @@
   "code": 31,
   "ofac_addresses": 127,
   "scam_addresses": 3182,
-  "malicious_packages": 237928
+  "malicious_packages": 237941
  },
  "sources": [
   {
@@ -60,7 +60,7 @@
  ],
  "packages": {
   "file": "packages.tsv",
-  "bytes": 10555170,
-  "sha256": "2e1fea71dc2d4a5bbcf73eed993d8f8192112c4282ef0b82dccd2bf9e66730d3"
+  "bytes": 10557064,
+  "sha256": "f8caa59e64ee1f5fd6e979f0af5963a7f7430f2e6b8fab4d7d267f1ccdb4e1d3"
  }
 }
