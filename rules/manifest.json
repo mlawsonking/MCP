@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "version": "2026.12.16.1",
- "generated": "2026-12-16T15:29:17.347Z",
- "bytes": 273801,
- "sha256": "7c551295226975a6e36a9fe9ba78a0673f215b9b9e316cec585ea282f799db85",
+ "version": "2026.12.17",
+ "generated": "2026-12-17T11:04:28.690Z",
+ "bytes": 273799,
+ "sha256": "fbca9c953717acef1129e1cb9dbc4ca75f94275ddc5f8e01981bd02b36458415",
  "url": "https://raw.githubusercontent.com/mlawsonking/MCP/main/rules/bundle.json",
- "signature": "O9Hh+q+7RJI7MYVB3sHjEt49BmnJtY6izEcXppfaumXKcZnguB/P6yf3ZNXouLf7lzHHQ75oGWZ0oFngks9TBg==",
+ "signature": "nMaHCuG60/5aGoVljMmN/Mhshy1ez7qqETtDXCEVtIEwCrc5BVbv6jkjv1eWMablcjDwqWlMCSxxqlmJokiYDg==",
  "notes": "all sources refreshed",
  "counts": {
   "injection": 11,
@@ -14,14 +14,14 @@
   "code": 31,
   "ofac_addresses": 127,
   "scam_addresses": 3182,
-  "malicious_packages": 237941
+  "malicious_packages": 238012
  },
  "sources": [
   {
    "id": "ethereum-lists-darklist",
    "ok": true,
    "url": "https://raw.githubusercontent.com/MyEtherWallet/ethereum-lists/master/src/addresses/addresses-darklist.json",
-   "fetched": "2026-12-16",
+   "fetched": "2026-12-17",
    "age_days": 0,
    "note": ""
   },
@@ -29,7 +29,7 @@
    "id": "ofac-evm",
    "ok": true,
    "url": "https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_*.txt",
-   "fetched": "2026-12-16",
+   "fetched": "2026-12-17",
    "age_days": 0,
    "note": ""
   },
@@ -37,7 +37,7 @@
    "id": "osv-npm",
    "ok": true,
    "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip",
-   "fetched": "2026-12-16",
+   "fetched": "2026-12-17",
    "age_days": 0,
    "note": ""
   },
@@ -45,7 +45,7 @@
    "id": "osv-pypi",
    "ok": true,
    "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip",
-   "fetched": "2026-12-16",
+   "fetched": "2026-12-17",
    "age_days": 0,
    "note": ""
   },
@@ -53,14 +53,14 @@
    "id": "scamsniffer-blacklist",
    "ok": true,
    "url": "https://raw.githubusercontent.com/scamsniffer/scam-database/main/blacklist/address.json",
-   "fetched": "2026-12-16",
+   "fetched": "2026-12-17",
    "age_days": 0,
    "note": ""
   }
  ],
  "packages": {
   "file": "packages.tsv",
-  "bytes": 10557064,
-  "sha256": "f8caa59e64ee1f5fd6e979f0af5963a7f7430f2e6b8fab4d7d267f1ccdb4e1d3"
+  "bytes": 10560784,
+  "sha256": "47b408bc1ccf3612638c015f61924e9b13604a9af2becece7cf1d1c379250499"
  }
 }
