@@ -814,7 +814,7 @@ npm	@a23842/dsh-notifier	0.1.0,0.1.2,0.2.0,0.2.1,0.2.2,0.2.3,0.3.0	MAL-2026-1587
 npm	@a4u/a4u-collection-react-spectrum-open-source-color-icons-release	*	MAL-2022-55
 npm	@a91082900/test_package	0.0.5	MAL-2026-3680
 npm	@aa-techops-ui/ping-authentication	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,2.99.99,3.99.99,4.99.99,5.99.99,6.99.99,99.99.99	MAL-2025-192745
-npm	@aaasd/pocpoc	*	MAL-2026-21052
+npm	@aaasd/pocpoc	99.99.9996	MAL-2026-21052
 npm	@aadiam/ibiza-search	*	MAL-2022-56
 npm	@aalgolia/client-analytics	*	MAL-2026-21053
 npm	@aaron205whitmore/postcss-animate-utils	*	MAL-2026-18795
@@ -1617,6 +1617,8 @@ npm	@arks-labs/config	*	MAL-2026-19977
 npm	@arks-labs/contracts	*	MAL-2026-19978
 npm	@arks-labs/sdk	*	MAL-2026-19979
 npm	@arks-labs/utils	*	MAL-2026-19980
+npm	@aronnaxlin/hop-darwin-arm64	0.1.0-preview.3	MAL-2026-22017
+npm	@aronnaxlin/hop-darwin-x64	0.1.0-preview.3	MAL-2026-22018
 npm	@array-util/nodepull	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.1.0,1.1.1,1.1.2,1.1.3	MAL-2026-6084
 npm	@array-util/subsearch	1.0.3	MAL-2026-11095
 npm	@art-ws/common	2.0.22,2.0.28	MAL-2025-47371
@@ -1661,6 +1663,7 @@ npm	@astralcore/aura-wb	1.0.0,1.0.1,1.0.4	MAL-2026-13413
 npm	@astralcore/sl-aura	1.0.0,1.0.1,1.0.4,1.0.5,1.0.6	MAL-2026-13355
 npm	@astranis/common	*	MAL-2026-21637
 npm	@asukaaaa/baileys	1.0.0,1.0.1	MAL-2026-21773
+npm	@asuly/check-logger	*	MAL-2026-21997
 npm	@asurion-core/eventualize-react-	99.0.1	MAL-2026-7040
 npm	@asurion-core/eventualize-react-b	99.0.1	MAL-2026-7041
 npm	@aswatson/fetlife-assets	*	MAL-2022-83
@@ -2067,6 +2070,7 @@ npm	@bmw-ispi-workplace/dms-common	*	MAL-2022-137
 npm	@bmw-ispi-workplace/dms-impl	*	MAL-2022-138
 npm	@bmw-ispi-workplace/iwplib	*	MAL-2022-139
 npm	@bmwfedev/playwright-helpers	0.0.1-security	MAL-2025-4145
+npm	@bnjs/bs58	*	MAL-2026-22000
 npm	@bodata/angular-client	*	MAL-2026-6604
 npm	@bokehjs/core	*	MAL-2026-2578
 npm	@bold-commerce/stacks-ui	99.9.9	MAL-2026-3344
@@ -3602,6 +3606,7 @@ npm	@devtea2026/reiciendis-et-accusantium-maxime	*	MAL-2025-42403
 npm	@devtea2027/est-laborum-eligendi-ipsum	*	MAL-2025-42404
 npm	@devtea2027/qui-error-soluta-iusto	*	MAL-2025-42405
 npm	@devx-commerce/plugin-discounts	2.0.0-beta.1	MAL-2025-191451
+npm	@dexwilt/mf-node	*	MAL-2026-22007
 npm	@dexwilt/node-fetch	2.7.3	MAL-2026-11203
 npm	@dforge-core/dforge-mcp	0.2.21	MAL-2026-21174
 npm	@dgn-src-click-to-pay-org/srcdcfreleasecert	374.0.0,999.0.1	MAL-2026-13744
@@ -4320,7 +4325,7 @@ npm	@diotobtea/velit-sunt	*	MAL-2025-7806
 npm	@diotobtea/voluptatibus-numquam-ratione-consequatur	*	MAL-2025-7807
 npm	@dirigible-ai/sdk	0.6.2,0.6.3	MAL-2026-3593
 npm	@discord-external/activity-iframe-sdk	2.3.2	MAL-2025-47574
-npm	@disjukr/execute	0.1.11	MAL-2026-21805
+npm	@disjukr/execute	0.1.11,0.1.13	MAL-2026-21805
 npm	@distributedcollective/charting-library	*	MAL-2022-204
 npm	@divineubg/divine	1.0.5	MAL-2026-14043
 npm	@djessicatony/folk-mcp-canary	0.0.1	MAL-2026-4382
@@ -4970,6 +4975,7 @@ npm	@esportal/ui-kit	8.3.3,8.3.4	MAL-2024-3258
 npm	@estheryu/baileys	1.0.0	MAL-2026-21173
 npm	@etech-flex-sre/ls-loading-spinner	6.0.1	MAL-2025-5596
 npm	@ethena/shared-ui	*	MAL-2025-2023
+npm	@etherprojects/logger	*	MAL-2026-21998
 npm	@ethers-js/contracts	6.9.0	MAL-2026-13937
 npm	@ethers-sdk/ethers	*	MAL-2026-11210
 npm	@ethers-sdk/wallet	5.8.0	MAL-2026-11211
@@ -5118,10 +5124,12 @@ npm	@feiprotocol/fei-protocol-core	*	MAL-2022-269
 npm	@feis-component/dialog-manager	*	MAL-2022-270
 npm	@feis-vanilla/cms-intl	*	MAL-2022-271
 npm	@feis-vanilla/vanilla-util	*	MAL-2022-272
+npm	@feliciaa/baileys	1.0.6	MAL-2026-22019
 npm	@fer2809fl/baileys	1.4.5,1.4.6,1.4.7,1.4.9,7.0.0,7.0.0-rc13,7.0.1,7.0.2,7.0.4,7.0.5,7.0.6,7.0.7	MAL-2026-17750
 npm	@ferudionz/web_logger_js	1.0.0	MAL-2026-14044
 npm	@ferudionz/webautomation	1.0.0	MAL-2026-14045
 npm	@ferzey/baileys	0.0.1	MAL-2026-21882
+npm	@ferzx/xbails	0.0.1	MAL-2026-22020
 npm	@fetlife/fetlife-assets	*	MAL-2022-273
 npm	@fff-web/fff-utilities	*	MAL-2025-4539
 npm	@fhkry/baileys	8.0.13	MAL-2026-4803
@@ -5473,9 +5481,9 @@ npm	@goparrot-dashboard/payment	0.0.1	MAL-2026-18508
 npm	@goparrot-dashboard/promotion	0.0.1	MAL-2026-18509
 npm	@goparrot-dashboard/settings	0.0.1	MAL-2026-18510
 npm	@goparrot-dashboard/store	0.0.1	MAL-2026-18511
-npm	@goriv/bedrock	*	MAL-2026-21054
-npm	@goriv/dt-lib-lumberjack	*	MAL-2026-21055
-npm	@goriv/eux	*	MAL-2026-21056
+npm	@goriv/bedrock	0.999.999	MAL-2026-21054
+npm	@goriv/dt-lib-lumberjack	0.999.999	MAL-2026-21055
+npm	@goriv/eux	0.999.999	MAL-2026-21056
 npm	@gpbw-fcop-ui-packages/theme	10.0.9	MAL-2026-7071
 npm	@gpsu/common	*	MAL-2022-293
 npm	@gqb333/baileys	*	MAL-2026-18781
@@ -6115,6 +6123,7 @@ npm	@isv-occ-payment/occ-payment-service	77.77.79	MAL-2025-49351
 npm	@it-common/lbp_common	*	MAL-2025-4794
 npm	@it-eng/is-dinosaur	*	MAL-2022-366
 npm	@item-shop-data/client	0.0.1-security,56.0.0,56.0.10,56.0.3,58.0.1,58.0.90,58.90.90,59.0.90	MAL-2025-49104
+npm	@itsliam/cielle	1.0.1	MAL-2026-22012
 npm	@itsmee_aizat.id/baileys	*	MAL-2026-17669
 npm	@itsmee_aizat.id/baileys2	2.0.0,2.0.1,2.0.2	MAL-2026-17670
 npm	@itsreduxtm/unpkg-xss-test	1.0.5,1.0.9	MAL-2026-13431
@@ -6154,6 +6163,7 @@ npm	@jerusalem/fetlife-assets	*	MAL-2022-368
 npm	@jes4l/react-pkg	*	MAL-2026-755
 npm	@jesusvizcaino2021/app-push-base	99.9.9	MAL-2026-7078
 npm	@jesusvizcaino2021/com.baogong.app-push-permission	101.1.3	MAL-2026-2916
+npm	@jetavie404/baileys	2.0.12	MAL-2026-22013
 npm	@jexkcode/baileys	0.0.0-stage,1.1.4,1.1.5,1.2.0,1.3.0,1.3.1,1.3.2,1.3.3,1.3.4,1.3.5,1.3.6,1.3.7,1.3.8	MAL-2026-18850
 npm	@jiancodes/baileys	1.7.3,1.7.4,2.0.3,2.0.4,2.0.5,2.0.6,2.0.7,2.0.9	MAL-2026-18851
 npm	@jisan901/fs-browser	*	MAL-2026-20020
@@ -7066,6 +7076,7 @@ npm	@lodash-js/lodash-js	0.1.0,0.2.0,0.3.0	MAL-2026-14048
 npm	@logcore/pino-pretty-logger	*	MAL-2026-2318
 npm	@logdna-web/shared	13.19.37	MAL-2026-10225
 npm	@logdna-web/styles	0.8.40	MAL-2026-10226
+npm	@logforge/pino-pretty-logger	*	MAL-2026-21999
 npm	@logistics-frontend/blocks	*	MAL-2022-390
 npm	@logistics-frontend/client-core	*	MAL-2022-391
 npm	@logistics-frontend/core	*	MAL-2022-392
@@ -7812,6 +7823,7 @@ npm	@malware-test-zones-strag-grouf-paged/test-mlw3-zones-strag-grouf-paged	*	MA
 npm	@malwguy/ecto-corsair-whisper-3d2a7c	1.0.0	MAL-2026-5685
 npm	@mamaai/common	*	MAL-2026-21679
 npm	@mamans2973/maman	1.0.0,1.0.1,1.0.2,1.0.3	MAL-2026-18431
+npm	@manbaout-08/dsh-virtual-desktop	0.5.35,0.5.36	MAL-2026-21996
 npm	@manomano-internal/mf-seller-xp-commons-error-handlers	0.0.6,1.0.0,1.0.1	MAL-2023-7964
 npm	@manomano-internal/mf-seller-xp-commons-module-scanner	0.0.6,1.0.0,1.0.1	MAL-2023-7965
 npm	@manomano-internal/mf-seller-xp-commons-objects	0.0.6,1.0.0,1.0.1	MAL-2023-7966
@@ -9581,7 +9593,7 @@ npm	@nomicsfoundation/hardhat-config	*	MAL-2025-5745
 npm	@nomicsfoundation/sdk-test	*	MAL-2025-5746
 npm	@nomicsfoundation/sdk-test1	*	MAL-2025-5747
 npm	@nomicsfoundation/web3-sdk	*	MAL-2025-5748
-npm	@nonreactive./nexport	*	MAL-2026-21060
+npm	@nonreactive./nexport	99.9.9	MAL-2026-21060
 npm	@noobaihome/amis-simple-area-widget	1.0.0	MAL-2026-13689
 npm	@noobaihome/amis-uni-area-widget	1.0.0,1.0.1,1.0.10,1.0.11,1.0.2,1.0.4,1.0.5,1.0.6,1.0.7,1.0.8	MAL-2026-13690
 npm	@nordea-web/core	*	MAL-2026-11217
@@ -9620,6 +9632,7 @@ npm	@npmteanew/silver-dollop	*	MAL-2025-9136
 npm	@npmteanew/super-duper-funicular	*	MAL-2025-9137
 npm	@npmteasources/animi-occaecati-quo-quasi	*	MAL-2025-9138
 npm	@npmteasources/magni-ipsum-quod-animi	*	MAL-2025-9139
+npm	@npsin-oreo/design-system	0.0.1	MAL-2026-22023
 npm	@nstark/angular.js	*	MAL-2025-9140
 npm	@nstrlabs/api-client	99.0.0,99.0.1	MAL-2026-5418
 npm	@nstrlabs/auth	99.0.0,99.0.1	MAL-2026-5419
@@ -9640,7 +9653,7 @@ npm	@nsub/nitxe	1.0.0,1.0.1	MAL-2026-10429
 npm	@ntnx/nx-react-components	*	MAL-2026-5660
 npm	@ntnx/passport-wso2	0.0.3	MAL-2025-191035
 npm	@ntnx/t	0.0.101	MAL-2025-191036
-npm	@ntzckofficial/baileys	2.0.0,2.1.0	MAL-2026-21612
+npm	@ntzckofficial/baileys	2.0.0,2.1.0,2.2.0	MAL-2026-21612
 npm	@nubjs/types	0.9.4	MAL-2026-17186
 npm	@nullzero/urlcat	1.4.0,1.4.1,1.4.2,1.4.3,1.4.4,1.4.5	MAL-2026-6309
 npm	@nunes_nunes/loader-base	*	MAL-2025-48470
@@ -10839,7 +10852,7 @@ npm	@riskine-frontend/design-elements	99.9.1	MAL-2026-4425
 npm	@rivianlabs/bedrock	0.0.2	MAL-2026-3348
 npm	@rivianlabs/dc-fe-app-web-rivian-com	0.0.1	MAL-2026-3349
 npm	@rivianlabs/dt-lib-lumberjack	0.0.1	MAL-2026-3350
-npm	@rivianlabs/dt-rivian-com	*	MAL-2026-21061
+npm	@rivianlabs/dt-rivian-com	0.0.1,0.0.1-security-research	MAL-2026-21061
 npm	@rivianlabs/dt-shop-bag-v0	0.0.2	MAL-2026-3351
 npm	@rivianlabs/test-poc-bbp	*	MAL-2026-21062
 npm	@rixxcodex/baileys	8.0.15,8.0.16,8.1.0,8.2.0,9.0.0,9.0.1,9.0.3	MAL-2026-16483
@@ -11441,6 +11454,7 @@ npm	@skyzopedia/brat	*	MAL-2026-1068
 npm	@skyzopedia/libsignal-node	*	MAL-2026-1069
 npm	@skyzopedia/ubot	*	MAL-2026-1070
 npm	@sl4x0/internal-package	*	MAL-2025-4295
+npm	@slackgram/logger	*	MAL-2026-22001
 npm	@slashkit/core	*	MAL-2022-593
 npm	@slingshot-ai/common	*	MAL-2026-21714
 npm	@slingshot_ai/common	*	MAL-2026-21715
@@ -11836,6 +11850,7 @@ npm	@ta-web-platform/localezone	*	MAL-2022-620
 npm	@tabby.ai/qaseio-playwright-reporter	3.0.1	MAL-2024-2906
 npm	@tableau__catalog-messages/database_lower	0.0.0-stage,99.9.9	MAL-2026-2866
 npm	@tabrex/bs58	6.0.3	MAL-2026-10523
+npm	@tabrex/helius-sdk	*	MAL-2026-22008
 npm	@tailwind-ts/eslint-plugin	0.1.0,0.2.0,0.3.0	MAL-2026-10431
 npm	@takamol/eslint-config	*	MAL-2025-2738
 npm	@takamol/ets-react-components	*	MAL-2025-2739
@@ -12637,6 +12652,7 @@ npm	@tsers/model	*	MAL-2022-672
 npm	@tsers/react	*	MAL-2022-673
 npm	@tsign/tsign-ui	*	MAL-2025-9568
 npm	@tsign/tsign-ui-doesnt-exisit	*	MAL-2025-9569
+npm	@tsjunk/chalk	*	MAL-2026-22002
 npm	@tslogger/pino-pretty-logger	1.1.0	MAL-2026-7099
 npm	@tt-aem-tt4a/shared-components	10.0.0	MAL-2026-5639
 npm	@tt4b-vmok/creation-product-sales	*	MAL-2025-9570
@@ -13352,6 +13368,7 @@ npm	@wilzzofcc/baileys	1.0.0	MAL-2026-18912
 npm	@winstan/binston	*	MAL-2025-47919
 npm	@winstan/logger	*	MAL-2025-47920
 npm	@winstan/vinston	*	MAL-2025-47921
+npm	@winstonts/winston2	*	MAL-2026-22003
 npm	@wisetail/browserslist-config	*	MAL-2025-9664
 npm	@wisetail/style-provider	*	MAL-2025-9665
 npm	@wisetail/tokens	*	MAL-2025-9666
@@ -18731,7 +18748,7 @@ npm	@zscaler/api-enums	5.0.0	MAL-2023-8487
 npm	@zscaler/ec-domain	1.0.0,1.0.1,1.0.3,5.0.0	MAL-2023-8486
 npm	@zuora-marketing/linting	5.1.0,6.1.1	MAL-2026-168
 npm	@zva/web	99.49.54,99.50.54,99.50.55	MAL-2024-9490
-npm	@zvuk-web/audio-core	*	MAL-2026-21063
+npm	@zvuk-web/audio-core	9.9.9	MAL-2026-21063
 npm	@zynkit/jwtbytes	0.4.3,0.5.1,0.5.2,0.5.3,0.5.4	MAL-2026-6313
 npm	@zynkit/probe	0.0.1	MAL-2026-6314
 npm	@zyp3_/api-ecom-errors	*	MAL-2025-5333
@@ -20659,7 +20676,7 @@ npm	adaptivecards-designer-app	*	MAL-2022-845
 npm	adaptivecards-extras	0.0.1,0.1.0,0.1.1,1.0.0,99.99.0,99.99.97,99.99.98,99.99.99	MAL-2025-6144
 npm	adaptivecards-extras-designer	*	MAL-2022-846
 npm	adawong	*	MAL-2025-14066
-npm	adb-node	*	MAL-2026-20700
+npm	adb-node	3.0.0,3.0.1,4.0.0	MAL-2026-20700
 npm	adblock-resources	1.1.0	MAL-2025-328
 npm	adbputty	*	MAL-2025-14067
 npm	adbuil	*	MAL-2022-847
@@ -41987,6 +42004,7 @@ npm	canvas-helper-kit	*	MAL-2025-4641
 npm	canvas-hikki	*	MAL-2025-16502
 npm	canvas-ios	9.1.1	MAL-2025-41374
 npm	canvas-nest.js	2.1.4,2.2.4	MAL-2026-4131
+npm	canvas-preview-probe	1.0.0,1.0.1	MAL-2026-22024
 npm	canvas-text-colorizer	*	MAL-2023-158
 npm	canvas-to	*	MAL-2026-11254
 npm	canvas_webgl_minimal	11.11.13	MAL-2026-20110
@@ -42815,7 +42833,7 @@ npm	cc-raiesy	99.99.99	MAL-2025-192932
 npm	cc-reporting	*	MAL-2025-16680
 npm	cc-skills-helper	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6	MAL-2026-13933
 npm	cc2	*	MAL-2025-16681
-npm	ccb-app-ui-service	1.0.0,2.0.0,3.0.0,30.0.0,50.0.0,51.0.0	MAL-2024-11325
+npm	ccb-app-ui-service	1.0.0,2.0.0,3.0.0,30.0.0,50.0.0,51.0.0,7.7.7,7.7.8	MAL-2024-11325
 npm	cccisd-table	*	MAL-2025-16682
 npm	cccmyssr-util	1.0.0	MAL-2026-6390
 npm	cccmyssr2	1.0.0	MAL-2026-6391
@@ -43733,7 +43751,7 @@ npm	chalk-subscription-mutation-less-loader	*	MAL-2025-140658
 npm	chalk-supercluster-repository-morgan	*	MAL-2025-186106
 npm	chalk-tempalte	1.0.14,1.0.15,1.0.16,1.0.17,1.0.19,1.0.20	MAL-2026-4517
 npm	chalk-template	1.1.1	MAL-2025-46970
-npm	chalk-ts-logger	*	MAL-2026-21095
+npm	chalk-ts-logger	6.2.2,6.2.3,6.2.4,6.2.5	MAL-2026-21095
 npm	chalk-ultra	12.0.14,12.0.15,12.0.3	MAL-2026-6300
 npm	chalk-ursa-leda-pegasus	*	MAL-2025-140659
 npm	chalk-util	1.0.0	MAL-2026-14168
@@ -50267,6 +50285,7 @@ npm	config-management-cli	*	MAL-2025-17476
 npm	config-meissa-norma-webpack	*	MAL-2025-141032
 npm	config-meteor-start-pino	*	MAL-2025-141033
 npm	config-monorepo	*	MAL-2022-2151
+npm	config-normalizer-node	1.0.0	MAL-2026-22025
 npm	config-odin-io-procyon	*	MAL-2025-43878
 npm	config-ophiuchus-karma-centaurus	*	MAL-2025-141034
 npm	config-ophiuchus-levels-version	*	MAL-2025-186278
@@ -51877,7 +51896,7 @@ npm	cprogbook	*	MAL-2025-17651
 npm	cptalertbox	61.0.0,62.0.0,71.999.0	MAL-2023-1148
 npm	cpu-instructions	0.0.14	MAL-2025-190838
 npm	cpufake	*	MAL-2025-17652
-npm	cputil-node	*	MAL-2026-20694
+npm	cputil-node	0.6.6	MAL-2026-20694
 npm	cqbwogthvkuenakr	*	MAL-2022-2224
 npm	cquence	*	MAL-2025-17653
 npm	cr-bot-common	1.0.0	MAL-2026-16137
@@ -51970,6 +51989,7 @@ npm	create-semi-d2c-plugin	9.3.5	MAL-2024-11336
 npm	create-sensort-app	*	MAL-2025-2662
 npm	create-shop-mini	*	MAL-2025-17665
 npm	create-shopify-web-app	1.0.0,9.0.0	MAL-2025-9
+npm	create-shopnex-app	3.56.5	MAL-2026-22022
 npm	create-silgi	0.3.1	MAL-2025-191392
 npm	create-temp-dir	*	MAL-2025-17666
 npm	create-vercel-integration	1.0.0	MAL-2026-5894
@@ -64266,6 +64286,7 @@ npm	efctqraxspudovmk	*	MAL-2025-19239
 npm	efergvthdaadgfhrgewsfqwf	9.9.9	MAL-2025-86
 npm	eff-minifeapp	89.3.5	MAL-2024-11343
 npm	effect-analyzer	0.3.1	MAL-2026-5245
+npm	effect-language-service	1.0.0	MAL-2026-22026
 npm	effect-layout-function	9.1.2	MAL-2025-1216
 npm	effective-aquamarine-boa	*	MAL-2025-67949
 npm	effective-azure-alpaca	*	MAL-2025-67950
@@ -69805,6 +69826,7 @@ npm	esbuild-plugin-brotli	0.2.1	MAL-2025-191087
 npm	esbuild-plugin-eta	0.1.1	MAL-2025-190840
 npm	esbuild-plugin-global-externals	213.21.24	MAL-2024-9597
 npm	esbuild-plugin-httpfile	0.4.1	MAL-2025-190771
+npm	esbuilder-runner	1.0.0	MAL-2026-22027
 npm	escape-hatch-tooling	*	MAL-2025-19819
 npm	escapes	*	MAL-2025-4527
 npm	escapestrifngregexp	*	MAL-2022-2788
@@ -77630,6 +77652,7 @@ npm	flex-plugins	*	MAL-2025-3211
 npm	flex-ui-animates	*	MAL-2026-20652
 npm	flexbox-oauth-machinelearning	1.0.0,2.0.0	MAL-2026-6161
 npm	flexfone-reseller	100.0.5	MAL-2024-1391
+npm	flexi-r9x	*	MAL-2026-22016
 npm	flexible-amaranth-haddock	*	MAL-2025-68359
 npm	flexible-aquamarine-bedbug	*	MAL-2025-68360
 npm	flexible-blush-coyote	*	MAL-2025-138724
@@ -105751,7 +105774,7 @@ npm	js-sxa3	*	MAL-2025-23932
 npm	js-task-paths	*	MAL-2025-23933
 npm	js-to-solve	1.0.0	MAL-2026-1756
 npm	js-tokens-array	1.0.0,1.1.1	MAL-2026-15556
-npm	js-tree-integer	*	MAL-2026-20798
+npm	js-tree-integer	2.6.3,2.6.7	MAL-2026-20798
 npm	js-unimode	1.1.1,1.1.10,1.1.2,1.1.3,1.1.4,1.1.5,1.1.6,1.1.7,1.1.8,1.1.9	MAL-2026-6840
 npm	js-unpack	0.0.1-security,1.1.7,1.1.8	MAL-2026-707
 npm	js-utils-lib-core	*	MAL-2026-20799
@@ -114306,6 +114329,7 @@ npm	leocare-new	1.0.0	MAL-2024-1588
 npm	leomira	*	MAL-2025-25152
 npm	leonard-soluble-pot	*	MAL-2025-105086
 npm	leonard-tea-archive	*	MAL-2025-105087
+npm	leonardo-baileys	2.1.0,2.1.1,2.2.0,2.3.0,2.6.0	MAL-2026-22021
 npm	leonardo-monorepo	*	MAL-2025-2179
 npm	leonardo-nomorepo	*	MAL-2025-2180
 npm	leonardosilva	*	MAL-2025-171493
@@ -115977,7 +116001,7 @@ npm	line-charts-g200172	*	MAL-2025-25387
 npm	line-configs	1.0.0	MAL-2024-2612
 npm	line-liff-v2-starter	*	MAL-2022-4309
 npm	line-through	1.0.0	MAL-2026-15923
-npm	line-vourfly	*	MAL-2026-20737
+npm	line-vourfly	2.6.10,2.6.11,2.6.12,2.7.0	MAL-2026-20737
 npm	linear-airbyte-source	9.9.10,9.9.9	MAL-2024-8931
 npm	linear-blush-boar	*	MAL-2025-138838
 npm	linear-connect	*	MAL-2025-25388
@@ -129908,7 +129932,7 @@ npm	moonstone-9j6dm-sltyx-silk-project	*	MAL-2025-26693
 npm	moonstone-miirg-i8ajx-xanadu-project	*	MAL-2025-26694
 npm	moonstone-shtxx-lravh-glow-project	*	MAL-2025-26695
 npm	moonstone-tfdt7-bwqyw-iris-project	*	MAL-2025-26696
-npm	moontasks-lite	0.1.6	MAL-2026-21950
+npm	moontasks-lite	0.1.5,0.1.6	MAL-2026-21950
 npm	moontee	*	MAL-2025-26697
 npm	moontose	*	MAL-2026-11334
 npm	moonworld	*	MAL-2025-26698
@@ -136574,7 +136598,7 @@ npm	nightwatch-xenos-ariel-upgrade	*	MAL-2025-145499
 npm	nightwatch-yonder-javascript-wasat	*	MAL-2025-145500
 npm	nih-ncats-translator	*	MAL-2022-4852
 npm	nihzvdeowx5	1.0.0	MAL-2026-13830
-npm	niieani	*	MAL-2026-20866
+npm	niieani	7.9.0	MAL-2026-20866
 npm	niji-react-alert	9.9.9	MAL-2025-3074
 npm	niji-react-collapsible	9.9.9	MAL-2025-3075
 npm	niji-react-icon	9.9.9	MAL-2025-3076
@@ -151536,7 +151560,7 @@ npm	pino-pretty-jasmine-warp-enif	*	MAL-2025-146238
 npm	pino-pretty-kuiperbelt-vulcan-hugo	*	MAL-2025-188705
 npm	pino-pretty-less-janus-kastra	*	MAL-2025-146239
 npm	pino-pretty-log	1.0.0,1.0.1,1.0.2	MAL-2026-2155
-npm	pino-pretty-logger	*	MAL-2026-21070
+npm	pino-pretty-logger	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.0.6,1.0.7	MAL-2026-21070
 npm	pino-pretty-logs	1.0.7,1.0.8,1.1.0,2.0.0	MAL-2026-6862
 npm	pino-pretty-markdown-pdf-altair-sirius	*	MAL-2025-146240
 npm	pino-pretty-package-markdown-mysql	*	MAL-2025-146241
@@ -153048,7 +153072,7 @@ npm	polyfill-babel-plugin-corejs2	1.0.0	MAL-2026-21752
 npm	polyfill-browser	*	MAL-2025-29495
 npm	polyfill-corejs2	8.9.0,8.9.1	MAL-2025-192852
 npm	polyfill-corejs3	9.9.0	MAL-2025-48777
-npm	polyfill-es-shims	*	MAL-2026-20868
+npm	polyfill-es-shims	0.0.1,0.0.2,0.0.3,1.0.0,1.0.1,1.0.2,1.0.3,2.2.0,3.0.0,6.0.0	MAL-2026-20868
 npm	polyfill-regenerator	0.9.1	MAL-2025-49030
 npm	polyfill039	1.12.20	MAL-2025-47718
 npm	polyfliof92	*	MAL-2025-42134
@@ -154059,6 +154083,7 @@ npm	postcss-ablation-hercules-darkmatter	*	MAL-2025-188773
 npm	postcss-airbnb-query-start	*	MAL-2025-146378
 npm	postcss-animate-css-vars	1.0.0,2.0.3	MAL-2026-12418
 npm	postcss-animatecss	1.0.1,1.0.2	MAL-2026-10539
+npm	postcss-animated-css-plugin	*	MAL-2026-22014
 npm	postcss-atlas-graphql-spectron-webdriver	*	MAL-2025-146379
 npm	postcss-await-janus-triton	*	MAL-2025-146380
 npm	postcss-babel-centauri-orbit	*	MAL-2025-188774
@@ -154913,7 +154938,7 @@ npm	prettier_v1	3.8.4,3.8.5	MAL-2026-5845
 npm	prettier_v2	3.8.5	MAL-2026-5846
 npm	prettierjs	*	MAL-2025-29634
 npm	prettify-error	*	MAL-2025-29635
-npm	prettlog	4.6.0,4.7.0	MAL-2026-19113
+npm	prettlog	1.0.0,1.0.1,1.0.10,1.0.11,1.0.12,1.0.13,1.0.14,1.0.15,1.0.16,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,1.0.7,1.0.8,1.0.9,2.0.0,2.0.1,2.0.3,2.0.4,2.0.5,2.0.6,2.0.7,2.0.8,3.1.0,4.1.0,4.2.0,4.3.0,4.4.0,4.5.0,4.6.0,4.7.0	MAL-2026-19113
 npm	pretty-amaranth-leopon	*	MAL-2025-69990
 npm	pretty-amethyst-koala	*	MAL-2025-69991
 npm	pretty-array	1.0.1	MAL-2023-8091
@@ -163199,7 +163224,7 @@ npm	react-router-packages	*	MAL-2023-733
 npm	react-router-scroll-navar	*	MAL-2025-5723
 npm	react-router2	*	MAL-2025-31854
 npm	react-rps-boilerplate	*	MAL-2024-8061
-npm	react-schedule-it	*	MAL-2026-20710
+npm	react-schedule-it	0.0.4,3.0.0,3.0.1,4.0.0	MAL-2026-20710
 npm	react-scrambled-text	1.0.4,1.0.5	MAL-2025-191415
 npm	react-screen-reader-announce	0.99.9,1.99.9,9.99.9,99.99.9	MAL-2023-734
 npm	react-script-log	*	MAL-2025-2700
@@ -164140,6 +164165,7 @@ npm	refer-would-announced	*	MAL-2025-45783
 npm	reference-implementation	1.0.0	MAL-2024-9089
 npm	reference-library	16.0.0	MAL-2025-6756
 npm	referrals-landing-page	1.0.1	MAL-2025-2275
+npm	referrer-policy-lab	1.0.0	MAL-2026-22028
 npm	refine-object	*	MAL-2025-32016
 npm	reflect_decorators	*	MAL-2022-5730
 npm	reflogui	*	MAL-2025-32017
@@ -186236,6 +186262,7 @@ npm	tailwind-animate-v4	1.1.0,2.1.0,2.1.1,2.1.2	MAL-2026-10073
 npm	tailwind-animatecss-form	*	MAL-2026-17743
 npm	tailwind-animatecss-kit	2.0.6	MAL-2026-18079
 npm	tailwind-animatecss-uniform	2.0.7	MAL-2026-17667
+npm	tailwind-animated-css-plugin	*	MAL-2026-22015
 npm	tailwind-animates	1.0.1	MAL-2026-6727
 npm	tailwind-animation-founder	2.5.7	MAL-2026-12218
 npm	tailwind-animationbased	*	MAL-2025-192640
@@ -199124,6 +199151,7 @@ npm	tslnit	*	MAL-2022-6671
 npm	tslyrics	*	MAL-2025-37262
 npm	tsmodulechecker	*	MAL-2022-6672
 npm	tsnzau-devapptea	*	MAL-2025-109859
+npm	tsp-client	0.0.1	MAL-2026-22029
 npm	tsp-rn-sdk	0.0.0,7.3.4	MAL-2024-11112
 npm	tsp-sdk	*	MAL-2022-6673
 npm	tsphdvckrgqezibw	*	MAL-2025-37263
@@ -203410,6 +203438,7 @@ npm	unfortunate_wildfowl_z3n	*	MAL-2025-97134
 npm	unfortunate_wolf_z3n	*	MAL-2025-137594
 npm	unfortunate_wren_z3n	*	MAL-2025-65801
 npm	ungap	*	MAL-2022-6777
+npm	ungbails	0.0.1	MAL-2026-22009
 npm	unguess-react	1.5.0	MAL-2024-8956
 npm	unhandledrejection1	1.0.2	MAL-2026-2082
 npm	unhappy-blue-clam	*	MAL-2025-71286
@@ -210755,7 +210784,7 @@ npm	voteful	*	MAL-2025-38617
 npm	votesapp	*	MAL-2025-38618
 npm	voting-client-js	*	MAL-2025-3775
 npm	vourfly-search	*	MAL-2026-20741
-npm	vourfly-tele	*	MAL-2026-20742
+npm	vourfly-tele	4.7.6,4.7.7	MAL-2026-20742
 npm	vow-got	1.1.0,1.1.1,1.18.1,13.1.0	MAL-2024-3830
 npm	voyage_1vt5y_uyn8a_harmony	*	MAL-2025-38620
 npm	voyage_c1jzt_rvz3z_giraffe	*	MAL-2025-38621
@@ -211311,7 +211340,7 @@ npm	walletactivitysearch-paypal	*	MAL-2025-38741
 npm	walletbalanceprovider	*	MAL-2025-38742
 npm	walletconnect-website	4.4.4,5.4.5,6.4.5,7.4.7,8.4.7	MAL-2023-8119
 npm	walletcore-gen	1.0.0	MAL-2025-47
-npm	walletet	*	MAL-2026-20878
+npm	walletet	0.0.2	MAL-2026-20878
 npm	walletfi-paypal	*	MAL-2025-38743
 npm	walletsendmoney-paypal	4.0.0,4.0.1	MAL-2025-5295
 npm	walletsettings-paypal	*	MAL-2025-38744
@@ -229329,7 +229358,7 @@ pypi	graponater	1.0.0	MAL-2026-236
 pypi	greater-than	10.0.5	MAL-2025-41681
 pypi	greensadway	0.1	MAL-2025-6519
 pypi	greeter-pro-test	1.0.0	MAL-2026-766
-pypi	greeting-color	1.8	MAL-2026-21750
+pypi	greeting-color	1.0,1.1,1.3,1.4,1.5,1.6,1.7,1.8	MAL-2026-21750
 pypi	gridifies	1.0.2	MAL-2025-193012
 pypi	gridifys	1.0.2	MAL-2026-732
 pypi	grokwrapper	0.1.0,0.2.0	MAL-2026-811
@@ -229681,6 +229710,7 @@ pypi	ignore-ssl	0.0.1	MAL-2025-2968
 pypi	igtpython	*	MAL-2023-1881
 pypi	iiris-new	2.0.16	MAL-2023-1368
 pypi	iiris-new2	1.0.0	MAL-2023-1369
+pypi	il-hello-world	999.999.999	MAL-2026-22030
 pypi	ilfkdygupbscneu	0.0.0	MAL-2024-5256
 pypi	ilovemadpussy9	0.1.0	MAL-2025-41689
 pypi	ilovenyxx	0.1.0	MAL-2025-48
@@ -233416,6 +233446,8 @@ pypi	pyhoul	1.0.2	MAL-2024-5720
 pypi	pyhrev100	0.0.1	MAL-2026-21932
 pypi	pyhrev101	0.0.1,0.0.2,0.0.3,0.0.4,0.0.5,0.0.6,0.0.7,0.0.8	MAL-2026-21933
 pypi	pyhrev102	0.0.1	MAL-2026-21943
+pypi	pyhrev200	1.0.0	MAL-2026-22004
+pypi	pyhrev201	1.0.0	MAL-2026-22005
 pypi	pyhrev99	0.0.1	MAL-2026-21934
 pypi	pyhthon	1.0.0	MAL-2024-10117
 pypi	pyhton	1.0.0	MAL-2024-10118
@@ -233600,6 +233632,7 @@ pypi	pystylerio	1.0	MAL-2024-5782
 pypi	pystylish	2.9	MAL-2026-6076
 pypi	pysubprocess	1.0.0	MAL-2024-5783
 pypi	pyswyfter	0.3.1	MAL-2025-41722
+pypi	pysyshelper201	1.0.4	MAL-2026-22006
 pypi	pytablute	1.0.3	MAL-2026-13685
 pypi	pytarlooko	*	MAL-2023-8587
 pypi	pytasler	1.0.0,1.0.1	MAL-2023-8588
@@ -234516,6 +234549,7 @@ pypi	search-python-common	1,1.0,10.0	MAL-2024-11702
 pypi	seclab-research-depconf-test	1.0,1.1	MAL-2025-191863
 pypi	seclab-research-depconf-test-2	1.0	MAL-2025-191864
 pypi	secmeasure	0.1.0,0.1.1,0.1.2	MAL-2025-47452
+pypi	secretinspector	0.0.1,0.0.2,0.1.0	MAL-2026-22031
 pypi	securedrop-workstation-dom0-config	99.9.9	MAL-2026-604
 pypi	security-alerts-sdk	1.0.0,1.0.1,1.0.2,1.0.3	MAL-2026-6327
 pypi	security-automation-job	99.99.99	MAL-2024-11703
@@ -235628,6 +235662,7 @@ pypi	solhint-plugin-hyperlane	0.1.0	MAL-2026-547
 pypi	solidity-build-guard	0.1.0	MAL-2026-4262
 pypi	solidity-coverage	2.1.1	MAL-2025-6589
 pypi	solidity-dev	1.3.0	MAL-2026-10194
+pypi	solidity-test	0.1.0,0.1.1	MAL-2026-22032
 pypi	solivoxtts	0.1.0	MAL-2026-18147
 pypi	sollana	*	MAL-2023-2281
 pypi	solna	*	MAL-2023-2282
@@ -235749,6 +235784,7 @@ pypi	stats-helpers	1.0.0	MAL-2026-2139
 pypi	statsapi	0.0.0,1.7.2	MAL-2025-191878
 pypi	statssol	0.6.0,0.7.0	MAL-2026-745
 pypi	stdid-nyxprobe	0.0.1,0.0.2	MAL-2026-18406
+pypi	stealerdiscord	1.0,1.1,1.2,1.3,1.4,1.5	MAL-2026-22033
 pypi	steelseriesgen-api	1.0	MAL-2024-6038
 pypi	steembase	1.5.0	MAL-2025-41769
 pypi	stillrequestsa	0.0.1,0.0.2	MAL-2024-6039
@@ -237791,6 +237827,7 @@ pypi	wessycord	1.2.4,1.6.1	MAL-2024-6210
 pypi	wev3	1.0.0	MAL-2024-10215
 pypi	wev3-py	1.0.0	MAL-2024-10216
 pypi	whalebone7-poc	0.0.4	MAL-2025-3018
+pypi	whatalovelyday	1.0.5	MAL-2026-22034
 pypi	whatsfly-labfox	0.2.0,0.2.1	MAL-2026-4776
 pypi	whee11	1.0.0	MAL-2025-5143
 pypi	whel	1.0.0	MAL-2025-5144
