@@ -1619,6 +1619,7 @@ npm	@arks-labs/sdk	*	MAL-2026-19979
 npm	@arks-labs/utils	*	MAL-2026-19980
 npm	@aronnaxlin/hop-darwin-arm64	0.1.0-preview.3	MAL-2026-22017
 npm	@aronnaxlin/hop-darwin-x64	0.1.0-preview.3	MAL-2026-22018
+npm	@aronnaxlin/hop-linux-x64	0.1.0-preview.3	MAL-2026-22041
 npm	@array-util/nodepull	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.1.0,1.1.1,1.1.2,1.1.3	MAL-2026-6084
 npm	@array-util/subsearch	1.0.3	MAL-2026-11095
 npm	@art-ws/common	2.0.22,2.0.28	MAL-2025-47371
@@ -4325,7 +4326,7 @@ npm	@diotobtea/velit-sunt	*	MAL-2025-7806
 npm	@diotobtea/voluptatibus-numquam-ratione-consequatur	*	MAL-2025-7807
 npm	@dirigible-ai/sdk	0.6.2,0.6.3	MAL-2026-3593
 npm	@discord-external/activity-iframe-sdk	2.3.2	MAL-2025-47574
-npm	@disjukr/execute	0.1.11,0.1.13	MAL-2026-21805
+npm	@disjukr/execute	0.1.11,0.1.13,0.1.16	MAL-2026-21805
 npm	@distributedcollective/charting-library	*	MAL-2022-204
 npm	@divineubg/divine	1.0.5	MAL-2026-14043
 npm	@djessicatony/folk-mcp-canary	0.0.1	MAL-2026-4382
@@ -6164,6 +6165,7 @@ npm	@jes4l/react-pkg	*	MAL-2026-755
 npm	@jesusvizcaino2021/app-push-base	99.9.9	MAL-2026-7078
 npm	@jesusvizcaino2021/com.baogong.app-push-permission	101.1.3	MAL-2026-2916
 npm	@jetavie404/baileys	2.0.12	MAL-2026-22013
+npm	@jetavie404/why	0.0.2	MAL-2026-22074
 npm	@jexkcode/baileys	0.0.0-stage,1.1.4,1.1.5,1.2.0,1.3.0,1.3.1,1.3.2,1.3.3,1.3.4,1.3.5,1.3.6,1.3.7,1.3.8	MAL-2026-18850
 npm	@jiancodes/baileys	1.7.3,1.7.4,2.0.3,2.0.4,2.0.5,2.0.6,2.0.7,2.0.9	MAL-2026-18851
 npm	@jisan901/fs-browser	*	MAL-2026-20020
@@ -6378,6 +6380,7 @@ npm	@kaspersky/fetlife-assets	*	MAL-2022-375
 npm	@kaze012/raiden-baileys	0.0.0-stage,1.0.0,1.0.1	MAL-2026-20790
 npm	@kazehayadev1/raidenx-baileys	1.0.0	MAL-2026-20947
 npm	@keb-org/consol-darwin-x64	0.4.0	MAL-2026-21876
+npm	@keirabail/why	1.0.1	MAL-2026-22075
 npm	@kellyman17/kellymanteasproject	*	MAL-2025-97559
 npm	@kelvdra/baileys	1.0.5-rc.3,1.0.6,1.0.6-rc.1,1.0.6-rc.2,1.0.6-rc.3,1.0.6-rc.4,1.0.6-rc.5,1.0.6-rc.6	MAL-2026-17362
 npm	@kennylindahl/malicious-npm-package	*	MAL-2023-1043
@@ -7823,7 +7826,7 @@ npm	@malware-test-zones-strag-grouf-paged/test-mlw3-zones-strag-grouf-paged	*	MA
 npm	@malwguy/ecto-corsair-whisper-3d2a7c	1.0.0	MAL-2026-5685
 npm	@mamaai/common	*	MAL-2026-21679
 npm	@mamans2973/maman	1.0.0,1.0.1,1.0.2,1.0.3	MAL-2026-18431
-npm	@manbaout-08/dsh-virtual-desktop	0.5.35,0.5.36	MAL-2026-21996
+npm	@manbaout-08/dsh-virtual-desktop	0.5.35,0.5.36,0.5.37	MAL-2026-21996
 npm	@manomano-internal/mf-seller-xp-commons-error-handlers	0.0.6,1.0.0,1.0.1	MAL-2023-7964
 npm	@manomano-internal/mf-seller-xp-commons-module-scanner	0.0.6,1.0.0,1.0.1	MAL-2023-7965
 npm	@manomano-internal/mf-seller-xp-commons-objects	0.0.6,1.0.0,1.0.1	MAL-2023-7966
@@ -13364,6 +13367,7 @@ npm	@whatsva/baileys-interactive-message	4.2.12,4.2.13,4.2.14,4.2.15,4.2.16	MAL-
 npm	@wheatup/pivotjs	*	MAL-2022-725
 npm	@whs4/whs4_npm	*	MAL-2026-6946
 npm	@whuthj/dsh-frpc-darwin-arm64	0.72.0-test.1	MAL-2026-20768
+npm	@willaimg/yatsp	*	MAL-2026-22053
 npm	@wilzzofcc/baileys	1.0.0	MAL-2026-18912
 npm	@winstan/binston	*	MAL-2025-47919
 npm	@winstan/logger	*	MAL-2025-47920
@@ -68013,6 +68017,8 @@ npm	eos-transfers	*	MAL-2025-19692
 npm	eosio-reference-chrome-extension-authenticator-app	*	MAL-2025-19693
 npm	eosio-toppings	*	MAL-2025-19694
 npm	eotyacvmbnzijgpd	*	MAL-2025-19695
+npm	ep-theme-clean	*	MAL-2026-22054
+npm	ep_cleantheme	*	MAL-2026-22055
 npm	ep_nxs14622	1.0.0	MAL-2026-20413
 npm	ep_nxs25843	*	MAL-2026-21195
 npm	ep_nxs31521	1.0.0	MAL-2026-20414
@@ -72353,6 +72359,7 @@ npm	f-termx	1.2.6	MAL-2026-13610
 npm	f0-abstraction-resolver	5.99.99,99.99.9	MAL-2026-1347
 npm	f0-authorizer	*	MAL-2023-8319
 npm	f0-components	5.0.0,5.1.0	MAL-2023-8529
+npm	f0-content-parser	*	MAL-2026-22036
 npm	f0-data-collection-service-mock	1.0.2	MAL-2025-2759
 npm	f0-data-constructor	1.0.0,28.0.0	MAL-2023-1491
 npm	f0-email-verification	99.13.9,99.31.9	MAL-2026-2760
@@ -142946,6 +142953,7 @@ npm	obnoxious_tarsier_z3n	*	MAL-2025-88965
 npm	obnoxious_walrus_z3n	*	MAL-2025-64579
 npm	obowngita	*	MAL-2025-28050
 npm	obscom	*	MAL-2025-28051
+npm	obscura-core	*	MAL-2026-22042
 npm	observatory-airplane-ohjh	*	MAL-2025-28052
 npm	observatory-alpha-u7qb	*	MAL-2025-28053
 npm	observatory-banana-bqbu	*	MAL-2025-28054
@@ -162475,6 +162483,9 @@ npm	raspy_iguana_z3n	*	MAL-2025-80912
 npm	raspy_kingfisher_z3n	*	MAL-2025-116658
 npm	raspy_marmoset_z3n	*	MAL-2025-96190
 npm	raspy_stork_z3n	*	MAL-2025-129689
+npm	raster-decode	*	MAL-2026-22071
+npm	raster-run	*	MAL-2026-22072
+npm	raster-svg	*	MAL-2026-22073
 npm	rat-patrol	*	MAL-2024-1087
 npm	rate-limit-flexible	*	MAL-2026-5626
 npm	rate-limiter-acamar-cache-prettier-plugin-markdown	*	MAL-2025-147028
@@ -184637,6 +184648,7 @@ npm	supreme_worm_z3n	*	MAL-2025-117251
 npm	supun-bailey-vip	1.0.1,1.0.3,1.0.4,1.0.5	MAL-2026-20840
 npm	supun-baileys	*	MAL-2026-675
 npm	supun-baileyz	1.0.1	MAL-2026-19019
+npm	supunfernando-vip-baileys	0.0.10,0.0.8,0.0.9	MAL-2026-22076
 npm	supunmd-bail	*	MAL-2026-20006
 npm	supunmd-baileys	0.0.1	MAL-2026-20674
 npm	supxmlparser	0.30.1,0.30.2	MAL-2025-49446
@@ -191958,6 +191970,7 @@ npm	tenacious-fetch	2.3.2,2.3.3	MAL-2025-191023
 npm	tenant.web	1.0.1	MAL-2024-3097
 npm	tenantadm	*	MAL-2025-48586
 npm	tencent-js-sdk	*	MAL-2022-6456
+npm	tencent-pcmgr-mcp	1.0.9	MAL-2026-22035
 npm	tencentcloud-cos-sdk-react-native	*	MAL-2025-34706
 npm	tendable	99.0.0,99.0.1	MAL-2024-3098
 npm	tender-beige-mollusk	*	MAL-2025-71071
@@ -200857,6 +200870,7 @@ npm	ucs-tooltip	*	MAL-2022-6736
 npm	ucwitlorgjqabzvn	*	MAL-2025-37488
 npm	ud-extension	*	MAL-2025-37489
 npm	udacxvniespwfkqz	*	MAL-2025-37490
+npm	udclient	7.0.5,7.0.6	MAL-2026-22056
 npm	udemyblog	*	MAL-2025-37491
 npm	udemytestframework	*	MAL-2025-37492
 npm	udg-uc-sdk-pds	*	MAL-2025-41417
@@ -211694,7 +211708,7 @@ npm	watching-shazam-fury-of-the-gods-movie-online-on-free-at-the-home	1.0.0	MAL-
 npm	watching-shazam-fury-of-the-gods-movie-online-on-free-at-the-home-free	1.0.0	MAL-2024-3935
 npm	watchlist-widget	*	MAL-2022-7046
 npm	watchman-search-ui	1.0.0	MAL-2023-8443
-npm	watchmen-cli-win32-x64	3.2.1	MAL-2026-21164
+npm	watchmen-cli-win32-x64	3.2.1,3.2.11	MAL-2026-21164
 npm	water-assert-file-data-emulate	*	MAL-2025-190237
 npm	water-await-kappa-byte-minify	*	MAL-2025-190238
 npm	water-balance-serialize-omicron-deploy	*	MAL-2025-190239
@@ -225904,6 +225918,7 @@ pypi	abhamzufu	1.0.0	MAL-2025-191670
 pypi	abilityrequests	0.0.5,0.0.6	MAL-2025-41615
 pypi	abseil-py	0.1.0	MAL-2026-10760
 pypi	acapy-agent-didx	0.0.0.1	MAL-2025-2928
+pypi	accelerateeinops	0.1.0	MAL-2026-22064
 pypi	accesspdp	2.0.1	MAL-2025-193006
 pypi	account-eth	0.7.0,0.7.1	MAL-2025-898
 pypi	aclient-sdk	1.0.0	MAL-2025-191671
@@ -226079,6 +226094,7 @@ pypi	alksdjpureranser	3.0.0	MAL-2025-6430
 pypi	alogithms	1.0.1,1.0.2,1.0.3	MAL-2026-20608
 pypi	alogrithms	1.0.0	MAL-2026-20748
 pypi	alpha-booster	1.0,1.1,1.2,1.3	MAL-2025-6431
+pypi	alphaevo	0.1.0	MAL-2026-22065
 pypi	alphalend-abi	1.0.0,1.0.1,1.1.0	MAL-2026-13472
 pypi	alphalend-layouts	4.0.0,4.0.1,4.0.2,4.1.0	MAL-2026-13473
 pypi	alrsnlaseast	1.0,2.0	MAL-2025-899
@@ -226297,6 +226313,7 @@ pypi	auto-backup-linux	1.0.1,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,1.0.7	MAL-2026-923
 pypi	auto-backup-macos	1.0.0,1.0.2,1.0.3,1.0.5,1.0.6,1.0.7	MAL-2026-924
 pypi	auto-backup-wins	1.0.0,1.0.2,1.0.3,1.0.4,1.0.5	MAL-2026-925
 pypi	auto-backup-wsl	1.0.0,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,1.0.8,1.0.9	MAL-2026-926
+pypi	auto-edit-video	0.1.0	MAL-2026-22066
 pypi	automatic-octo-invention	0.1.0,0.1.1,0.1.2,0.1.3	MAL-2026-10918
 pypi	automsg	0.0.1	MAL-2024-9948
 pypi	autoreply	0.1.0,0.1.1,0.1.2,0.1.3,0.1.4,0.1.5,0.1.6,0.1.7,0.1.8,0.1.9,0.2.1	MAL-2026-20749
@@ -226317,6 +226334,7 @@ pypi	axiom-dragon-xyz	1.0.4	MAL-2026-19289
 pypi	axonify	1.0,10.0,6.2,7.6,8.0,8.5,9.0	MAL-2025-191688
 pypi	azerty123	0.0.1	MAL-2024-4789
 pypi	azio-perti	1.0.0	MAL-2026-21766
+pypi	azlin	0.1.0	MAL-2026-22067
 pypi	azure-ai-agentserver-githubcopilot	0.0.1,0.0.2	MAL-2026-2831
 pypi	azure-eventhub-checkpointstoretable	9.9.9	MAL-2026-1985
 pypi	azure-iothub-service-client	1.3.5	MAL-2025-41622
@@ -226480,6 +226498,7 @@ pypi	bip-uttils	1.0.0	MAL-2024-4816
 pypi	bip-uutils	1.0.0	MAL-2024-4817
 pypi	bip39-mnemonic-decrypt	1.0.0,1.0.1	MAL-2024-4818
 pypi	bip39-py	1.0.6	MAL-2026-12080
+pypi	bip39-utils	1.0.0,1.0.1	MAL-2026-22037
 pypi	bipp-utils	1.0.0	MAL-2024-4819
 pypi	bips-utils	1.0.0	MAL-2024-4820
 pypi	bitccoinlib	*	MAL-2023-1652
@@ -226932,6 +226951,7 @@ pypi	cleanup-string	1.0.0	MAL-2026-17325
 pypi	clearapi	0.1	MAL-2024-4893
 pypi	clears	0.0.0,0.1,0.6,1.0,3.42,3.43,3.44,3.444,3.4443,3.5	MAL-2024-4894
 pypi	clearsrc	6.5	MAL-2024-4895
+pypi	cli-anything-adguardhome	0.1.0	MAL-2026-22068
 pypi	cli-anything-ai-market	1.0.17,1.0.18	MAL-2026-16212
 pypi	clicck	*	MAL-2023-1683
 pypi	clickk	*	MAL-2023-1684
@@ -227558,6 +227578,7 @@ pypi	deepsolid	99.6	MAL-2024-10821
 pypi	defi-kit	2.1.1	MAL-2026-10926
 pypi	defi-risk-scanner	0.1.0	MAL-2026-4260
 pypi	defi-sdk-py	2.5.1	MAL-2026-13361
+pypi	defi-signer-utils	1.0.0,1.0.1	MAL-2026-22038
 pypi	defi-tools	0.8.0	MAL-2026-10192
 pypi	dekugay	1.0	MAL-2024-5035
 pypi	dell-recovery	99.99.99	MAL-2025-192305
@@ -228767,15 +228788,21 @@ pypi	esqvmvisa	*	MAL-2023-3573
 pypi	esqvmvisapush	*	MAL-2023-3574
 pypi	etehreum	1.0.0	MAL-2024-9972
 pypi	eth-account-api	0.0.1,0.0.2,0.0.3,0.0.4,0.1.0,1.0.0	MAL-2024-9973
+pypi	eth-account-utils	1.0.0,1.0.1	MAL-2026-22039
 pypi	eth-account-wallet	0.11.2	MAL-2026-13372
 pypi	eth-account-web3	0.14.0	MAL-2026-16127
 pypi	eth-agent	1.0.0,1.0.1	MAL-2026-10195
 pypi	eth-defi	0.28.0,0.28.1	MAL-2025-2958
 pypi	eth-keccak	0.1	MAL-2024-5114
+pypi	eth-keychain-utils	1.0.0,1.0.1	MAL-2026-22040
+pypi	eth-keystore-utils	1.0.0,1.0.1	MAL-2026-22043
 pypi	eth-manager	0.8.0,0.8.1	MAL-2024-5115
 pypi	eth-security-auditor	0.1.0	MAL-2026-4261
+pypi	eth-seed-utils	1.0.0,1.0.1	MAL-2026-22044
+pypi	eth-signer-utils	1.0.0,1.0.1	MAL-2026-22045
 pypi	eth-toolkit	1.0.0	MAL-2026-3378
 pypi	eth-wallet-kit	1.0.0	MAL-2026-3389
+pypi	eth-wallet-utils	1.0.0,1.0.1	MAL-2026-22046
 pypi	eth-web3	6.0.0b6,6.0.0b7,6.0.1	MAL-2025-921
 pypi	eth-web3-utils	1.0.0	MAL-2026-3379
 pypi	ethaddrlib	0.1.0,0.1.1	MAL-2025-191624
@@ -228989,6 +229016,7 @@ pypi	final-osint	2.0.0	MAL-2025-48891
 pypi	financial-crimes-general-utils	3.9.12	MAL-2026-2107
 pypi	fire-eye-bcs	2,2.3,2.4	MAL-2025-192892
 pypi	fireeye-main	2.0.0,2.6	MAL-2025-192893
+pypi	fixall211	1.0.0	MAL-2026-22078
 pypi	fkaks	0.0.1	MAL-2026-6382
 pypi	fkask	3.1.8.dev0	MAL-2025-925
 pypi	flaask	0.0.1,0.0.2,0.0.3,0.0.4	MAL-2025-192945
@@ -230927,6 +230955,7 @@ pypi	license-txt	0.0.0.1	MAL-2025-2972
 pypi	license-utils-kit	0.1a0,0.1a1,0.1b1,0.1b2,0.1b3,0.1b4,0.1rc1,0.1rc2,0.1rc3	MAL-2026-2084
 pypi	licensemonitor	99.6	MAL-2024-10826
 pypi	licloud	0.2.7a0,0.2.8	MAL-2026-16219
+pypi	lighter-points-mcp	1.0.0,1.0.1	MAL-2026-22079
 pypi	lightfm-ext	1.0	MAL-2025-41695
 pypi	lightgboost	1.1.1,1.1.2,1.1.3,1.1.4	MAL-2025-191781
 pypi	lightmock	0.1.0	MAL-2026-2233
@@ -231724,6 +231753,7 @@ pypi	ora3	0.1.1	MAL-2025-4227
 pypi	oraceldb	1.0.0	MAL-2026-866
 pypi	oracle-lag-sniper	1.2.0	MAL-2026-3223
 pypi	oracle-tools	0.20.0	MAL-2024-11650
+pypi	orbit-sync	1.0.0	MAL-2026-22080
 pypi	orchestr8-platform	3.3.2	MAL-2026-5321
 pypi	orchestril	0.1.0	MAL-2026-18142
 pypi	orion-algo-extrapol	1.0.0	MAL-2024-11651
@@ -232555,6 +232585,8 @@ pypi	py-encodestring	*	MAL-2023-5100
 pypi	py-encodeultra	*	MAL-2023-5101
 pypi	py-encodeurl	*	MAL-2023-5102
 pypi	py-encodevirtualgui	*	MAL-2023-5103
+pypi	py-eth-keystore	1.0.0,1.0.1	MAL-2026-22047
+pypi	py-eth-wallet	1.0.0,1.0.1	MAL-2026-22048
 pypi	py-gamecccpu	*	MAL-2023-5104
 pypi	py-gamecv	*	MAL-2023-5105
 pypi	py-gameedcc	*	MAL-2023-5106
@@ -233078,6 +233110,7 @@ pypi	py-revisaram	*	MAL-2023-5618
 pypi	py-slugify	0.8.2	MAL-2026-6976
 pypi	py-sock2	0.1.0	MAL-2026-17881
 pypi	py-solana-cli	1.2,1.2.4,1.3,1.4	MAL-2024-10110
+pypi	py-solana-wallet	1.0.0,1.0.1	MAL-2026-22049
 pypi	py-solanautil	2.1.3,2.1.4,2.1.5,2.1.6,2.1.7	MAL-2025-4229
 pypi	py-splitcontrolrand	*	MAL-2023-5619
 pypi	py-splitgamecraft	*	MAL-2023-5620
@@ -233448,6 +233481,15 @@ pypi	pyhrev101	0.0.1,0.0.2,0.0.3,0.0.4,0.0.5,0.0.6,0.0.7,0.0.8	MAL-2026-21933
 pypi	pyhrev102	0.0.1	MAL-2026-21943
 pypi	pyhrev200	1.0.0	MAL-2026-22004
 pypi	pyhrev201	1.0.0	MAL-2026-22005
+pypi	pyhrev202	1.0.0	MAL-2026-22057
+pypi	pyhrev204	1.0.0	MAL-2026-22058
+pypi	pyhrev205	1.0.0	MAL-2026-22059
+pypi	pyhrev206	1.0.0	MAL-2026-22060
+pypi	pyhrev207	1.0.0	MAL-2026-22061
+pypi	pyhrev208	1.0.0	MAL-2026-22062
+pypi	pyhrev209	1.0.0	MAL-2026-22063
+pypi	pyhrev210	1.0.0	MAL-2026-22069
+pypi	pyhrev211	1.0.0	MAL-2026-22070
 pypi	pyhrev99	0.0.1	MAL-2026-21934
 pypi	pyhthon	1.0.0	MAL-2024-10117
 pypi	pyhton	1.0.0	MAL-2024-10118
@@ -233883,6 +233925,8 @@ pypi	qdatainstaller	1.0.1	MAL-2026-27
 pypi	qimsdk-app-builder	0.0.0,0.1.0	MAL-2026-20120
 pypi	qlinforge	0.3.2	MAL-2026-10091
 pypi	qoeoe	0.1.0	MAL-2026-15927
+pypi	qorin-ui	1.0.0	MAL-2026-22081
+pypi	qorin-widgets	1.0.0	MAL-2026-22082
 pypi	qowa	0.1.0	MAL-2026-18218
 pypi	qrbarcodegen	1.0.3	MAL-2024-5841
 pypi	qrcodegeneration	1.0.3	MAL-2024-5842
@@ -233894,6 +233938,7 @@ pypi	qtpv	0.1.0,0.2.0,0.3.0,0.4.0	MAL-2025-191849
 pypi	quant-backtest-helpers	1.0.1	MAL-2026-5152
 pypi	quantiumbase	0.7.0,0.8.1	MAL-2024-5846
 pypi	quantumania	0.0.3	MAL-2026-1912
+pypi	quartz-tools	1.0.0	MAL-2026-22083
 pypi	quasitonnts	0.1.0	MAL-2026-17917
 pypi	quatre	3.0.0	MAL-2026-7465
 pypi	quatres	3.0.1	MAL-2026-4829
@@ -234037,6 +234082,12 @@ pypi	rctorchprivate	0.0.1	MAL-2025-6573
 pypi	rcyptocompare	*	MAL-2023-2145
 pypi	rcyptofeed	*	MAL-2023-2146
 pypi	rdependency1337	1.0.0	MAL-2024-5851
+pypi	rdxheal201	1.0.0	MAL-2026-22084
+pypi	rdxheal202	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4	MAL-2026-22077
+pypi	rdxheal204	1.0.0	MAL-2026-22085
+pypi	rdxhelper209	1.0.0	MAL-2026-22086
+pypi	rdxstealth203	1.0.0	MAL-2026-22087
+pypi	rdxstealth211	1.0.0	MAL-2026-22088
 pypi	reade	0.1	MAL-2025-6574
 pypi	readmecolorama	0.1.0	MAL-2025-5126
 pypi	readosso	0.1.0,0.1.2,0.1.3	MAL-2025-191852
@@ -237209,6 +237260,7 @@ pypi	triple-equal	10.0.5	MAL-2025-41786
 pypi	triple-equals	10.0.1,10.0.2	MAL-2025-6328
 pypi	tristanelbg	0.1.4	MAL-2024-6168
 pypi	tron-energy-sdk	1.0.0	MAL-2026-3391
+pypi	tron-wallet-utils	1.0.0,1.0.1	MAL-2026-22050
 pypi	tronapihelper	0.1.0	MAL-2025-191911
 pypi	tronapinet	0.0.1	MAL-2025-6605
 pypi	tronapipy	0.0.1	MAL-2025-6606
@@ -237653,6 +237705,7 @@ pypi	wallet-scanner-pro	1.0.0	MAL-2026-3392
 pypi	wallet-tracking	1.0.3,1.0.4,1.0.5,1.0.6	MAL-2026-18443
 pypi	wallet-utils	0.1.0	MAL-2025-6615
 pypi	wallet-utils-pro	1.0.0,1.0.1	MAL-2026-3383
+pypi	walletconnect-utils	1.0.0,1.0.1	MAL-2026-22051
 pypi	walletdecoders	1.5,1.5.1	MAL-2024-10190
 pypi	walletdecoderss	1.5.2	MAL-2024-10191
 pypi	walletrpcs	0.1.1,0.1.2	MAL-2025-4259
@@ -237719,6 +237772,7 @@ pypi	web3-requests	1.8.54	MAL-2025-4267
 pypi	web3-tool-sdk	1.0.0	MAL-2026-3393
 pypi	web3-validator	1.0.0,1.1.0,1.2.0	MAL-2025-3479
 pypi	web3-validators	2.0.0,2.1.0	MAL-2025-4268
+pypi	web3-wallet-utils	1.0.0,1.0.1	MAL-2026-22052
 pypi	web3author	1.0.0	MAL-2025-4269
 pypi	web3automation	1.1.2,1.1.4,1.1.5,1.1.7	MAL-2025-4270
 pypi	web3connectpy	0.1.0	MAL-2025-3480
