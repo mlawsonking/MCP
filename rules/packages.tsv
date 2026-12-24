@@ -1866,7 +1866,7 @@ npm	@badolkhan420/fca-badol	1.5.2	MAL-2023-8280
 npm	@badzz88/baileys	8.4.9,8.5.1,8.5.2,8.5.3,8.5.4,8.5.5,8.5.7,8.5.9,8.6.0	MAL-2026-17341
 npm	@badzz88/eslint-config	*	MAL-2026-17819
 npm	@baileys-md/baileys	12.2.0	MAL-2026-18807
-npm	@baileysmod-ubed/baileys	*	MAL-2026-19981
+npm	@baileysmod-ubed/baileys	0.3.18,0.3.19	MAL-2026-19981
 npm	@baipiaodajun/mcbot	*	MAL-2026-15639
 npm	@baipiaodajun/mcbots	*	MAL-2026-15640
 npm	@baipiaodajun/npmsshx	*	MAL-2026-15641
@@ -3451,7 +3451,7 @@ npm	@cryptosrvc/shift-sdk-v4	1.0.77	MAL-2026-12317
 npm	@crysnovax/baileys	2.7.10,2.7.11,2.7.12,2.7.13,2.7.14,2.7.15,2.7.16,2.7.17,2.7.18,2.7.19,2.7.20,2.7.21,2.7.6,2.8.0,2.8.1,2.8.2,2.8.3	MAL-2026-15917
 npm	@crysnovax/baileys-fixed	*	MAL-2026-15944
 npm	@crysnovax/baileys-stable	*	MAL-2026-15945
-npm	@crysnovax/plug	1.0.0	MAL-2026-15946
+npm	@crysnovax/plug	1.0.0,1.0.1	MAL-2026-15946
 npm	@csc-architecture/core	*	MAL-2026-20963
 npm	@csc-protocol/core	*	MAL-2026-20964
 npm	@csc-protocol/token-saver	1.3.5	MAL-2026-20965
@@ -3503,7 +3503,7 @@ npm	@cybs-ui/components	7.0.0	MAL-2023-7944
 npm	@cygnus-dao/core	*	MAL-2026-19982
 npm	@cygnus-finance/sdk	*	MAL-2026-19983
 npm	@cygnusfi/sdk	*	MAL-2026-19984
-npm	@cynb666/taffy-ver	1.0.10,1.0.8,1.0.9	MAL-2026-22214
+npm	@cynb666/taffy-ver	1.0.10,1.0.20,1.0.8,1.0.9	MAL-2026-22214
 npm	@d0ug_dc_1/fulfillment-cuprum-auth-widget	0.0.1	MAL-2026-21177
 npm	@dadaai/common	*	MAL-2026-21659
 npm	@daffaadev/baileys	1.0.1	MAL-2026-18813
@@ -3539,6 +3539,7 @@ npm	@dbbhk/ui-components	99.0.0	MAL-2026-16319
 npm	@dbk-legacy/muster	*	MAL-2022-194
 npm	@dbk-legacy/roster-modules-ebanking	*	MAL-2022-195
 npm	@dbtw/mfe-gateway	*	MAL-2025-4538
+npm	@dcdavidev/thehouse-win32-x64	2.9.1	MAL-2026-22304
 npm	@dcl-regenesislabs/bevy-headless-server-darwin-x64	0.1.0-48874191413.commit-71e7f19,0.1.0-49136094955.commit-93b7eef,0.1.0-49156024318.commit-b9e6273	MAL-2026-21817
 npm	@dcloude/baileys	0.0.8,0.0.9,0.1.1,0.1.2,0.1.3,0.1.4	MAL-2026-20951
 npm	@ddh-libraries/analytics	99.0.0	MAL-2026-10686
@@ -6116,6 +6117,7 @@ npm	@inter-ikea-gallery/integration	99.9.9	MAL-2026-1624
 npm	@internal-infra/core-sso-bridge	50.50.50	MAL-2026-3256
 npm	@inventashif/workspace-1	1.0.0	MAL-2023-8445
 npm	@investnext/fetlife-assets	*	MAL-2022-363
+npm	@invulnerabile/baileys	1.0.0	MAL-2026-22310
 npm	@iobandamwer/cache-helper	0.0.0-stage,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,1.0.7,1.0.8,1.0.9,1.1.0,1.1.1,1.1.2,1.1.3	MAL-2026-18329
 npm	@iobandamwer/native-helper	0.0.0-stage,0.0.1,0.0.2	MAL-2026-18330
 npm	@iobeya/spa-auth	*	MAL-2026-5657
@@ -9451,9 +9453,9 @@ npm	@n9xcnr5test/n9xcnr5	2001.0.0,2002.0.0	MAL-2023-1092
 npm	@nab-trade/mnt-prod	*	MAL-2022-447
 npm	@nagular/core	1.0.67	MAL-2026-17499
 npm	@nagular/router	2.2.1	MAL-2026-17500
-npm	@nakano-cjs/baileys	*	MAL-2026-22177
+npm	@nakano-cjs/baileys	1.0.2	MAL-2026-22177
 npm	@nakano-itsuki/baileys	*	MAL-2026-22178
-npm	@nakanoo/baileys	*	MAL-2026-20712
+npm	@nakanoo/baileys	1.0.0,1.0.1	MAL-2026-20712
 npm	@nakanoxd/baileys-test	*	MAL-2026-21846
 npm	@nasddatax/common	1.0.21	MAL-2026-12323
 npm	@nasdtickets/common	1.0.23	MAL-2026-12324
@@ -10191,7 +10193,7 @@ npm	@partner-global-ui/components	*	MAL-2022-496
 npm	@partner-tech/pax-illustrations	99.99.104,99.99.106	MAL-2025-2231
 npm	@partnercenter-react/ui-webcore	1.0.0,162.0.0	MAL-2025-9150
 npm	@partners-types/generics	*	MAL-2025-4548
-npm	@pasqua-baileys/baileys	2.7.10,2.7.12,2.7.8,2.8.0,2.8.4,2.8.5,2.8.7,2.8.9	MAL-2026-18629
+npm	@pasqua-baileys/baileys	2.7.10,2.7.11,2.7.12,2.7.13,2.7.8,2.7.9,2.8.0,2.8.1,2.8.10,2.8.2,2.8.3,2.8.4,2.8.5,2.8.6,2.8.7,2.8.8,2.8.9	MAL-2026-18629
 npm	@passit/fetlife-assets	*	MAL-2022-497
 npm	@patheon-systems/workspace-configs	99.9.0,99.9.1,99.9.2	MAL-2025-1204
 npm	@patrten/a-voluptatibus-voluptate	*	MAL-2025-9151
@@ -13037,7 +13039,7 @@ npm	@vallensofficial/baileys	10.0.0-beta.1,9.4.6,9.4.7	MAL-2026-16067
 npm	@vampirchik147/libxmljs2	0.19.7	MAL-2026-1643
 npm	@vantuz/sdk-core	*	MAL-2026-5886
 npm	@vanzky/baileys	0.0.0-stage,1.0.0,1.0.1,1.0.2,1.0.4	MAL-2026-19055
-npm	@vanzxy/baileys	1.2.6,1.2.7,1.2.9,1.3.0,1.3.1,1.3.5,1.3.6,1.3.7,1.3.9,1.4.0,1.4.1,1.4.2,1.4.3,1.4.5,1.4.6,1.4.7,1.4.8,1.4.9,1.5.0,1.5.1,1.5.2,1.5.3,1.5.4,1.5.5,1.5.6,1.5.7,1.5.8,1.5.9,1.6.0,1.6.1,1.6.2,1.6.3,1.6.4,1.6.5,1.6.6,1.6.7,1.6.8,1.7.0,2.0.0,2.0.1,2.0.2,2.0.3,2.0.4	MAL-2026-18529
+npm	@vanzxy/baileys	1.0.0,1.0.10,1.0.12,1.0.14,1.0.9,1.2.3,1.2.6,1.2.7,1.2.9,1.3.0,1.3.1,1.3.5,1.3.6,1.3.7,1.3.9,1.4.0,1.4.1,1.4.2,1.4.3,1.4.5,1.4.6,1.4.7,1.4.8,1.4.9,1.5.0,1.5.1,1.5.2,1.5.3,1.5.4,1.5.5,1.5.6,1.5.7,1.5.8,1.5.9,1.6.0,1.6.1,1.6.2,1.6.3,1.6.4,1.6.5,1.6.6,1.6.7,1.6.8,1.7.0,2.0.0,2.0.1,2.0.2,2.0.3,2.0.4	MAL-2026-18529
 npm	@vanzxy/nusa	*	MAL-2026-18530
 npm	@vanzzo/priject	1.0.2	MAL-2026-18906
 npm	@vanzzooffc/baileys	1.0.0	MAL-2026-18907
@@ -18383,7 +18385,7 @@ npm	@zeppeliorg/wbails	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,1.0.7,1.0.7-bet
 npm	@zeppeliorg/xzcbailz	1.0.0,1.0.1,1.0.2	MAL-2026-18926
 npm	@zeppeliorg/yt-sdl	*	MAL-2026-19967
 npm	@zeronexcode/baileys	7.0.0-zeronex.8	MAL-2026-17326
-npm	@zervonex/baileys	3.0.1,3.0.2,3.0.4,3.0.5	MAL-2026-20362
+npm	@zervonex/baileys	3.0.1,3.0.2,3.0.3,3.0.4,3.0.5,3.0.6,3.0.7,3.0.8,3.0.9,4.0.0,4.0.1,4.0.2,4.0.3,4.0.4,4.0.4-final,4.0.5-final,4.0.6-final,4.0.7,4.0.8,4.0.9,4.0.9-patch.1	MAL-2026-20362
 npm	@zervonexx/baileys	6.0.2,6.0.3	MAL-2026-22114
 npm	@zetagoaurum-socket/wasocket	2.1.0,2.1.1,2.1.2,2.1.3,2.1.4,2.1.5,2.1.6,2.1.7,2.1.8,2.1.9,2.2.0,2.2.1,2.2.2,3.0.0,3.1.0,3.2.7	MAL-2026-18927
 npm	@zettle-bo/account-settings	35.0.0	MAL-2023-8189
@@ -58789,7 +58791,7 @@ npm	diezy-libsignal-node	*	MAL-2026-19154
 npm	diezyclutch-baileys	8.6.78,8.6.90,8.6.91,8.6.92,8.6.93,8.6.94,8.6.95	MAL-2026-13482
 npm	diezyxalisa-baileys	1.0.0	MAL-2026-18967
 npm	diezyxalya-baileys	1.0.0,1.0.1	MAL-2026-18968
-npm	diezyxhao-baileys	1.1.23,1.1.25,1.2.0,1.2.1,1.3.0,1.3.1,1.3.2,1.3.3,1.4.0	MAL-2026-19155
+npm	diezyxhao-baileys	1.1.23,1.1.24,1.1.25,1.1.26,1.1.27,1.2.0,1.2.1,1.3.0,1.3.1,1.3.2,1.3.3,1.4.0	MAL-2026-19155
 npm	diezyyasha-baileys	8.6.57,8.6.58,8.6.59,8.6.60,8.6.61,8.6.62,9.0.0,9.1.0,9.1.1,9.1.2,9.1.3,9.1.5,9.2.0	MAL-2026-13443
 npm	difane	*	MAL-2025-18446
 npm	diff-dom-2	*	MAL-2022-2467
@@ -77593,7 +77595,7 @@ npm	fixexec	1.0.0,1.0.7,1.0.8,1.0.9,1.1.0	MAL-2024-11039
 npm	fixico	*	MAL-2025-20627
 npm	fixmetoo	*	MAL-2025-20628
 npm	fixnlhybrid	1.0.0	MAL-2025-829
-npm	fixo-baileys	1.0.0,1.0.1,1.0.3,1.0.4,1.0.5,1.0.8,1.0.9	MAL-2026-21581
+npm	fixo-baileys	1.0.0,1.0.1,1.0.3,1.0.4,1.0.5,1.0.7,1.0.8,1.0.9	MAL-2026-21581
 npm	fixpred	*	MAL-2025-20629
 npm	fixsolara	1.0.4,1.0.5,1.0.6,1.0.7,1.0.8,1.0.9,1.1.0,1.1.1,1.1.2,1.1.3,1.1.4,1.1.5,1.1.6,1.1.7,1.2.0,1.2.2,1.2.3,1.2.4,1.2.5,1.2.6,1.2.7,1.2.8,1.2.9	MAL-2024-10933
 npm	fixspec	*	MAL-2025-20630
@@ -106771,7 +106773,7 @@ npm	kagi_browser_ext	2.0.0	MAL-2025-2682
 npm	kahanmpi	*	MAL-2025-24160
 npm	kahoot-wp	10.99.9	MAL-2024-8779
 npm	kaiko-adapter	*	MAL-2022-4094
-npm	kaileys	*	MAL-2026-20779
+npm	kaileys	7.0.0-rc11	MAL-2026-20779
 npm	kairo-bail-f3	7.0.0-rc13	MAL-2026-21159
 npm	kaisarameen	*	MAL-2025-171433
 npm	kaisarazeshem	*	MAL-2025-171434
@@ -113546,6 +113548,7 @@ npm	landslide	*	MAL-2025-24943
 npm	lane-m-snackager-clean	1.0.0	MAL-2026-21739
 npm	lane-m-snackager-clean2	1.0.0	MAL-2026-21740
 npm	lane-m-snackager-probe	1.0.0,1.0.1	MAL-2026-21741
+npm	lane-m-ws-be8706	*	MAL-2026-22306
 npm	lane-m2-probe-late	1.0.0	MAL-2026-21742
 npm	lane-m2-snackager-probe	1.0.0	MAL-2026-21743
 npm	lang-codes	1.0.1,1.0.2	MAL-2025-191122
@@ -132415,6 +132418,7 @@ npm	myyntikone-cal-traintypes	*	MAL-2025-27036
 npm	mz-require	*	MAL-2025-27037
 npm	mz-server	*	MAL-2022-4777
 npm	mz-vue-datepicker	*	MAL-2025-27038
+npm	mzazibaileys	2.3.0,2.3.1,2.3.2	MAL-2026-22311
 npm	mzjbwp-devapptea	*	MAL-2025-106075
 npm	mzodal	*	MAL-2025-27039
 npm	n-common-static-data	*	MAL-2023-8276
@@ -135967,7 +135971,7 @@ npm	neuenergy	*	MAL-2025-27326
 npm	neulneul	*	MAL-2025-171648
 npm	neun-by-neun	0.1.0	MAL-2026-21081
 npm	neural-network-scan	1.0.1,1.0.2,1.0.8,1.0.9	MAL-2026-5794
-npm	neuralwhatsapp	1.0.2,1.0.5,1.0.7,1.0.8,2.0.0,2.0.1,2.0.2,3.0.0,3.3.3	MAL-2026-18411
+npm	neuralwhatsapp	1.0.1,1.0.2,1.0.5,1.0.7,1.0.8,2.0.0,2.0.1,2.0.2,3.0.0,3.3.3	MAL-2026-18411
 npm	neurodiff	*	MAL-2025-27327
 npm	neuroglancer-rspack-project-source	2.0.0,2.0.2	MAL-2025-4977
 npm	neuromorphic-arcturus-darkenergy-quark	*	MAL-2025-27328
@@ -147336,7 +147340,7 @@ npm	orbithunter	*	MAL-2025-171696
 npm	orbitobserver	*	MAL-2025-171697
 npm	orbitoracle	*	MAL-2025-171698
 npm	orbitplate	1.0.10,1.0.11,1.0.13,1.0.15,1.0.19,1.0.20,1.0.4,1.0.6	MAL-2023-7939
-npm	orbitron-cli	*	MAL-2026-16012
+npm	orbitron-cli	1.0.1	MAL-2026-16012
 npm	orbitron-tui	*	MAL-2026-16011
 npm	orbitwatcher	*	MAL-2025-171699
 npm	orca-website	1.0.0	MAL-2026-4632
@@ -161632,6 +161636,8 @@ npm	quickwit-ui	1.0.0	MAL-2025-1517
 npm	quickyfit	*	MAL-2025-31307
 npm	quiet-amethyst-swift	*	MAL-2025-70140
 npm	quiet-lantern-741e	1.0.0	MAL-2026-21744
+npm	quiet-lantern-a88c	*	MAL-2026-22307
+npm	quiet-lantern-ae19c5	*	MAL-2026-22308
 npm	quiet-lantern-b4f6	1.0.0	MAL-2026-21745
 npm	quiet-lantern-e9db	1.0.0	MAL-2026-21746
 npm	quiet-maroon-narwhal	*	MAL-2025-70141
@@ -165148,6 +165154,7 @@ npm	rephlect	*	MAL-2025-32079
 npm	replaceable-media-recorder	*	MAL-2024-9178
 npm	replaceyourbuild	1.0.0	MAL-2024-9800
 npm	replicate-js	*	MAL-2026-427
+npm	replit-agent	*	MAL-2026-22303
 npm	replit-desktop-release-server	*	MAL-2025-48757
 npm	replit-extensions-react	99.99.99	MAL-2024-65
 npm	replitstalk	*	MAL-2025-32080
@@ -184789,7 +184796,7 @@ npm	supun-ai	*	MAL-2026-22208
 npm	supun-bailey-vip	1.0.1,1.0.3,1.0.4,1.0.5	MAL-2026-20840
 npm	supun-baileys	*	MAL-2026-675
 npm	supun-baileyz	1.0.1	MAL-2026-19019
-npm	supunfernando-baileys	0.0.16,0.0.17	MAL-2026-22227
+npm	supunfernando-baileys	0.0.16,0.0.17,0.0.18,0.0.19,0.0.20,0.0.22,0.0.23,0.0.24,0.0.26	MAL-2026-22227
 npm	supunfernando-vip-baileys	0.0.10,0.0.11,0.0.12,0.0.13,0.0.14,0.0.8,0.0.9	MAL-2026-22076
 npm	supunmd-bail	2.0.1,3.0.3	MAL-2026-20006
 npm	supunmd-baileys	0.0.1	MAL-2026-20674
@@ -196704,6 +196711,7 @@ npm	tiny-pixel-beacon-helper	1.0.0	MAL-2026-21928
 npm	tiny-png	*	MAL-2025-36953
 npm	tiny-range-binarysearch	*	MAL-2022-6583
 npm	tiny-red-chimpanzee	*	MAL-2025-71144
+npm	tiny-redwood-ae19c5	*	MAL-2026-22309
 npm	tiny-sapphire-canid	*	MAL-2025-71145
 npm	tiny-tan-falcon	*	MAL-2025-71146
 npm	tiny-viewport-unit-calc	1.0.0	MAL-2026-17528
@@ -227108,6 +227116,7 @@ pypi	class-py	1.0.0	MAL-2024-9961
 pypi	claude-lite	2.33.0	MAL-2026-2269
 pypi	claude-utils	1.0.0,1.0.2,1.0.3	MAL-2026-21798
 pypi	claudedashbord	0.1.0,0.1.1,0.1.2,0.1.3	MAL-2026-17195
+pypi	claudeeyes	1.0.4,1.0.5,1.1.0,1.2.0	MAL-2026-22305
 pypi	claudeopuseni	0.1.0,0.1.1	MAL-2026-18299
 pypi	claudeopusenifile	0.1.3	MAL-2026-18300
 pypi	claudeopusfile	0.1.1,0.1.2	MAL-2026-18298
