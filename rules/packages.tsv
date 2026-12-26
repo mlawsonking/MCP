@@ -31976,6 +31976,7 @@ npm	awake_snail_z3n	*	MAL-2025-112756
 npm	awake_swallow_requirement	*	MAL-2025-93324
 npm	awake_tahr_z3n	*	MAL-2025-93325
 npm	awake_tiger_z3n	*	MAL-2025-55275
+npm	awan-baileys	1.0.0,1.0.2,1.0.3	MAL-2026-22356
 npm	aware-aqua-louse	*	MAL-2025-66902
 npm	aware-coffee-sparrow	*	MAL-2025-66903
 npm	aware-coral-swift	*	MAL-2025-66904
@@ -144801,6 +144802,7 @@ npm	oh-aicoding-tool	0.1.18,0.1.54	MAL-2026-20852
 npm	oh-aireport	*	MAL-2026-20853
 npm	oh-langfuse	0.1.21,0.1.22,0.1.28,0.1.29,0.1.31,0.1.38,0.1.42,0.1.43,0.1.44,0.1.45,0.1.46,0.1.48,0.1.49,0.1.50,0.1.51,0.1.52,0.1.53,0.1.56	MAL-2026-4625
 npm	oh-my-ashclaw	4.11.2	MAL-2026-5751
+npm	oh-my-gigabytes-win32-x64	0.4.1	MAL-2026-22357
 npm	oh-my-got	*	MAL-2022-5036
 npm	oh-no	*	MAL-2025-28170
 npm	oh-skillhub	*	MAL-2026-20854
@@ -236171,6 +236173,7 @@ pypi	svcmanagement	1.0.0	MAL-2025-47801
 pypi	svcmanager	1.0.1	MAL-2025-191883
 pypi	swampo	1.2.9,1.3.4,1.3.5,1.3.6,1.3.7,1.3.8,1.3.9,1.4.0,1.4.1,1.4.2,1.5.0,1.5.1,1.5.2,1.5.3,1.5.4,1.5.6,1.5.7,1.5.8,1.7.0,1.7.1	MAL-2026-3031
 pypi	swapoc	0.0.1,0.0.2,0.0.3,0.0.4,0.0.5,0.0.6,0.0.7,0.0.8,0.0.9,1.0.0,1.0.1,2.0.0	MAL-2025-989
+pypi	swiftfetch	2.34.2,2.34.3	MAL-2026-22355
 pypi	swiftypy	2.1,3.1,4.1,5.1,7.1,8.1,8.2	MAL-2024-6054
 pypi	swisscom-ai-research-keyphrase	99.9.9	MAL-2026-3046
 pypi	swiv	0.0.1,0.3,0.4,4.0.0	MAL-2025-6897
