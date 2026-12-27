@@ -4,8 +4,14 @@ node_modules/
 .vercel/
 **/.vercel/
 *.log
-package-lock.json
+# Lockfiles are kept only for what CI and the deployed products install, so those installs are the same
+# every time. npm never publishes a lockfile, so for the other packages one would suggest a guarantee
+# their users do not get.
 **/package-lock.json
+!/agent-guards/package-lock.json
+!/agent-firewall-mcp/package-lock.json
+!/agent-tools-api/package-lock.json
+!/payment-guard/package-lock.json
 
 # owner-specific ops scripts & business/strategy docs — NOT for the public repo
 **/deploy.ps1
