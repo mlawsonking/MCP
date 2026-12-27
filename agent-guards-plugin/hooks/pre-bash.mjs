@@ -54,8 +54,14 @@ function analyseApart(command) {
     };
     // performance.now() counts from the start of the process, which is when the ten seconds began.
     setTimeout(() => gaveUp(`it took longer than ${STOP_MS / 1000} seconds to read`), Math.max(0, STOP_MS - performance.now()));
-    child = spawn(process.execPath, [...process.execArgv, `--max-old-space-size=${MAX_MEMORY_MB}`, fileURLToPath(new URL('./lib/analyse.mjs', import.meta.url)), '--child'],
-      { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    // Most failures to start arrive as an 'error' event, but some are thrown from here.
+    try {
+      child = spawn(process.execPath, [...process.execArgv, `--max-old-space-size=${MAX_MEMORY_MB}`, fileURLToPath(new URL('./lib/analyse.mjs', import.meta.url)), '--child'],
+        { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    } catch (e) {
+      gaveUp(`the check could not be started (${e.message})`);
+      return;
+    }
     let answer = '';
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk) => { answer += chunk; });

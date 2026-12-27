@@ -86,6 +86,14 @@ section('when the analysis itself never comes back');
 
   broken('throw new Error("broken");');
   ck('an analysis that throws', run(long, copy).decision === 'ask');
+
+  const hook = path.join(copy, 'hooks', 'pre-bash.mjs');
+  const text = fs.readFileSync(hook, 'utf8');
+  const unstartable = text.replace("import { spawn } from 'child_process';", "const spawn = () => { throw new Error('no more processes'); };");
+  ck('the stand-in for spawn is in place', unstartable !== text);
+  fs.writeFileSync(hook, unstartable);
+  const refused = run(long, copy);
+  ck('a check that cannot be started at all', refused.decision === 'ask' && /could not be started/.test(refused.text), refused.text.slice(0, 200));
 }
 
 try { fs.rmSync(HOME, { recursive: true, force: true }); } catch { /* best effort */ }
