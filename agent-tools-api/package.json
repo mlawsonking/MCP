@@ -4,7 +4,7 @@
   "private": true,
   "description": "A suite of deterministic web utility tools for AI agents and developers.",
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+    "node": ">=24.15.0 <25"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",

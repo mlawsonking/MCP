@@ -144,7 +144,8 @@ jobs:
     name: agent-tools-api (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # The versions its package.json allows, which are the ones jsdom supports.
+    # It is deployed on 24, which package.json pins. jsdom also supports 22 and 26, so those are tested to
+    # keep the next move easy; npm only warns that they are outside the pin.
     strategy:
       fail-fast: false
       matrix:
@@ -168,6 +169,9 @@ jobs:
         working-directory: agent-tools-api
       - name: outputs match the recorded ones
         run: node test/golden.cjs
+        working-directory: agent-tools-api
+      - name: the thread behind /api/read
+        run: node test/reader.cjs
         working-directory: agent-tools-api
       # Vercel starts functions with require() of ES modules off. Without this, code that only works
       # with it on passes everything above and fails once deployed.
