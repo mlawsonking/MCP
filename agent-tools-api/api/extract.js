@@ -2,10 +2,12 @@
 // GET  /api/extract?url=...&selectors={"title":"h1","prices":".price[]","links":"a.item@href[]"}
 // POST { "url": "...", "selectors": { ... } }
 // Selector syntax: "css"  -> first match text;  "css@attr" -> attribute;  "css[]" -> all matches (array).
-// href/src attributes are resolved to absolute URLs. Deterministic, cheerio-based, no LLM.
+// href/src attributes are resolved to absolute URLs. Deterministic, no LLM.
 
-const cheerio = require('cheerio');
 const { sendJson, handleOptions, safeFetch, track } = require('../lib/common.js');
+
+// All the selectors of one request together. Ordinary pages take milliseconds.
+const SELECT_MS = 10000;
 
 module.exports = async (req, res) => {
   if (handleOptions(req, res)) return;
@@ -26,7 +28,9 @@ module.exports = async (req, res) => {
 
   const data = {};
   try {
-    const $ = cheerio.load(f.text);
+    const { load, select, text, attr: attrOf, checkTime, TooSlow } = await import('../lib/html.mjs');
+    const doc = load(f.text);
+    const deadline = Date.now() + SELECT_MS;
     for (const key of keys) {
       let sel = String(selectors[key]);
       let attr = null, all = false;
@@ -35,16 +39,16 @@ module.exports = async (req, res) => {
       sel = sel.trim();
       if (sel.endsWith('[]')) { all = true; sel = sel.slice(0, -2).trim(); }
       const getVal = (el) => {
-        const e = $(el);
-        let v = attr ? (e.attr(attr) || '') : e.text();
+        checkTime(deadline);
+        let v = attr ? (attrOf(el, attr) || '') : text(el);
         v = (v || '').replace(/\s+/g, ' ').trim();
         if (attr && /^(href|src|data-src|poster)$/i.test(attr) && v) { try { v = new URL(v, f.finalUrl).href; } catch {} }
         return v;
       };
       let els;
-      try { els = $(sel); } catch { data[key] = all ? [] : null; continue; }
-      if (all) data[key] = els.map((_, el) => getVal(el)).get().filter(Boolean);
-      else data[key] = els.length ? getVal(els.first()) : null;
+      try { els = select(sel, doc, { deadline }); } catch (e) { if (e instanceof TooSlow) throw e; data[key] = all ? [] : null; continue; }
+      if (all) data[key] = els.map(getVal).filter(Boolean);
+      else data[key] = els.length ? getVal(els[0]) : null;
     }
   } catch (e) {
     return sendJson(res, 500, { ok: false, error: 'Extraction failed', detail: String((e && e.message) || e) });

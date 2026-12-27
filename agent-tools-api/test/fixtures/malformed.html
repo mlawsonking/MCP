@@ -1,0 +1,17 @@
+<html><head><title>Broken <b>title</title><meta name=description content=unquoted>
+<body class=a class=b>
+<div id="outer"><p>one<p>two <b>bold <i>both</b> italic</i> plain
+<div>block in p</p></div>
+<table><tr><td>cell one<td>cell two<tr>stray text<td>cell three<b>fostered</table>
+<ul><li>a<li>b<ul><li>b1<li>b2</ul><li>c</ul>
+</section></article></nope>
+<a href="/one">link <a href="/two">nested link</a> tail</a>
+<select><option>x<option selected>y<div>inside select</select>
+<p id=dup>first dup<p id=dup>second dup
+<img src=pic.png alt='un"quoted'><br></br><input value="a>b">
+<!-- comment -- with > dashes --><!bogus><?php echo 1 ?>
+<h2>Heading<h3>Next heading</h2>
+<button><button>two buttons</button>
+<font color=red><p>font across</font> paragraphs</p>
+<div title="unterminated>
+<p>swallowed by the attribute</p>
