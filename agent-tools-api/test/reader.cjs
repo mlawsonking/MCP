@@ -44,11 +44,11 @@ process.on('uncaughtException', (e) => { uncaught = e; });
 
   // ---- the thread dies while no page is being converted
   await last().terminate();
-  r = await within(settled(toMarkdown('<p>after exit', PAGE)), 25000);
+  r = await within(settled(toMarkdown('<p>after exit', PAGE)), 40000);
   check('a thread that exits while idle is replaced', r.markdown === 'after exit' && started.length === 2, JSON.stringify(r));
   const w = last();
   w.emit('error', new Error('idle failure in /srv/secret/path.js')); // unhandled, this would end the process
-  r = await within(settled(toMarkdown('<p>after error', PAGE)), 25000);
+  r = await within(settled(toMarkdown('<p>after error', PAGE)), 40000);
   check('a thread that fails while idle is replaced', r.markdown === 'after error' && started.length === 3 && !uncaught, JSON.stringify(r) + uncaught);
   check('and is not left running', (await gone(w)) === 'gone');
   const { threadId } = last();
@@ -61,7 +61,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   setTimeout(() => last().terminate(), 1000);
   r = await within(job, 10000);
   check('a thread that exits during a page answers that page', r.error === 'the converter stopped unexpectedly', JSON.stringify(r));
-  r = await within(queued, 25000);
+  r = await within(queued, 40000);
   check('and the page queued behind it is still converted', r.markdown === 'queued', JSON.stringify(r));
 
   // ---- limits
@@ -70,8 +70,11 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   const slow = last();
   check('a slow page is cut off', r.error === 'the page took longer than 1 seconds to convert', JSON.stringify(r));
   check('and its thread is stopped', (await gone(slow)) === 'gone', 'still running after 10 seconds');
-  r = await within(settled(toMarkdown('<p>cold', PAGE, { timeoutMs: 500 })), 25000);
+  broken = "const { parentPort } = require('worker_threads'); parentPort.on('message', () => parentPort.postMessage({ value: { markdown: 'cold' } })); setTimeout(() => parentPort.postMessage({ ready: true }), 2500);";
+  r = await within(settled(toMarkdown('<p>cold', PAGE, { timeoutMs: 2000 })), 40000);
   check('starting a thread does not use up the page\'s time', r.markdown === 'cold', JSON.stringify(r));
+  broken = null;
+  await last().terminate();
   r = await within(settled(toMarkdown('<i></i>'.repeat(600000), PAGE, { timeoutMs: 100000 })), 110000);
   check('a page that needs too much memory is cut off', r.error === 'the page needed too much memory to convert', JSON.stringify(r).slice(0, 200));
   const t = Date.now();
@@ -86,7 +89,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
     ['exits', 'process.exit(3)'],
   ]) {
     broken = source; logged.length = 0;
-    const res = await within(call(read, { url: `${PAGE}p` }), 25000);
+    const res = await within(call(read, { url: `${PAGE}p` }), 40000);
     check(`startup that ${name}: a plain error`, res.code === 500 && res.json.detail === 'the converter could not start', JSON.stringify(res.json));
     check(`startup that ${name}: the cause is logged`, logged.some((l) => (name === 'throws' ? /\/srv\/secret/ : /exit code 3/).test(l)), logged.join());
   }
@@ -100,7 +103,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   check('a failure on the page does not show its cause either', res.code === 500 && res.json.detail === 'the page could not be converted', JSON.stringify(res.json));
   broken = null;
   await last().terminate();
-  r = await within(settled(toMarkdown('<p>recovered', PAGE)), 25000);
+  r = await within(settled(toMarkdown('<p>recovered', PAGE)), 40000);
   check('a later page gets a working thread', r.markdown === 'recovered', JSON.stringify(r));
 
   // ---- the page is inert. A real server on this machine, since the worker has its own network stack

@@ -18,7 +18,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 
 const TIMEOUT_MS = 15000; // for one page, counted from when the worker is ready for it
-const STARTUP_MS = 20000; // for loading jsdom and the rest, about 1.5 seconds on an idle laptop
+const STARTUP_MS = 30000; // for loading jsdom and the rest: 1.5 seconds on an idle laptop, 15 on a very busy one
 const MEMORY_MB = 768;
 
 if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
