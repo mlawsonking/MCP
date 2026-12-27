@@ -47,7 +47,8 @@ long names are not matched more loosely than before.
 
 **What an exemption needs.** A pipe into an interpreter is left alone only when a script is certainly named:
 redirections are taken out first, and an option this does not know may own the word after it, so it keeps
-the finding. A seeded test crosses every classic shape with redirections, shell options, wrappers and
+the finding. A program given with `-c` is left alone only when it does not hand the pipe to a shell of its
+own, as `bash -c sh` and `bash -c "$(cat)"` do. A seeded test crosses every classic shape with redirections, shell options, wrappers and
 separators, and all of it has to be flagged.
 
 **Reading the command.** Text in a heredoc is data wherever the heredoc is, including inside
@@ -67,7 +68,10 @@ popular name, so that is not a detection rate.
 Several scans were quadratic in the length of the command, and a 20,000-character pipeline took nine
 seconds. Package names are read wherever they are in a command. Risky shapes past 200,000 characters, not
 counting comments and heredoc text, are read as far as time allows. Whatever is left out is returned in
-`unchecked`. The plugin's hook says so, and asks the user to decide when such a command installs anything.
+`unchecked`. Brace lists add at most 3,000 words to a command line; past that the words are read as written.
+The plugin's hook says what was left out, and asks the user to decide when such a command installs anything.
+It reads commands over 4,000 characters in a separate process, and answers after eight seconds whether or not
+that process has finished, because a hook killed at ten seconds lets the command run unchecked.
 
 ## name 2026.07.31
 
