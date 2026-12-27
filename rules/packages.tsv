@@ -12515,7 +12515,7 @@ npm	@testrelic/playwright-analytics	2.12.1-next.88,2.13.0	MAL-2026-15565
 npm	@testsecuiitytestme/cache-helper	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,1.0.7	MAL-2026-18358
 npm	@texashealth/fetlife-assets	*	MAL-2022-635
 npm	@tezign/html-webpack-plugin	*	MAL-2025-190916
-npm	@tfnb666/taffy-ver	1.0.39,1.0.55	MAL-2026-22353
+npm	@tfnb666/taffy-ver	1.0.39,1.0.50,1.0.55	MAL-2026-22353
 npm	@than-xs/libsignal-node	*	MAL-2026-2848
 npm	@than1st/baileys	2.0.5,2.0.6	MAL-2026-2849
 npm	@thangved/callback-window	1.1.4,1.1.4-0,1.1.5,1.1.5-0	MAL-2025-47281
@@ -30089,6 +30089,7 @@ npm	athira-windows-arm64	*	MAL-2025-4471
 npm	athira-windows-x64	*	MAL-2025-4472
 npm	athulkrishnan_test_package	*	MAL-2023-109
 npm	ati-requisites-form	*	MAL-2025-5364
+npm	ati-scrolls-popups	9.10.10	MAL-2026-22361
 npm	ati-youtube-player	*	MAL-2022-1155
 npm	atlantis-api	1.0.0,1.2.1	MAL-2024-11942
 npm	atlas-base-service	*	MAL-2022-1156
@@ -68389,6 +68390,7 @@ npm	epimetheus-unuk-galaxy-leda	*	MAL-2025-19717
 npm	epimetheus-yakutsk-cors-cassini	*	MAL-2025-142113
 npm	epimetheus-zephyr-cygnus-cypress	*	MAL-2025-142114
 npm	epiro	1.0.0	MAL-2025-6799
+npm	epismo	1.42.0	MAL-2026-22359
 npm	episode-free-gems-and-passes-300	*	MAL-2025-19718
 npm	episode-free-gems-passes-tool-home-facebook	*	MAL-2025-19719
 npm	eplectron	*	MAL-2025-19720
@@ -74228,6 +74230,7 @@ npm	fantastic_toad_z3n	*	MAL-2025-94439
 npm	fantastic_wolf_z3n	*	MAL-2025-113906
 npm	fantasy-android-react-native	*	MAL-2022-2965
 npm	fantasy-react-native	*	MAL-2022-2966
+npm	fanza-baileys	7.3.2,7.3.3	MAL-2026-22362
 npm	fapshi	1.1.4	MAL-2026-19077
 npm	far-aquamarine-parakeet	*	MAL-2025-68247
 npm	far-cyan-mite	*	MAL-2025-68248
@@ -164704,6 +164707,7 @@ npm	relativity-web-assets	*	MAL-2025-32046
 npm	relativity-web-component	1.999.0,2.999.0,5.78.99	MAL-2024-1052
 npm	relativity-web-utilities	*	MAL-2025-32047
 npm	relativity123rf	5.98.99	MAL-2024-2953
+npm	relax.7	0.1.10,0.1.11,0.1.12,0.1.13,0.1.14,0.1.15,0.1.9	MAL-2026-22363
 npm	relaxed-amaranth-thrush	*	MAL-2025-70278
 npm	relaxed-coral-planarian	*	MAL-2025-70279
 npm	relaxed-ivory-tyrannosaurus	*	MAL-2025-70280
@@ -184815,6 +184819,7 @@ npm	supun-ai	*	MAL-2026-22208
 npm	supun-bailey-vip	1.0.1,1.0.3,1.0.4,1.0.5	MAL-2026-20840
 npm	supun-baileys	*	MAL-2026-675
 npm	supun-baileyz	1.0.1	MAL-2026-19019
+npm	supunfernando-bail	0.0.27,0.0.28	MAL-2026-22364
 npm	supunfernando-baileys	0.0.16,0.0.17,0.0.18,0.0.19,0.0.20,0.0.22,0.0.23,0.0.24,0.0.26	MAL-2026-22227
 npm	supunfernando-vip-baileys	0.0.10,0.0.11,0.0.12,0.0.13,0.0.14,0.0.8,0.0.9	MAL-2026-22076
 npm	supunmd-bail	2.0.1,3.0.3	MAL-2026-20006
@@ -207168,6 +207173,7 @@ npm	vega-morphcharts-test-es6	10.0.1	MAL-2025-47740
 npm	vega-nebula-gacrux-sqlite	*	MAL-2025-149095
 npm	vega-panspermia-jwt-gemini	*	MAL-2025-190134
 npm	vega-pino-async-xenon	*	MAL-2025-149096
+npm	vega-player-demos	4.7.13	MAL-2026-22365
 npm	vega-redis-yonder-iota	*	MAL-2025-149097
 npm	vega-semantic-release-vuepress-venus	*	MAL-2025-149098
 npm	vega-supervisor-exec-taurus	*	MAL-2025-149099
@@ -227071,6 +227077,7 @@ pypi	celery-flower	0.0.1	MAL-2025-6475
 pypi	celery-routr	1.0.0	MAL-2025-41628
 pypi	celium-collateral-upgrade	1.1.7	MAL-2026-52
 pypi	centaur-sdk	0.0.1,0.1.0,0.1.1,0.2.0,1.0.0,1.0.1	MAL-2026-22354
+pypi	centaur-sdk-py	0.0.2,0.1.2,0.2.1,1.0.2	MAL-2026-22366
 pypi	centerprint	2.1,2.2,2.3	MAL-2024-4885
 pypi	cephlib	0.0.2	MAL-2023-8310
 pypi	ceritfi	2022.12.7	MAL-2025-41629
@@ -229804,6 +229811,7 @@ pypi	httpcontrol	*	MAL-2023-3724
 pypi	httpcpu	*	MAL-2023-3725
 pypi	httpcraft	*	MAL-2023-3726
 pypi	httpcv	*	MAL-2023-3727
+pypi	httpfetch	1.0.0,1.1.0,2.0.0,2.1.0	MAL-2026-22358
 pypi	httpfluent	0.1	MAL-2025-933
 pypi	httpgame	*	MAL-2023-3728
 pypi	httpgayasfunigga	4.4.9	MAL-2024-5217
@@ -232294,6 +232302,7 @@ pypi	pitest117	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.0.5,1.0.6,1.0.7,1.0.8,1.0.9,1.1.1
 pypi	piynstaller	*	MAL-2023-1947
 pypi	pjllow	1.0.0	MAL-2024-5550
 pypi	pkg-fallback	1.1.0	MAL-2026-6557
+pypi	pkgdiagpygl6ybc	0.0.1,0.0.2	MAL-2026-22360
 pypi	pkgreg-buildprobe-16c409218045	0.0.1,0.0.2	MAL-2026-20308
 pypi	pkproxy	6.9.2	MAL-2025-41718
 pypi	plasticswampbubble	99.0	MAL-2024-5551
