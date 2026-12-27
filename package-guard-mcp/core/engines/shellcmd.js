@@ -28,7 +28,10 @@ const {
 // out is reported in `unchecked`: a command that was partly read must not look like one that came back clean.
 const MAX_COMMAND = 200000;
 const DEFAULT_BUDGET_MS = 20000;
-const MAX_BRACE_WORDS = 5000;
+// What brace lists may add to one command line, in words and in characters of text built on the way. A dozen
+// two-way lists in one word is 4,096 words, and nothing stops a line from having a thousand such words.
+const MAX_BRACE_WORDS = 3000;
+const MAX_BRACE_TEXT = 1000000;
 
 const NPM_INSTALL_ACTIONS = new Set(['install', 'i', 'add', 'in', 'ins', 'inst', 'isnt', 'isntall', 'update', 'up', 'upgrade']);
 const PIP_INSTALL_ACTIONS = new Set(['install']);
@@ -74,7 +77,7 @@ function readHeredocs(command) {
     // never appeared again, so every following line was swallowed as a heredoc body.
     if (ch === '(' && text[i + 1] === '(' && (mode !== '"' || text[i - 1] === '$')) {
       if (close !== -1 && close < i + 2) close = text.indexOf('))', i + 2);
-      if (newline !== -1 && newline < i) newline = text.indexOf('\n', i);
+      if (newline !== -1 && newline <= i) newline = text.indexOf('\n', i);
       if (close !== -1 && (newline === -1 || close < newline)) { i = close + 1; continue; }
       if (text[i - 1] === '$') { stack.push('$('); continue; }
     }
@@ -449,20 +452,38 @@ function namePart(t) {
 
 // `npm i {crossenv,lodash}@latest` installs two packages. Only comma lists of fixed text are expanded.
 // Returns null when the result would be larger than a command anyone means to run.
-function expandBraces(token, limit) {
+//
+// `room` is shared by the whole command line. Once it is used up nothing more is expanded, and the words that
+// are left are read as they stand.
+function expandBraces(token, room) {
   const done = [];
   const todo = [token];
   while (todo.length) {
     const t = todo.pop();
-    const m = t.length > 100000 ? null : /(^|[^$])\{([^{}]*,[^{}]*)\}/.exec(t);
-    if (!m) { done.push(t); if (done.length > limit) return null; continue; }
-    const head = t.slice(0, m.index) + m[1];
-    const tail = t.slice(m.index + m[0].length);
-    const items = m[2].split(',');
-    if (done.length + todo.length + items.length > limit) return null;
+    room.text -= t.length;
+    const list = room.text >= 0 ? innermostList(t) : null;
+    if (room.text < 0) { room.words = 0; return null; }
+    if (!list) { done.push(t); continue; }
+    const items = t.slice(list.open + 1, list.close).split(',');
+    room.words -= items.length - 1;
+    room.text -= items.length * (t.length - (list.close - list.open));
+    if (room.words < 0 || room.text < 0) { room.words = 0; return null; }
+    const head = t.slice(0, list.open);
+    const tail = t.slice(list.close + 1);
     for (let i = items.length - 1; i >= 0; i--) todo.push(head + items[i] + tail);
   }
   return done.filter(Boolean);
+}
+function innermostList(t) {
+  let open = -1;
+  let comma = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (ch === '{') { open = t[i - 1] === '$' ? -1 : i; comma = false; }
+    else if (ch === ',') comma = true;
+    else if (ch === '}') { if (open !== -1 && comma) return { open, close: i }; open = -1; }
+  }
+  return null;
 }
 
 // Reasons an argument is not a package name. Each one is returned so the caller can say what it
@@ -499,13 +520,14 @@ function skipGlobalFlags(rest, bin) {
 }
 
 // One pipeline stage -> an install description, or null.
-function readStage(stage) {
+function readStage(stage, room = { words: MAX_BRACE_WORDS, text: MAX_BRACE_TEXT }) {
   if (!MANAGER.test(stage.replace(/["'\\]/g, ''))) return null;
   let overflow = false;
   const tokens = [];
   for (const t of tokenize(stage.trim().replace(/^(?:[\s(]|\{\s)+/, ''))) {
-    const words = t.includes('{') ? expandBraces(t, MAX_BRACE_WORDS) : [t];
-    if (!words) overflow = true;
+    const lists = t.includes('{') && t.includes(',');
+    const words = lists && room.words > 0 ? expandBraces(t, room) : null;
+    if (lists && !words) overflow = true;
     for (const w of words || [t]) tokens.push(w);
   }
   // `(npm install x)` and `{ npm install x; }`: the closing half belongs to the shell.
@@ -596,9 +618,15 @@ const STDIN_RUNNING_MODULES = new Set(['code', 'pdb', 'runpy', 'idlelib', 'async
 // Returns the program text when the interpreter was handed one on the command line, otherwise null.
 // `python -` and a bare `python` both read the program from stdin, and `bash -s` does too, so those
 // return null and stay on the risky path.
-function inlineProgram(tokens, bare) {
+function inlineProgram(all, bare) {
   const flags = INLINE_PROGRAM_FLAGS[bare];
   if (!flags) return null;
+  // From the command's own name on, and without redirections: in `xargs bash -c 2>&1` there is no program.
+  const tokens = [];
+  for (let i = commandStart(all); i < all.length; i++) {
+    const n = /\s/.test(all[i]) ? 0 : redirectionLength(all[i]);
+    if (n) i += n - 1; else tokens.push(all[i]);
+  }
   for (let i = 1; i < tokens.length; i++) {
     const tok = String(tokens[i]);
     if (tok === '-') return null;
@@ -619,10 +647,39 @@ function inlineProgram(tokens, bare) {
   return null;
 }
 
+// `… | bash -c sh`: the inner shell has the same standard input, so it runs the pipe. So does `$(cat)` as the
+// program, and `cat | sh` inside it. Only the first command of each pipeline inherits the input; one that
+// comes after a pipe reads what is before it.
+const PASSES_INPUT_ON = new Set(['cat', 'tee', 'tr', 'sed', 'head', 'tail', 'base64', 'gunzip', 'zcat', 'xz', 'openssl']);
+const READ_INPUT = /^(\$\(\s*(cat(\s+(-|\/dev\/stdin))?|<\s*\/dev\/stdin)\s*\)|`\s*cat\s*(-|\/dev\/stdin)?\s*`)$/;
+function shellRunsStdin(program, depth) {
+  if (depth > 5) return true;
+  if (program.length > 20000) return true;          // not something to clear without reading it
+  if (/\bread\b/.test(program) && /\beval\b/.test(program)) return true;
+  return split(program).some((p) => {
+    let stage = p.stages[0] || '';
+    let argv = stageWords(stage);
+    if (p.stages.length > 1 && PASSES_INPUT_ON.has(binaryNames(argv[0] || '')[0]) && !(binaryNames(argv[0])[0] === 'cat' && argv.slice(1).some((t) => /^[^-]/.test(t)))) {
+      stage = p.stages.slice(1).find((s) => !PASSES_INPUT_ON.has(binaryNames(stageWords(s)[0] || '')[0])) || '';
+      argv = stageWords(stage);
+    }
+    if (READ_INPUT.test(trimEnd(stage.trim().replace(/^"/, ''), '"'))) return true;
+    if (impliedShell(wordsOf(stage))) return true;
+    const names = binaryNames(argv[0] || '');
+    if (names.some((n) => EVAL_BUILTINS.has(n))) return READ_INPUT.test(argv.slice(1).join(' ')) || IS_STDIN.test(argv[1] || '');
+    if (!names.some(isInterpreter)) return false;
+    const run = programOf(argv);
+    if (!run) return true;                          // iex and the like
+    if (run.mode === 'stdin' || (run.mode === 'file' && (!run.sure || IS_STDIN.test(argv[run.index])))) return true;
+    return run.mode === 'program' && names.some(isShell) && (READ_INPUT.test(argv[run.index]) || shellRunsStdin(argv[run.index], depth + 1));
+  });
+}
+
 // An inline script can still read stdin and execute it, which is the original shape wearing a hat.
 // Only the combination counts: reading stdin is ordinary, executing what it read is not.
-function inlineProgramRunsStdin(src) {
+function inlineProgramRunsStdin(src, bare) {
   if (!src) return false;
+  if (isShell(bare || '') && shellRunsStdin(src, 0)) return true;
   // `open(0)`, `/dev/fd/0`, `$(cat)` and perl's `<>` are all spellings of "read what was piped in",
   // and each one showed up in a real attempt to get around the exemption.
   const readsStdin = /stdin|\/dev\/stdin|\/dev\/fd\/0|readFileSync\s*\(\s*0|open\s*\(\s*0|\bARGF\b|\bfileinput\b|\$\(\s*cat\s*\)|`\s*cat\s*`|<>|\bcat\b|\binput\s*\(/i.test(src);
@@ -802,7 +859,7 @@ function riskyPatterns(pipeline, env = Object.create(null), wroteEarlier = () =>
         if (!runs) continue;
         if (readsPipeAsData(stages[j])) continue;
         const inlineHere = inlineProgram(commandTokens(stages[j]), runs);
-        if (inlineHere !== null && !inlineProgramRunsStdin(inlineHere) && !xargsRunsInput(stages[j], inlineHere)) continue;
+        if (inlineHere !== null && !inlineProgramRunsStdin(inlineHere, runs) && !xargsRunsInput(stages[j], inlineHere)) continue;
         add('cmd-unresolved-exec', `What feeds this pipe is \`${show(stages[i], 40)}\`, which is built while the command runs, and \`${runs}\` executes whatever it produces. Neither half can be read beforehand, so this check cannot clear it either way.`);
         break;
       }
@@ -824,7 +881,7 @@ function riskyPatterns(pipeline, env = Object.create(null), wroteEarlier = () =>
       // That is a pipe into a parser, not a download being executed.
       if (readsPipeAsData(stages[j])) continue;
       const inline = inlineProgram(commandTokens(stages[j]), shell);
-      if (inline !== null && !inlineProgramRunsStdin(inline) && !xargsRunsInput(stages[j], inline) && !nestedRisk(inline)) continue;
+      if (inline !== null && !inlineProgramRunsStdin(inline, shell) && !xargsRunsInput(stages[j], inline) && !nestedRisk(inline)) continue;
 
       const spelling = target.from ? `${shell} (via ${show(target.from, 60)})` : shell;
       if (fetched) {
@@ -875,13 +932,18 @@ function parse(command, options = {}) {
 
   // Names first and all of them, wherever they are in the command.
   let left = 0;
-  pipelines.forEach((p, n) => {
-    if (left || (n % 256 === 255 && Date.now() > deadline)) { left++; return; }
+  let sinceLook = 0;
+  const room = { words: MAX_BRACE_WORDS, text: MAX_BRACE_TEXT };
+  pipelines.forEach((p) => {
+    // The clock is looked at by the amount of text read, since one command can be as long as thousands.
+    sinceLook += p.raw.length + 50;
+    if (left) { left++; return; }
+    if (sinceLook > 20000) { sinceLook = 0; if (Date.now() > deadline) { left++; return; } }
     for (const stage of p.stages) {
-      const read = readStage(stage);
+      const read = readStage(stage, room);
       if (!read) continue;
       installs.push(read);
-      if (read.overflow) unchecked.push({ id: 'too-many-names', reason: `an install in it expands to more than ${MAX_BRACE_WORDS} names` });
+      if (read.overflow) unchecked.push({ id: 'too-many-names', reason: `its brace lists expand to more than ${MAX_BRACE_WORDS} words, and those past that were not read` });
     }
   });
   if (left) unchecked.push({ id: 'installs-unread', reason: `it ran out of time with ${left} of its ${pipelines.length} commands not read for packages` });

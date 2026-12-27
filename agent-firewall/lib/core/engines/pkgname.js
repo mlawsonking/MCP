@@ -292,9 +292,11 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
       }
     }
 
-    // 4 and 5. Edit distance against the popular names.
+    // 4 and 5. Edit distance against the popular names. This is nearly all of the cost of a name, so a caller
+    // with thousands of them can ask for the lookups alone first (`quick`). It is not a full answer.
     let best = null;
-    for (const target of candidates(list, canon, 2)) {
+    if (opts.quick) checks.skipped('name-distance', 'only the lookups were asked for');
+    for (const target of opts.quick ? [] : candidates(list, canon, 2)) {
       if (target === canon || target.length < MIN_LENGTH) continue;
       const r = editOps(canon, target, 2);
       if (!r || r.distance === 0) continue;
