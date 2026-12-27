@@ -21,6 +21,39 @@ report what was actually loaded instead:
   response carries `coverage.lists_loaded` and `list_size`.
 - The disposable-domain list (Email Guard, Agent Web Tools).
 
+## name 2026.12.26
+
+Two gaps the corpus had recorded as misses, one new rule, and fewer false alarms. Verdicts change in
+both directions, so read this before upgrading if you have pinned one.
+
+| Rule | Change | Severity |
+| --- | --- | --- |
+| `cmd-download-then-run` | new: a file written by a download or a decode is run by a later command in the same input | medium |
+| `pkg-name-near` | also fires on two neighbouring characters swapped, at any length from five up | medium |
+| `cmd-dynamic-exec` | no longer fires on `source` or `.` of a named file whose folder is in a variable | medium |
+| `cmd-remote-to-shell`, `cmd-decode-to-shell`, `cmd-unresolved-exec` | no longer fire when the interpreter was given a script file and the pipe is only its input; do fire through `sudo -u name` and `bash -lc` | medium |
+
+**Download, then run.** `curl -o x.sh … && bash x.sh` is followed through curl, wget,
+Invoke-WebRequest, redirection, tee, mv, cp, cd, variables and in-place decompression. Reading, hashing,
+extracting and `bash -n` are not running. A file that was checked against a checksum or signature in
+between is still reported, with a message that says so, because the text does not show where the expected
+value came from. The state lasts for one command: a download in one Bash tool call and the run in the
+next are not connected.
+
+**Swapped letters.** `lodahs` and `axois` are now reported. Every neighbouring swap of every name of five
+or more characters on both bundled lists is caught, 64,553 of them, except under an npm scope that
+popular packages already publish from. A swap does not count as one edit when added to another edit, so
+long names are not matched more loosely than before.
+
+Measured on the development set, before and after: ordinary commands flagged 14 of 2,752 and 2 of 2,752;
+npm names 37 of 2,597 and PyPI names 69 of 1,728, both unchanged. Of 238,310 names listed as malicious
+and not on the popular lists, the name rules flag 1,717, up from 1,639. Most of the rest do not imitate a
+popular name, so that is not a detection rate.
+
+Every scan is now linear in the length of the command. Several were not, and a 20,000-character pipeline
+took nine seconds. Text past 200,000 characters, and anything else a size limit leaves out, is returned
+in `unchecked` and said aloud by the hook rather than passed over.
+
 ## name 2026.07.31
 
 First release. Seven rule IDs across two engines, answering "does this look like a name chosen to be
