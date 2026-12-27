@@ -35,26 +35,30 @@ concurrency:
   group: rules-bundle
   cancel-in-progress: false
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The commit step pushes. Nothing else is granted.
+    permissions:
+      contents: write
     timeout-minutes: 30
     # At the job level so the steps below can test it in an `if:`. A secret referenced only inside a
     # step's own env block is not visible to that step's condition.
     env:
       RULES_SIGNING_KEY: ${{ secrets.RULES_SIGNING_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 24
 
+      # `npm ci`, not `npm install`: install may rewrite the committed lockfile, and the commit step's
+      # `git pull --rebase` refuses to run with a modified file in the tree.
       - name: install core dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
         working-directory: agent-guards
 
       # Before anything is fetched or built. A rule that breaks the engines must not reach a bundle,

@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel rdf:about="https://fixtures.example.com/rdf"><title>RDF</title><link>https://fixtures.example.com/</link><description>one</description></channel><item rdf:about="1"><title>R1</title><link>https://fixtures.example.com/r1</link><description>d1</description><dc:date>2026-11-01</dc:date></item></rdf:RDF>

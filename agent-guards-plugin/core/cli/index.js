@@ -75,6 +75,7 @@ const MANAGERS = new Set(['npm', 'pnpm', 'yarn', 'bun', 'npx', 'bunx', 'pip', 'p
 async function cmdInstall(argv, flags) {
   const { parse } = require('../engines/shellcmd');
   const { inspect } = require('../engines/pkgname');
+  const { show } = require('../lib/show');
 
   const commandLine = argv.join(' ');
   const parsed = parse(commandLine);
@@ -82,7 +83,7 @@ async function cmdInstall(argv, flags) {
   if (!parsed.installs.length) {
     // Not an install we can read. Running it unchecked without saying so would be the fail-open bug
     // this whole project is about, so say it and run it.
-    err(`guard: "${commandLine}" is not an install command this parser recognises, so nothing was checked. Running it unchanged.`);
+    err(`guard: "${show(commandLine, 200)}" is not an install command this parser recognises, so nothing was checked. Running it unchanged.`);
     const r = passthrough(argv[0], argv.slice(1));
     return r.code === null ? 2 : r.code;
   }
@@ -113,6 +114,7 @@ async function cmdInstall(argv, flags) {
     out(`${badge('caution')} ${risk.id}: ${risk.message}`);
     if ((LEVEL.caution) > (LEVEL[worst] || 0)) worst = 'caution';
   }
+  for (const u of parsed.unchecked) out(YELLOW(`  not fully checked: ${u.reason}`));
 
   const willBlock = worst === 'danger' && !flags.force;
   record({
@@ -162,7 +164,8 @@ async function fullPackageCheck(name, ecosystem, version) {
 function printPackage({ pkg, install, local, full }, flags) {
   if (flags.json) return;
   const verdict = full && full.verdict ? full.verdict : local.verdict;
-  const label = `${pkg.name}${pkg.version ? '@' + pkg.version : ''} (${install.ecosystem})`;
+  const { show } = require('../lib/show');
+  const label = `${show(pkg.name, 214)}${pkg.version ? '@' + show(pkg.version) : ''} (${install.ecosystem})`;
   out(`${badge(verdict)} ${BOLD(label)}`);
 
   for (const f of local.findings || []) out(findingLine({ id: f.id, severity: f.severity, message: f.message }));

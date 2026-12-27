@@ -1,0 +1,1492 @@
+{
+ "extract selectors.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/selectors.html",
+  "data": {
+   "h2": "First sub",
+   "h2[]": [
+    "First sub",
+    "Second"
+   ],
+   "h2 small": "sub",
+   ".s": "First subp1p2 textp3en",
+   ".s.one > p[]": [
+    "p1",
+    "p2 text",
+    "p3"
+   ],
+   ".s p[]": [
+    "p1",
+    "p2 text",
+    "p3",
+    "q1"
+   ],
+   "section p.lead": "p2 text",
+   "h2 + p": "p1",
+   "h2 ~ p[]": [
+    "p1",
+    "p2 text",
+    "p3",
+    "q1"
+   ],
+   "#root": "First subp1p2 textp3en Secondq1 xyz 12344.14.25 onetwoGota escapedcasein template<p>in noscript</p>var a = \"<p>s</p>\";",
+   "#root > *[]": [
+    "First subp1p2 textp3en",
+    "Secondq1 xyz",
+    "12344.14.25",
+    "onetwoGota",
+    "escaped",
+    "case",
+    "in template",
+    "<p>in noscript</p>",
+    "var a = \"<p>s</p>\";"
+   ],
+   "p:first-child[]": [
+    "in template"
+   ],
+   "p:last-of-type[]": [
+    "p3",
+    "in template"
+   ],
+   "li:nth-child(2n+1)[]": [
+    "1",
+    "3",
+    "4.1",
+    "5"
+   ],
+   "li:nth-child(-n+3)[]": [
+    "1",
+    "2",
+    "3",
+    "4.1",
+    "4.2"
+   ],
+   "li:nth-last-child(1)[]": [
+    "4.2",
+    "5"
+   ],
+   "li:nth-of-type(3)[]": [
+    "3"
+   ],
+   "li:only-child": null,
+   "p:empty[]": [],
+   "p:not(.lead)[]": [
+    "p1",
+    "p3",
+    "q1",
+    "in template"
+   ],
+   "p:not(.lead, :empty)[]": [
+    "p1",
+    "p3",
+    "q1",
+    "in template"
+   ],
+   "section:has(a)@class": "s two",
+   "section:has(> h2 small)@class": "s one",
+   ":is(h2, .on)[]": [
+    "First sub",
+    "Second",
+    "2"
+   ],
+   ":where(h2, .on)[]": [
+    "First sub",
+    "Second",
+    "2"
+   ],
+   "li.on": "2",
+   "a[href]@href": "https://fixtures.example.com/x",
+   "a[]@href": [
+    "https://fixtures.example.com/x",
+    "https://example.org/Y.PDF"
+   ],
+   "a[href^=\"/\"]": "x",
+   "a[href$=\".PDF\" i]@href": "https://example.org/Y.PDF",
+   "a[rel~=\"nofollow\"]": "x",
+   "a[href*=org i]": "y",
+   "[lang|=en]": "en",
+   "[data-json]@data-json": "{\"k\":\"v\"}",
+   "a:not([href])": "z",
+   ":root@class": "",
+   "body > div@id": "root",
+   "ul ul li[]": [
+    "4.1",
+    "4.2"
+   ],
+   "*[]@class": [
+    "a b c",
+    "s one",
+    "lead",
+    "s two",
+    "list",
+    "on",
+    "w:ird na.me",
+    "Upper"
+   ]
+  },
+  "ms": "number"
+ },
+ "extract selectors.html #2": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/selectors.html",
+  "data": {
+   "li:first": "1",
+   "li:last": "5",
+   "li:eq(1)": "2",
+   "li:eq(-1)": "5",
+   "li:gt(2)[]": [
+    "44.14.2",
+    "4.1",
+    "4.2",
+    "5"
+   ],
+   "li:lt(2)[]": [
+    "1",
+    "2"
+   ],
+   "li:even[]": [
+    "1",
+    "3",
+    "4.1",
+    "5"
+   ],
+   "li:odd[]": [
+    "2",
+    "44.14.2",
+    "4.2"
+   ],
+   "p:contains(q1)": "q1",
+   "p:contains(\"text\")": "p2 text",
+   "p:icontains(\"P2\")": "p2 text",
+   ":header[]": [
+    "First sub",
+    "Second"
+   ],
+   ":input[]@name": [
+    "t"
+   ],
+   ":checkbox@type": "checkbox",
+   ":button": "Go",
+   ":selected": "two",
+   ":checked[]": [
+    "two"
+   ],
+   ":disabled@type": "radio",
+   ":enabled[]": [
+    "Selectors First subp1p2 textp3en Secondq1 xyz 12344.14.25 onetwoGota escapedcasein template<p>in noscript</p>var a = \"<p>s</p>\";",
+    "Selectors",
+    "Selectors",
+    "First subp1p2 textp3en Secondq1 xyz 12344.14.25 onetwoGota escapedcasein template<p>in noscript</p>var a = \"<p>s</p>\";",
+    "First subp1p2 textp3en Secondq1 xyz 12344.14.25 onetwoGota escapedcasein template<p>in noscript</p>var a = \"<p>s</p>\";",
+    "First subp1p2 textp3en",
+    "First sub",
+    "sub",
+    "p1",
+    "p2 text",
+    "p3",
+    "en",
+    "Secondq1 xyz",
+    "Second",
+    "q1",
+    "x",
+    "y",
+    "z",
+    "12344.14.25",
+    "1",
+    "2",
+    "3",
+    "44.14.2",
+    "4.14.2",
+    "4.1",
+    "4.2",
+    "5",
+    "onetwoGota",
+    "onetwo",
+    "one",
+    "two",
+    "Go",
+    "ta",
+    "escaped",
+    "case",
+    "in template",
+    "in template",
+    "<p>in noscript</p>",
+    "var a = \"<p>s</p>\";"
+   ],
+   ":required@name": "t",
+   ":parent > small": "sub",
+   "ul:first li:last": "5",
+   "li:not(:first)[]": [
+    "2",
+    "3",
+    "44.14.2",
+    "4.1",
+    "4.2",
+    "5"
+   ],
+   "li:first, li:last[]": [
+    "1",
+    "5"
+   ],
+   ".w\\:ird": "escaped",
+   "#\\31 digit": "escaped",
+   ".na\\.me": "escaped",
+   ".Upper": "case",
+   ".upper": null,
+   "DIV.Upper": "case",
+   "linearGradient@id": null,
+   "lineargradient@id": null,
+   "svg path@d": "M0",
+   "template p": null,
+   "noscript p": null,
+   "script": "var a = \"<p>s</p>\";",
+   "[viewBox]@viewBox": null,
+   "[viewbox]@viewBox": null,
+   "*|p": null,
+   "svg|path": null
+  },
+  "ms": "number"
+ },
+ "extract selectors.html #3": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/selectors.html",
+  "data": {
+   "": null,
+   " ": null,
+   "[": null,
+   "[]": [],
+   "[[]]": null,
+   "p[": null,
+   "p[]extra": null,
+   ":nope": null,
+   ":nope[]": [],
+   "p:not(": null,
+   ")": null,
+   "p >": null,
+   "> p": null,
+   "+ p": null,
+   "p > > p": null,
+   "..a": null,
+   "#": null,
+   ".": null,
+   "::before": null,
+   "p::text": null,
+   "p:nth-child(x)": null,
+   "p:nth-child()": null,
+   ":has()": null,
+   ":not()": null,
+   "a[href=]": null,
+   "a[=x]": null,
+   "a[href=\"unterminated": null,
+   "a[href='x\"]": null,
+   "\\": null,
+   "p\\": null,
+   ",": null,
+   "p,": null,
+   ",p": null,
+   "p,,p": null,
+   "{}": null,
+   "p{color:red}": null,
+   "<p>": "",
+   "@href": null,
+   "a@": "x",
+   "a@@href": null,
+   "a@href@href": null,
+   "a@HREF": "",
+   "a@nope": "",
+   "a@nope[]": "",
+   "p:eq(x)": null,
+   "/* c */p": "p1",
+   "p/**/": "p1",
+   "|": null,
+   "&": null,
+   "$x": null
+  },
+  "ms": "number"
+ },
+ "extract positional.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
+  "data": {
+   "input[]@checked": [
+    "checked"
+   ],
+   "#i1@checked": "checked",
+   "#i2@disabled": "disabled",
+   "#i3@required": "required",
+   "#i3@multiple": "multiple",
+   "#i3@autofocus": "autofocus",
+   "option@selected": "selected",
+   "video@controls": "controls",
+   "video@loop": "loop",
+   "video@autoplay": "autoplay",
+   "#i1@name": "c",
+   "#i1@value": "on",
+   "#i2@value": "v2",
+   "#i3@value": "on",
+   "option[]@value": [
+    "plain text",
+    "given"
+   ],
+   "video@value": "",
+   "li:lt(-1)[]": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "li:lt(0)[]": [],
+   "li:gt(-2)[]": [
+    "d"
+   ],
+   "li:eq(-2)[]": [
+    "c"
+   ],
+   "li:eq(-9)[]": [],
+   "li:not(:lt(-1))[]": [],
+   ".in:first b[]": [
+    "two"
+   ],
+   ".in:first .out b[]": [],
+   ".in:first div b[]": [],
+   ".in:last p b[]": [
+    "five"
+   ],
+   ".in:first ~ div b[]": [
+    "three",
+    "five",
+    "six"
+   ],
+   ".in:first + div b[]": [
+    "three",
+    "five",
+    "six"
+   ],
+   ".out:first .in b[]": [
+    "two",
+    "three",
+    "five"
+   ],
+   "body:first .out .in:last b[]": [
+    "three",
+    "five"
+   ],
+   "div:first div:last b[]": [
+    "six"
+   ],
+   "b:first body[]": [],
+   ".end, li:first[]": [
+    "a",
+    "end seven"
+   ],
+   "li:last, i[]": [
+    "one",
+    "d"
+   ],
+   "b:last, b:first, i, li:eq(2)[]": [
+    "one",
+    "two",
+    "c",
+    "seven"
+   ],
+   "li:gt(1), li[]": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   ".end, b:eq(1)": "three",
+   "li:first, .out i": "one"
+  },
+  "ms": "number"
+ },
+ "extract tables.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/tables.html",
+  "data": {
+   "tr.row[]": [
+    "Bolt10$1.50",
+    "Nut & washer20$0.75",
+    "Kit inner$9.00"
+   ],
+   "tr.row[]@data-sku": [
+    "A-1",
+    "A-2",
+    "B-1"
+   ],
+   ".price[]": [
+    "$1.50",
+    "$0.75",
+    "$9.00"
+   ],
+   ".price.sale": "$0.75",
+   "#t1 > tbody > tr:nth-child(2) > td:first-child": "Nut & washer",
+   "td[colspan] table td": "inner",
+   "thead th[]": [
+    "Name",
+    "Qty",
+    "Price"
+   ],
+   "tfoot td[]": [
+    "Total",
+    "$11.25"
+   ],
+   "tr:has(.sale)@data-sku": "A-2",
+   "td": "Bolt"
+  },
+  "ms": "number"
+ },
+ "extract malformed.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/malformed.html",
+  "data": {
+   "title": "Broken <b>title",
+   "body@class": "a",
+   "#outer": "onetwo bold both italic plain block in p stray textcell onecell twocell threefostered abb1b2c link nested link tail xyinside select first dupsecond dup HeadingNext heading two buttons font across paragraphs",
+   "p[]": [
+    "one",
+    "two bold both italic plain",
+    "first dup",
+    "second dup",
+    "font across paragraphs"
+   ],
+   "#dup[]": [
+    "first dup",
+    "second dup"
+   ],
+   "td[]": [
+    "cell one",
+    "cell two",
+    "cell threefostered"
+   ],
+   "tr[]": [
+    "cell onecell two",
+    "cell threefostered"
+   ],
+   "li[]": [
+    "a",
+    "bb1b2",
+    "b1",
+    "b2",
+    "c"
+   ],
+   "a[]@href": [
+    "https://fixtures.example.com/one",
+    "https://fixtures.example.com/two"
+   ],
+   "a[]": [
+    "link",
+    "nested link"
+   ],
+   "option[]": [
+    "x",
+    "yinside select"
+   ],
+   "select": "xyinside select",
+   "h2": "Heading",
+   "h3": "Next heading",
+   "button[]": [
+    "two buttons"
+   ],
+   "font[]": [
+    "font across"
+   ],
+   "img@src": "https://fixtures.example.com/docs/pic.png",
+   "img@alt": "un\"quoted",
+   "input@value": "a>b",
+   "br[]": [],
+   "div[]@title": [],
+   "b[]": [
+    "bold both",
+    "fostered"
+   ],
+   "i[]": [
+    "both",
+    "italic"
+   ],
+   "section": null
+  },
+  "ms": "number"
+ },
+ "extract entities.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/entities.html",
+  "data": {
+   "title": "<Entities> & © café 😀 ¬it; &",
+   "h1": "½ … ≂̸ €",
+   ".nb": "a b c​d­e",
+   ".bare": "AT&T ©2 ¬anentity & <",
+   ".double": "&lt;b&gt;",
+   "a@href": "https://fixtures.example.com/q?x=1&y=2&z=3&copy=4",
+   "textarea": "<keep> <b>raw</b>",
+   "meta[]@content": [
+    "Tom & Jerry \"quoted\" 'single' pad",
+    "a&ltb &amp; � € � � &unknown; end"
+   ]
+  },
+  "ms": "number"
+ },
+ "extract non-ascii.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/non-ascii.html",
+  "data": {
+   "title": "港の台帳 — 灯台 🗼",
+   "h1": "港の台帳",
+   "p[]": [
+    "港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。",
+    "Портовая контора ведёт книгу всех судов, которые стоят у причала ночью, и записывает длину, осадку и имя. Портовая контора ведёт книгу всех судов, которые стоят у причала ночью, и записывает длину, осадку и имя. Портовая контора ведёт книгу всех судов, которые стоят у причала ночью, и записывает длину, осадку и имя.",
+    "يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه. يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه. يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه.",
+    "Zażółć gęślą jaźń, naïve café, Ångström, é combining, 👩‍👩‍👧 family, 𝒜𝓈𝓉𝓇𝒶𝓁, , and more, and more. Zażółć gęślą jaźń, naïve café, Ångström, é combining, 👩‍👩‍👧 family, 𝒜𝓈𝓉𝓇𝒶𝓁, , and more, and more. Zażółć gęślą jaźń, naïve café, Ångström, é combining, 👩‍👩‍👧 family, 𝒜𝓈𝓉𝓇𝒶𝓁, , and more, and more."
+   ],
+   ".π": "パイ",
+   "#日本": "にほん",
+   "[data-x=\"🦀\"]": "crab",
+   "li:contains(\"にほん\")": "にほん",
+   "a@href": "https://fixtures.example.com/%E3%83%91%E3%82%B9?q=%E5%80%A4",
+   "[dir=rtl]": "يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه. يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه. يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه."
+  },
+  "ms": "number"
+ },
+ "extract relative.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/relative.html",
+  "data": {
+   "a.l[]@href": [
+    "https://fixtures.example.com/docs/sibling.html",
+    "https://fixtures.example.com/up.html",
+    "https://fixtures.example.com/root.html",
+    "https://proto.example/x",
+    "https://fixtures.example.com/docs/relative.html#frag",
+    "https://fixtures.example.com/docs/relative.html?q=1",
+    "javascript:alert(1)",
+    "mailto:a@b.example",
+    "http://[bad"
+   ],
+   "a.l@href": "https://fixtures.example.com/docs/sibling.html",
+   "img.i[]@src": [
+    "https://fixtures.example.com/docs/pic.jpg",
+    "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+   ],
+   "img.i[]@data-src": [
+    "https://fixtures.example.com/docs/lazy.jpg"
+   ],
+   "video@poster": "https://fixtures.example.com/docs/p.png",
+   "form@action": "post",
+   "base@href": "https://cdn.example.net/deep/dir/",
+   "link[]@href": [
+    "https://fixtures.example.com/docs/page",
+    "https://icons.example.org/a.png"
+   ]
+  },
+  "ms": "number"
+ },
+ "extract embedded.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/embedded.html",
+  "data": {
+   "title[]": [
+    "Embedded",
+    "second title",
+    "svg title"
+   ],
+   "svg title": "svg title",
+   "svg p": "breakout",
+   "desc": "breakout",
+   "math p": "html in math",
+   "math mi": "x",
+   "template": "template content",
+   "template p": null,
+   "noscript": "<link rel=\"icon\" href=\"ns.ico\">",
+   "noscript img@src": null,
+   "iframe@src": "https://www.youtube.com/embed/abc",
+   "details": "Morehidden detail",
+   "html@lang": "fr"
+  },
+  "ms": "number"
+ },
+ "extract odd.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/odd.html",
+  "data": {
+   "frame@src": "https://fixtures.example.com/docs/a.html",
+   "body": null,
+   "html": ""
+  },
+  "ms": "number"
+ },
+ "extract text-only.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/text-only.html",
+  "data": {
+   "body": "just some text, no tags at all & an ampersand",
+   "p": null,
+   "html": "just some text, no tags at all & an ampersand"
+  },
+  "ms": "number"
+ },
+ "extract empty.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/empty.html",
+  "data": {
+   "body": "",
+   "html": "",
+   "*[]": []
+  },
+  "ms": "number"
+ },
+ "extract example-domain.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/example-domain.html",
+  "data": {
+   "h1": "Example Domain",
+   "firstLink": "https://fixtures.example.com/more/information",
+   "paras": [
+    "This page stands in for a very small site.",
+    "More information..."
+   ]
+  },
+  "ms": "number"
+ },
+ "read article.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/article.html",
+  "title": "The Harbour Ledger",
+  "byline": "Ada Fixture",
+  "excerpt": "How a small harbour counts its boats & why it matters.",
+  "words": 299,
+  "chars": 1752,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "Paragraph 1. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning, which takes _about_ an **hour**.\n\n## What is counted\n\nParagraph 2. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning, and [the list](https://fixtures.example.com/docs/notes/boats.html#list) is [public](https://other.example/x?a=1&b=2).\n\n-   Boats\n    -   Sail\n        1.  One mast\n        2.  Two masts\n    -   Motor\n-   People, `count > 0`\n-   Dogs\n\n### By month\n\nArrivals\n\nMonth\n\nBoats\n\nMay\n\n41\n\nJune\n\n77\n\nParagraph 3. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\n> We write it down because the sea does not.\n> \n> Second line, **_both_**.\n\n```\nconst boats = ledger.filter((b) => b.length < 12);\n  // two  spaces   kept\n```\n\n![The pier at low tide](https://fixtures.example.com/docs/img/pier.jpg \"Pier\")\n\nThe pier at low tide.\n\n* * *\n\n## Why it matters\n\nParagraph 4. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning \\* not a list \\* and 1. not a number and \\[not\\] a\\_link\\_.\n\nParagraph 5. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nLine one  \nline two  \nline three"
+ },
+ "meta article.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/article.html",
+  "title": "The Harbour Ledger — Fixture Times",
+  "description": "How a small harbour counts its boats & why it matters.",
+  "image": "https://fixtures.example.com/img/harbour.jpg?w=1200&h=630",
+  "siteName": "Fixture Times",
+  "type": "article",
+  "author": "Ada Fixture",
+  "themeColor": "#102030",
+  "canonical": "https://fixtures.example.com/articles/harbour-ledger",
+  "favicon": "https://fixtures.example.com/icons/fav.png",
+  "lang": "en-GB",
+  "ms": "number"
+ },
+ "structured article.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/article.html",
+  "schema_types": [],
+  "opengraph": {
+   "title": "The Harbour Ledger",
+   "type": "article",
+   "image": "/img/harbour.jpg?w=1200&h=630",
+   "site_name": "Fixture Times"
+  },
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 4,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read embedded.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/embedded.html",
+  "title": "Embedded",
+  "excerpt": "Paragraph 1. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.",
+  "words": 211,
+  "chars": 1139,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "Paragraph 1. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nsvg title\n\nbreakout\n\nsvg text\n\nParagraph 2. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nx\n\nhtml in math\n\nParagraph 3. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nParagraph 4. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nMore\n\nhidden detail\n\ngone new H2O x2 Ctrl quote ab\n\nterm\n\ndef\n\nParagraph 5. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning."
+ },
+ "meta embedded.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/embedded.html",
+  "title": "Embedded",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "lang": "fr",
+  "ms": "number"
+ },
+ "structured embedded.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/embedded.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read empty.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/empty.html",
+  "title": "",
+  "words": 0,
+  "chars": 0,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": ""
+ },
+ "meta empty.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/empty.html",
+  "title": "",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured empty.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/empty.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read entities.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/entities.html",
+  "title": "Tom & Jerry \"quoted\" 'single'  pad",
+  "excerpt": "a&ltb & � € � � &unknown; end",
+  "words": 15,
+  "chars": 116,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "## ½ … ≂̸ €\n\na b c​d­e\n\nAT&T ©2 ¬anentity & <\n\n&lt;b&gt;\n\n[query](https://fixtures.example.com/q?x=1&y=2&z=3&copy=4)"
+ },
+ "meta entities.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/entities.html",
+  "title": "<Entities> & © café 😀 ¬it; &",
+  "description": "a&ltb &amp; � € � � &unknown; end",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured entities.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/entities.html",
+  "schema_types": [],
+  "opengraph": {
+   "title": "Tom & Jerry \"quoted\" 'single'  pad"
+  },
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 1,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read example-domain.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/example-domain.html",
+  "title": "Example Domain",
+  "excerpt": "This page stands in for a very small site.",
+  "words": 11,
+  "chars": 112,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "This page stands in for a very small site.\n\n[More information...](https://fixtures.example.com/more/information)"
+ },
+ "meta example-domain.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/example-domain.html",
+  "title": "Example Domain",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured example-domain.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/example-domain.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read malformed.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/malformed.html",
+  "title": "Broken <b>title",
+  "excerpt": "unquoted",
+  "words": 44,
+  "chars": 376,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "one\n\ntwo **bold _both_** _italic_ plain\n\nblock in p\n\nstray text\n\ncell one\n\ncell two\n\ncell three**fostered**\n\n-   a\n-   b\n    -   b1\n    -   b2\n-   c\n\n[link](https://fixtures.example.com/one) [nested link](https://fixtures.example.com/two) tail\n\nfirst dup\n\nsecond dup ![un\"quoted](https://fixtures.example.com/docs/pic.png)\n\n## Heading\n\n### Next heading\n\nfont across paragraphs"
+ },
+ "meta malformed.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/malformed.html",
+  "title": "Broken <b>title",
+  "description": "unquoted",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured malformed.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/malformed.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read non-ascii.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/non-ascii.html",
+  "title": "港の台帳 — 灯台 🗼",
+  "excerpt": "Привет, 世界. مرحبا",
+  "words": 148,
+  "chars": 1209,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "## 港の台帳\n\n港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。港の事務所は、一晩停泊するすべての船の台帳を、長さ、喫水、署名した人の名前とともに保管しています、そして係員は毎朝手で写します。\n\nПортовая контора ведёт книгу всех судов, которые стоят у причала ночью, и записывает длину, осадку и имя. Портовая контора ведёт книгу всех судов, которые стоят у причала ночью, и записывает длину, осадку и имя. Портовая контора ведёт книгу всех судов, которые стоят у причала ночью, и записывает длину, осадку и имя.\n\nيحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه. يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه. يحتفظ مكتب الميناء بسجل لكل قارب يرسو ليلا، بطوله واسم من وقع عليه.\n\nZażółć gęślą jaźń, naïve café, Ångström, é combining, 👩‍👩‍👧 family, 𝒜𝓈𝓉𝓇𝒶𝓁, , and more, and more. Zażółć gęślą jaźń, naïve café, Ångström, é combining, 👩‍👩‍👧 family, 𝒜𝓈𝓉𝓇𝒶𝓁, , and more, and more. Zażółć gęślą jaźń, naïve café, Ångström, é combining, 👩‍👩‍👧 family, 𝒜𝓈𝓉𝓇𝒶𝓁, , and more, and more.\n\n-   パイ\n-   にほん\n-   crab\n\n[相対リンク](https://fixtures.example.com/%E3%83%91%E3%82%B9?q=%E5%80%A4)"
+ },
+ "meta non-ascii.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/non-ascii.html",
+  "title": "港の台帳 — 灯台 🗼",
+  "description": "Привет, 世界. مرحبا",
+  "image": "https://fixtures.example.com/%E7%94%BB%E5%83%8F/%E6%B8%AF%201.png",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "lang": "ja",
+  "ms": "number"
+ },
+ "structured non-ascii.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/non-ascii.html",
+  "schema_types": [],
+  "opengraph": {
+   "image": "/画像/港 1.png"
+  },
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 1,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read odd.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/odd.html",
+  "title": "",
+  "words": 0,
+  "chars": 0,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": ""
+ },
+ "meta odd.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/odd.html",
+  "title": "",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured odd.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/odd.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read positional.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
+  "title": "Positional",
+  "excerpt": "onetwo",
+  "words": 15,
+  "chars": 87,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "_one_**two**\n\n**three**\n\nfour **five**\n\n**six**\n\n-   a\n-   b\n-   c\n-   d\n\nend **seven**"
+ },
+ "meta positional.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
+  "title": "Positional",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "lang": "en",
+  "ms": "number"
+ },
+ "structured positional.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read relative.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/relative.html",
+  "title": "Relative",
+  "excerpt": "Paragraph 1. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning with sibling.",
+  "words": 213,
+  "chars": 1526,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "## Relative links\n\nParagraph 1. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning with [sibling](https://cdn.example.net/deep/dir/sibling.html).\n\nParagraph 2. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning with [up](https://cdn.example.net/deep/up.html).\n\nParagraph 3. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning with [root](https://cdn.example.net/root.html) and [protocol relative](https://proto.example/x).\n\nParagraph 4. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning with [fragment](https://cdn.example.net/deep/dir/#frag) and [query](https://cdn.example.net/deep/dir/?q=1).\n\nParagraph 5. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning with script, [mail](mailto:a@b.example), [bad](http://[bad), empty, none.\n\n![](https://cdn.example.net/deep/dir/pic.jpg)![](https://cdn.example.net/deep/dir/lazy.jpg)"
+ },
+ "meta relative.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/relative.html",
+  "title": "Relative",
+  "image": "https://img.example.org/x.png",
+  "canonical": "https://fixtures.example.com/docs/page",
+  "favicon": "https://icons.example.org/a.png",
+  "ms": "number"
+ },
+ "structured relative.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/relative.html",
+  "schema_types": [],
+  "opengraph": {
+   "image": "//img.example.org/x.png"
+  },
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 1,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read selectors.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/selectors.html",
+  "title": "Selectors",
+  "excerpt": "p1",
+  "words": 24,
+  "chars": 103,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "## First sub\n\np1\n\np2 text\n\np3\n\nen\n\n-   1\n-   2\n-   3\n-   4\n    -   4.1\n    -   4.2\n-   5\n\nescaped\n\ncase"
+ },
+ "meta selectors.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/selectors.html",
+  "title": "Selectors",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured selectors.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/selectors.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read structured.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/structured.html",
+  "title": "Structured",
+  "words": 0,
+  "chars": 0,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": ""
+ },
+ "meta structured.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/structured.html",
+  "title": "Structured",
+  "description": "multi\nline",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured structured.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/structured.html",
+  "schema_types": [
+   "Product",
+   "Article",
+   "NewsArticle",
+   "Person",
+   "Upper",
+   "InBody"
+  ],
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Bolt é",
+    "offers": {
+     "@type": "Offer",
+     "price": 1.5
+    }
+   },
+   [
+    {
+     "@type": [
+      "Article",
+      "NewsArticle"
+     ],
+     "headline": "A <b>bold</b> &amp; claim"
+    },
+    {
+     "@graph": [
+      {
+       "@type": "Person",
+       "name": "Ada"
+      },
+      {
+       "@type": "Product"
+      }
+     ]
+    }
+   ],
+   {
+    "@type": "Upper"
+   },
+   {
+    "@type": "InBody"
+   }
+  ],
+  "opengraph": {
+   "title": "First",
+   "image:width": "100",
+   "description": "multi\nline",
+   "locale": "en_GB"
+  },
+  "twitter": {
+   "card": "summary",
+   "site": "@x"
+  },
+  "counts": {
+   "jsonld": 4,
+   "opengraph": 4,
+   "twitter": 2
+  },
+  "ms": "number"
+ },
+ "read tables.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/tables.html",
+  "title": "Tables",
+  "excerpt": "inner",
+  "words": 206,
+  "chars": 1122,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "Name\n\nQty\n\nPrice\n\nBolt\n\n10\n\n$1.50\n\nNut & washer\n\n20\n\n$0.75\n\nKit\n\ninner\n\n$9.00\n\nTotal\n\n$11.25\n\nParagraph 1. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nParagraph 2. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nParagraph 3. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nParagraph 4. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nParagraph 5. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning."
+ },
+ "meta tables.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/tables.html",
+  "title": "Tables",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "lang": "en",
+  "ms": "number"
+ },
+ "structured tables.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/tables.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read text-only.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/text-only.html",
+  "title": "",
+  "words": 10,
+  "chars": 45,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "just some text, no tags at all & an ampersand"
+ },
+ "meta text-only.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/text-only.html",
+  "title": "",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "ms": "number"
+ },
+ "structured text-only.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/text-only.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read article.html markdown": {
+  "code": 200,
+  "body": "Paragraph 1. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning, which takes _about_ an **hour**.\n\n## What is counted\n\nParagraph 2. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning, and [the list](https://fixtures.example.com/docs/notes/boats.html#list) is [public](https://other.example/x?a=1&b=2).\n\n-   Boats\n    -   Sail\n        1.  One mast\n        2.  Two masts\n    -   Motor\n-   People, `count > 0`\n-   Dogs\n\n### By month\n\nArrivals\n\nMonth\n\nBoats\n\nMay\n\n41\n\nJune\n\n77\n\nParagraph 3. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\n> We write it down because the sea does not.\n> \n> Second line, **_both_**.\n\n```\nconst boats = ledger.filter((b) => b.length < 12);\n  // two  spaces   kept\n```\n\n![The pier at low tide](https://fixtures.example.com/docs/img/pier.jpg \"Pier\")\n\nThe pier at low tide.\n\n* * *\n\n## Why it matters\n\nParagraph 4. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning \\* not a list \\* and 1. not a number and \\[not\\] a\\_link\\_.\n\nParagraph 5. The harbour office keeps a ledger of every boat that ties up overnight, with its length, its draught, and the name of whoever signed for it, and the clerks copy the page by hand each morning.\n\nLine one  \nline two  \nline three"
+ },
+ "read rss.xml": {
+  "code": 415,
+  "ok": false,
+  "error": "Unsupported content-type: application/xml; charset=utf-8",
+  "url": "https://fixtures.example.com/docs/rss.xml"
+ },
+ "feed atom.xml": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/atom.xml",
+  "title": "Atom &amp; Friends",
+  "link": "https://fixtures.example.com/atom.xml",
+  "count": 2,
+  "items": [
+   {
+    "title": "Entry one",
+    "link": "https://fixtures.example.com/e/1",
+    "isoDate": "2026-11-01T08:00:00.000Z",
+    "author": "Grace"
+   },
+   {
+    "title": {
+     "$": {
+      "type": "xhtml"
+     },
+     "div": [
+      {
+       "_": "X ",
+       "$": {
+        "xmlns": "http://www.w3.org/1999/xhtml"
+       },
+       "em": [
+        "html"
+       ]
+      }
+     ]
+    },
+    "link": "https://fixtures.example.com/e/2",
+    "isoDate": "2026-11-02T08:00:00.000Z",
+    "contentSnippet": "Hi & bye"
+   }
+  ],
+  "ms": "number"
+ },
+ "feed broken.xml": {
+  "code": 422,
+  "ok": false,
+  "error": "Not a valid RSS/Atom feed",
+  "detail": "Unexpected close tag\nLine: 0\nColumn: 70\nChar: >"
+ },
+ "feed entity-bomb.xml": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/entity-bomb.xml",
+  "title": "&lol2;",
+  "count": 1,
+  "items": [
+   {
+    "title": "&xxe;"
+   }
+  ],
+  "ms": "number"
+ },
+ "feed hn-rss.xml": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/hn-rss.xml",
+  "title": "Hacker News",
+  "description": "Links for the intellectually curious, ranked by readers.",
+  "link": "https://news.ycombinator.com/",
+  "count": 7,
+  "items": [
+   {
+    "title": "Fixture story 1",
+    "link": "https://fixtures.example.com/story/1",
+    "isoDate": "2026-12-01T10:00:00.000Z",
+    "contentSnippet": "Comments"
+   },
+   {
+    "title": "Fixture story 2",
+    "link": "https://fixtures.example.com/story/2",
+    "isoDate": "2026-12-02T10:00:00.000Z",
+    "contentSnippet": "Comments"
+   },
+   {
+    "title": "Fixture story 3",
+    "link": "https://fixtures.example.com/story/3",
+    "isoDate": "2026-12-03T10:00:00.000Z",
+    "contentSnippet": "Comments"
+   },
+   {
+    "title": "Fixture story 4",
+    "link": "https://fixtures.example.com/story/4",
+    "isoDate": "2026-12-04T10:00:00.000Z",
+    "contentSnippet": "Comments"
+   },
+   {
+    "title": "Fixture story 5",
+    "link": "https://fixtures.example.com/story/5",
+    "isoDate": "2026-12-05T10:00:00.000Z",
+    "contentSnippet": "Comments"
+   },
+   {
+    "title": "Fixture story 6",
+    "link": "https://fixtures.example.com/story/6",
+    "isoDate": "2026-12-06T10:00:00.000Z",
+    "contentSnippet": "Comments"
+   },
+   {
+    "title": "Fixture story 7",
+    "link": "https://fixtures.example.com/story/7",
+    "isoDate": "2026-12-07T10:00:00.000Z",
+    "contentSnippet": "Comments"
+   }
+  ],
+  "ms": "number"
+ },
+ "feed rdf.xml": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/rdf.xml",
+  "title": "RDF",
+  "description": "one",
+  "link": "https://fixtures.example.com/",
+  "count": 1,
+  "items": [
+   {
+    "title": "R1",
+    "link": "https://fixtures.example.com/r1",
+    "isoDate": "2026-11-01T00:00:00.000Z",
+    "contentSnippet": "d1"
+   }
+  ],
+  "ms": "number"
+ },
+ "feed rss.xml": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/rss.xml",
+  "title": "Fixture & News",
+  "description": "Stories <b>daily</b>",
+  "link": "https://fixtures.example.com/",
+  "count": 5,
+  "items": [
+   {
+    "title": "First story",
+    "link": "https://fixtures.example.com/1",
+    "isoDate": "2026-11-03T09:00:00.000Z",
+    "author": "Ada",
+    "categories": [
+     "a",
+     {
+      "_": "b",
+      "$": {
+       "domain": "x"
+      }
+     }
+    ],
+    "contentSnippet": "Hello world & all x()"
+   },
+   {
+    "title": "Second <i>story</i>",
+    "link": "/relative/2",
+    "isoDate": "not a date",
+    "author": "ed@example.com (Ed)"
+   },
+   {
+    "contentSnippet": "No title, no link 港"
+   },
+   {},
+   {
+    "title": "Long",
+    "categories": [
+     "c",
+     "c",
+     "c",
+     "c",
+     "c",
+     "c",
+     "c",
+     "c",
+     "c",
+     "c"
+    ],
+    "contentSnippet": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+   }
+  ],
+  "ms": "number"
+ },
+ "feed rss.xml limit 2": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/rss.xml",
+  "title": "Fixture & News",
+  "description": "Stories <b>daily</b>",
+  "link": "https://fixtures.example.com/",
+  "count": 2,
+  "items": [
+   {
+    "title": "First story",
+    "link": "https://fixtures.example.com/1",
+    "isoDate": "2026-11-03T09:00:00.000Z",
+    "author": "Ada",
+    "categories": [
+     "a",
+     {
+      "_": "b",
+      "$": {
+       "domain": "x"
+      }
+     }
+    ],
+    "contentSnippet": "Hello world & all x()"
+   },
+   {
+    "title": "Second <i>story</i>",
+    "link": "/relative/2",
+    "isoDate": "not a date",
+    "author": "ed@example.com (Ed)"
+   }
+  ],
+  "ms": "number"
+ },
+ "feed article.html": {
+  "code": 422,
+  "ok": false,
+  "error": "Not a valid RSS/Atom feed",
+  "detail": "Invalid character in entity name\nLine: 9\nColumn: 61\nChar: ="
+ },
+ "feed empty.html": {
+  "code": 422,
+  "ok": false,
+  "error": "Not a valid RSS/Atom feed",
+  "detail": "Unable to parse XML."
+ }
+}

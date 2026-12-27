@@ -5,14 +5,30 @@ on:
     branches: [main]
   pull_request:
 
+# Nothing here writes to the repository, so nothing here can.
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run it made pointless. A run on main is never cut short.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Actions are pinned to a full commit, because a tag can be moved to different code after the fact.
+# Dependabot updates the commit and the version comment together.
+
 jobs:
-  test:
+  checks:
+    name: repository checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 20
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       - name: shared libs in sync
         run: node scripts/sync-shared.js --check
       # An installed plugin is cached under its version number, so a fix shipped without a version
@@ -32,6 +48,11 @@ jobs:
       # regressed, or an ordinary command that started getting flagged.
       - name: the corpus still measures what CORPUS.md says
         run: node scripts/corpus-report.js
+      # The same question asked of several thousand real commands and package names instead of a handful.
+      # Fails when more of them are flagged than the recorded baseline, so a rule that got noisier is seen
+      # here and not by the people who have it installed.
+      - name: ordinary commands and packages are not flagged more often
+        run: node scripts/benign-report.js --check agent-guards/corpus/benign/baseline.json
       # Publishing to the MCP registry needs an interactive PAT that expires in about an hour, so a
       # publish run is scarce. Everything that can be checked without one is checked here instead.
       # A 1.1.0 run was already lost to a description being 112 characters against a 100 limit.
@@ -45,20 +66,69 @@ jobs:
       # a broken one fails here instead of on a stranger's machine. It needs no private key.
       - name: the committed rules bundle still verifies
         run: node scripts/verify-rules-bundle.js
-      # The core owns the detection engines and the MCP tool registry, so it runs first: if it is
-      # broken, every other suite below is testing generated copies of the same break.
-      # Needs npm install for @modelcontextprotocol/sdk, zod and js-sha3. Passing locally proves
-      # nothing about a clean runner - this step is why agent-tools-api went red once.
-      - name: agent-guards core
-        run: npm install --no-audit --no-fund && node test/run.cjs
+
+  core:
+    name: core (Node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [20, 22, 24, 26]
+        include:
+          # The packages say they run on Node 18, so that is tested. The lockfile holds one package
+          # whose fixed version needs Node 20, so this installs what npm picks for a Node 18 user.
+          - os: ubuntu-latest
+            node: 18
+            install: npm install --no-package-lock --no-audit --no-fund
+          # The plugin runs on Windows, and paths, line endings and the .cmd shim only differ there.
+          - os: windows-latest
+            node: 20
+          - os: windows-latest
+            node: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      # Git for Windows converts line endings on checkout. These two compare exact bytes, so they fail
+      # here if .gitattributes stops holding them still.
+      - name: generated files and signed rules survive a Windows checkout
+        if: runner.os == 'Windows'
+        run: node scripts/sync-shared.js --check && node scripts/verify-rules-bundle.js
+      # The core owns the detection engines and the MCP tool registry: if it is broken, every product
+      # suite below is testing generated copies of the same break. This includes the plugin's hooks.
+      - name: install
+        run: ${{ matrix.install || 'npm ci --no-audit --no-fund' }}
+        working-directory: agent-guards
+      - name: agent-guards core and plugin
+        run: node test/run.cjs
         working-directory: agent-guards
       # Proves a generated facade really starts and talks MCP to a real client. One facade is enough:
       # all six come from the same template in scripts/sync-shared.js and differ only in which
       # product's tools they select, and facades.mjs (in the step above) asserts that selection for
-      # all six. Needs its own npm install for the SDK.
-      - name: facade end to end
-        run: npm install --no-audit --no-fund && node ../agent-guards/test/facade-client.mjs
+      # all six. Needs its own install for the SDK.
+      - name: install the facade
+        run: ${{ matrix.install || 'npm ci --no-audit --no-fund' }}
         working-directory: agent-firewall-mcp
+      - name: facade end to end
+        run: node ../agent-guards/test/facade-client.mjs
+        working-directory: agent-firewall-mcp
+
+  products:
+    name: product APIs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       - name: code-guard
         run: node test/local.cjs
         working-directory: code-guard
@@ -66,7 +136,7 @@ jobs:
         run: node test/local.cjs
         working-directory: email-guard
       - name: payment-guard
-        run: npm install --no-audit --no-fund && node test/local.cjs
+        run: npm ci --no-audit --no-fund && node test/local.cjs
         working-directory: payment-guard
       - name: package-guard
         run: node test/local-pkg.cjs
@@ -74,10 +144,61 @@ jobs:
       - name: agent-firewall
         run: node test/local-firewall.cjs
         working-directory: agent-firewall
-      # test/local-intel.cjs is deliberately not run here: it asserts against live third-party SSL,
-      # RDAP and HTTP endpoints and fails intermittently through no fault of ours. A suite that goes
-      # red at random teaches everyone to ignore red. Run it by hand when touching those endpoints.
-      # Needs npm install for cheerio (api/extract.js), same as payment-guard needs js-sha3.
-      - name: agent-tools-api
-        run: npm install --no-audit --no-fund && node test/local.cjs && node test/local-read.cjs
+
+  agent-tools-api:
+    name: agent-tools-api (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # It is deployed on 24, which package.json pins. jsdom also supports 22 and 26, so those are tested to
+    # keep the next move easy; npm only warns that they are outside the pin.
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: install
+        run: npm ci --no-audit --no-fund
         working-directory: agent-tools-api
+      # These run on committed fixtures. test/live.cjs and test/local-intel.cjs are deliberately not
+      # run here: they assert against live third-party pages, SSL, RDAP and HTTP endpoints and fail
+      # through no fault of ours. A suite that goes red at random teaches everyone to ignore red. Run
+      # them by hand when touching those endpoints.
+      - name: endpoints
+        run: node test/local.cjs && node test/local-read.cjs
+        working-directory: agent-tools-api
+      - name: outputs match the recorded ones
+        run: node test/golden.cjs
+        working-directory: agent-tools-api
+      - name: the thread behind /api/read
+        run: node test/reader.cjs
+        working-directory: agent-tools-api
+      # Vercel starts functions with require() of ES modules off. Without this, code that only works
+      # with it on passes everything above and fails once deployed.
+      - name: works the way Vercel runs it
+        run: node test/deploy-shape.cjs
+        working-directory: agent-tools-api
+      - name: hostile pages and selectors
+        run: node test/hostile.cjs
+        working-directory: agent-tools-api
+
+  audit:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Fails on a known vulnerability of moderate severity or worse, in what is locked and in what a
+      # new install of each published package would get today.
+      - name: npm audit, every package
+        run: node scripts/audit-deps.js

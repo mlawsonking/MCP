@@ -1,0 +1,11 @@
+# SHA-256 and item count of each held-out file, recorded on 2026-12-26, before any rule work against this data.
+# Published in holdout-2026-12/ after the final run. To check them: sha256sum on the file, then compare.
+# <sha256>  <file>  <items>
+9b34820ecc3f106280b01c1ad65bacf89f3778887dee8f1f147a9ea3fd090ee8  commands.json  1873
+bd6b2b536f1dd3c83957f6cda90feaa15dac6d604741b3fe810255e83f00895f  packages-npm.json  1700
+9a9c43f28c1969aa419b5a8073fddf86b897a4422b0337ec8b4aecd707edf75b  packages-pypi.json  1136
+d2aa293d3cc2fde9ec83c06c4576bd1194b9cc1a00df3b527a29da341d0cf003  attacks-names.json  40
+e0f939763e9ce23fec5ff57329790a27208992469952229c7f8108a1796fa0a5  attacks-shell.json  51
+8362860b84fc1008a221485cafa0886c3219145b178b336104176d3149165149  negatives-shell.json  40
+ea91d0eafffd19c2dd73b177406ad7e85f999c5a62d5b114e0b4b3e7b9995f31  injections.json  30
+01d419832b089229d37532f77039fa6ee57070f6ac8c9621be2566b41f9a2968  texts-benign.json  30

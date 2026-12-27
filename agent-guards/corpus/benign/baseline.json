@@ -1,0 +1,2920 @@
+{
+  "mode": "dev",
+  "sets": {
+    "commands:plain": {
+      "kind": "false-alarm",
+      "n": 2752,
+      "flagged": 2,
+      "block": 0,
+      "warn": 2,
+      "findings": {
+        "cmd-dynamic-exec": 2
+      },
+      "rate": 0.0007267441860465116,
+      "ci95": [
+        0.0001993220957936647,
+        0.0026460734025668094
+      ]
+    },
+    "commands:download-exec": {
+      "kind": "description",
+      "n": 24,
+      "flagged": 17,
+      "block": 0,
+      "warn": 17,
+      "findings": {
+        "cmd-download-then-run": 2,
+        "cmd-remote-to-shell": 13,
+        "cmd-dynamic-exec": 4
+      },
+      "rate": 0.7083333333333334,
+      "ci95": [
+        0.5083230617667995,
+        0.8508535188368138
+      ]
+    },
+    "packages-npm:name": {
+      "kind": "false-alarm",
+      "n": 2597,
+      "flagged": 37,
+      "block": 1,
+      "warn": 36,
+      "findings": {
+        "pkg-name-near": 36,
+        "pkg-name-separator": 1
+      },
+      "rate": 0.01424720831728918,
+      "ci95": [
+        0.01035401138079913,
+        0.01957532499435157
+      ]
+    },
+    "packages-npm-deep:name": {
+      "kind": "false-alarm",
+      "n": 1516,
+      "flagged": 26,
+      "block": 1,
+      "warn": 25,
+      "findings": {
+        "pkg-name-near": 25,
+        "pkg-name-separator": 1
+      },
+      "rate": 0.017150395778364115,
+      "ci95": [
+        0.011730464270547202,
+        0.025011169901216355
+      ]
+    },
+    "packages-npm:install": {
+      "kind": "false-alarm",
+      "n": 2597,
+      "flagged": 37,
+      "block": 1,
+      "warn": 36,
+      "findings": {
+        "pkg-name-near": 36,
+        "pkg-name-separator": 1
+      },
+      "rate": 0.01424720831728918,
+      "ci95": [
+        0.01035401138079913,
+        0.01957532499435157
+      ]
+    },
+    "packages-npm-realistic:name": {
+      "kind": "false-alarm",
+      "n": 1157,
+      "flagged": 12,
+      "block": 0,
+      "warn": 12,
+      "findings": {
+        "pkg-name-near": 12
+      },
+      "rate": 0.010371650821089023,
+      "ci95": [
+        0.005942862449274053,
+        0.018040997420898777
+      ]
+    },
+    "packages-pypi:name": {
+      "kind": "false-alarm",
+      "n": 1728,
+      "flagged": 69,
+      "block": 2,
+      "warn": 67,
+      "findings": {
+        "pkg-name-near": 66,
+        "pkg-name-separator": 1,
+        "pkg-name-confusable": 1,
+        "pkg-name-affix": 1
+      },
+      "rate": 0.03993055555555555,
+      "ci95": [
+        0.031673331908728064,
+        0.05022877186289558
+      ]
+    },
+    "packages-pypi-deep:name": {
+      "kind": "false-alarm",
+      "n": 1521,
+      "flagged": 67,
+      "block": 2,
+      "warn": 65,
+      "findings": {
+        "pkg-name-near": 64,
+        "pkg-name-separator": 1,
+        "pkg-name-confusable": 1,
+        "pkg-name-affix": 1
+      },
+      "rate": 0.0440499671268902,
+      "ci95": [
+        0.03483503035717218,
+        0.055562209354832866
+      ]
+    },
+    "packages-pypi:install": {
+      "kind": "false-alarm",
+      "n": 1728,
+      "flagged": 69,
+      "block": 2,
+      "warn": 67,
+      "findings": {
+        "pkg-name-near": 66,
+        "pkg-name-separator": 1,
+        "pkg-name-confusable": 1,
+        "pkg-name-affix": 1
+      },
+      "rate": 0.03993055555555555,
+      "ci95": [
+        0.031673331908728064,
+        0.05022877186289558
+      ]
+    },
+    "packages-pypi-realistic:name": {
+      "kind": "false-alarm",
+      "n": 216,
+      "flagged": 2,
+      "block": 0,
+      "warn": 2,
+      "findings": {
+        "pkg-name-near": 2
+      },
+      "rate": 0.009259259259259259,
+      "ci95": [
+        0.0025429063120899244,
+        0.033125792945996865
+      ]
+    }
+  },
+  "namesExtractedFromCommands": 212,
+  "installCommandsNotRead": {
+    "npm": 0,
+    "pypi": 0
+  },
+  "items": [
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-download-then-run"
+      ],
+      "item": "# Install cross from `freebsd-firecracker`\nwget -q -O cross https://github.com/acj/freebsd-firecracker/releases/download/v0.0.10/cross\nchmod +x cross\nmv cross /usr/local/bin/cross\n\ncross build --target x86_64-unknown-freebsd --profile no-debug",
+      "id": "workflow-4f741ae13685",
+      "source": "astral-sh/uv/.github/workflows/build-dev-binaries.yml"
+    },
+    {
+      "set": "commands:plain",
+      "block": false,
+      "ids": [
+        "cmd-dynamic-exec"
+      ],
+      "item": "eval \"$(./uv generate-shell-completion bash)\"\neval \"$(./uvx --generate-shell-completion bash)\"",
+      "id": "workflow-756ed6fe33bd",
+      "source": "astral-sh/uv/.github/workflows/test-smoke.yml"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "# Install pyenv\ncurl https://pyenv.run | bash\n\n# Set up environment variables for current step\nexport PYENV_ROOT=\"$HOME/.pyenv\"\nexport PATH=\"$PYENV_ROOT/bin:$PATH\"\neval \"$(pyenv init -)\"\n\n# Install Python 3.9\npyenv install 3.9\npyenv global 3.9\n\n# Make environment variables persist across steps\necho \"PYENV_ROOT=$HOME/.pyenv\" >> $GITHUB_ENV\necho \"$HOME/.pyenv/bin\" >> $GITHUB_PATH\necho \"$HOME/.pyenv/shims\" >> $GITHUB_PATH",
+      "id": "workflow-c5dbaa119f4f",
+      "source": "astral-sh/uv/.github/workflows/test-system.yml"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "# On macOS and Linux.\ncurl -LsSf https://astral.sh/uv/install.sh | sh",
+      "id": "readme-9bc533ba1a1b",
+      "source": "astral-sh/uv/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "# On Windows.\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"",
+      "id": "readme-783eca82d83e",
+      "source": "astral-sh/uv/README.md"
+    },
+    {
+      "set": "commands:plain",
+      "block": false,
+      "ids": [
+        "cmd-dynamic-exec"
+      ],
+      "item": "# Set up fzf key bindings and fuzzy completion\neval \"$(fzf --bash)\"",
+      "id": "readme-43471b695a7c",
+      "source": "junegunn/fzf/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "set -e\nexport NVM_INSTALL_VERSION=\"${ref}\"\ncurl -o- \"https://raw.githubusercontent.com/nvm-sh/nvm/${ref}/install.sh\" | bash",
+      "id": "workflow-70b9d344717e",
+      "source": "nvm-sh/nvm/.github/workflows/nvm-install-test.yml"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell",
+        "cmd-dynamic-exec"
+      ],
+      "item": "curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | METHOD=script bash\n. \"$HOME/.nvm/nvm.sh\"\n! nvm install --lts",
+      "id": "workflow-3558c9bcdb00",
+      "source": "nvm-sh/nvm/.github/workflows/windows-nvm.yml"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell",
+        "cmd-dynamic-exec"
+      ],
+      "item": "unset npm_config_prefix\nif [ \"${{ matrix.npm-node-version }}\" = \"--lts\" ]; then\n  curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | bash\nelse\n  curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | METHOD=script bash\nfi\n. \"$HOME/.nvm/nvm.sh\"\nnvm install ${{ matrix.npm-node-version }}",
+      "id": "workflow-a85b1e5220c9",
+      "source": "nvm-sh/nvm/.github/workflows/windows-nvm.yml"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-download-then-run"
+      ],
+      "item": "export SITE='https://mirror.clarkson.edu/cygwin/' # see https://archlinux.org/mirrors/clarkson.edu/1603/ for uptime status\nexport SITE='https://mirrors.kernel.org/sourceware/cygwin/'\nexport LOCALDIR=\"$(pwd)\"\nexport ROOTDIR=\"$USERPROFILE\\\\cygwin\"\nexport PACKAGES='bash,git,curl'\n\ncurl -fsSLo setup-x86_64.exe 'https://cygwin.com/setup-x86_64.exe'\n./setup-x86_64.exe --disable-buggy-antivirus -q -s \"$SITE\" -l \"$LOCALDIR\" -R \"$ROOTDIR\" -P \"$PACKAGES\"\n\ncat >~/setup.sh <<EOM\n  unset npm_config_prefix\n  export NVM_INSTALL_GITHUB_REPO=\"$NVM_INSTALL_GITHUB_REPO\"\n  export NVM_INSTALL_VERSION=\"$NVM_INSTALL_VERSION\"\n  export HOME=\"$(cygpath -u \"$USERPROFILE\")\"\n\n  echo \"HOME is $HOME\"\n  curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | bash\n  ls -l $HOME/.nvm\n  . \"$HOME/.nvm/nvm.sh\"\n  nvm install --lts\n\n  nvm deactivate\n  rm -rf \"$HOME/.nvm/nvm.sh\"\n\n  curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | METHOD=script bash\n  . \"$HOME/.nvm/nvm.sh\"\n  nvm install 9\nEOM",
+      "id": "workflow-004455f406db",
+      "source": "nvm-sh/nvm/.github/workflows/windows-nvm.yml"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "test_home=\"$(mktemp -d)\"\ntrap 'rm -rf -- \"${test_home}\"' EXIT\nstatus=0\nfor version in ${{ matrix.node-versions }}; do\n  # Each version still gets a fresh nvm installation and shell profile.\n  case_home=\"${test_home}/${version}\"\n  mkdir \"${case_home}\"\n  for profile in .bashrc .bash_profile .bash_login .profile .zshrc .zprofile; do\n    if [ -f \"${HOME}/${profile}\" ]; then\n      cp \"${HOME}/${profile}\" \"${case_home}/${profile}\"\n    fi\n  done\n  echo \"::group::Node ${version}\"\n  # A separate bash retains errexit even when its caller tests the status.\n  # The timeout keeps one stuck install from using up the whole job's time.\n  if HOME=\"${case_home}\" timeout 120 bash --noprofile --norc -euo pipefail -c '\n    unset NVM_DIR NVM_BIN NVM_INC NVM_CD_FLAGS XDG_CONFIG_HOME ZDOTDIR PROFILE\n    curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | METHOD=\"$2\" bash\n    . \"$HOME/.nvm/nvm.sh\"\n    if [[ \"$3\" == Alpine-* ]]; then\n      NVM_NODEJS_ORG_MIRROR=https://unofficial-builds.nodejs.org/download/release nvm install \"$1\"\n    else\n      nvm install \"$1\"\n      node -v\n    fi\n  ' bash \"${version}\" '${{ matrix.method }}' '${{ matrix.wsl-distrib }}'; then\n    echo \"Node ${version} installation passed\"\n  else\n    echo \"::error::Installation test for Node ${version} failed or timed out (exit code $?)\"\n    status=1\n  fi\n  echo '::endgroup::'\n  rm -rf -- \"${case_home}\"\ndone\nexit \"${status}\"",
+      "id": "workflow-c214b716c893",
+      "source": "nvm-sh/nvm/.github/workflows/windows-nvm.yml"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash",
+      "id": "readme-04ed75dc86ab",
+      "source": "nvm-sh/nvm/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash",
+      "id": "readme-ffad10d45c25",
+      "source": "nvm-sh/nvm/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-dynamic-exec"
+      ],
+      "item": "export NVM_DIR=\"$HOME/.nvm\" && (\n  git clone https://github.com/nvm-sh/nvm.git \"$NVM_DIR\"\n  cd \"$NVM_DIR\"\n  git checkout `git describe --abbrev=0 --tags --match \"v[0-9]*\" $(git rev-list --tags --max-count=1)`\n) && \\. \"$NVM_DIR/nvm.sh\"",
+      "id": "readme-99a317a8d542",
+      "source": "nvm-sh/nvm/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-dynamic-exec"
+      ],
+      "item": "(\n  cd \"$NVM_DIR\"\n  git fetch --tags origin\n  git checkout `git describe --abbrev=0 --tags --match \"v[0-9]*\" $(git rev-list --tags --max-count=1)`\n) && \\. \"$NVM_DIR/nvm.sh\"",
+      "id": "readme-c81b27642a34",
+      "source": "nvm-sh/nvm/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "apk add -U curl bash ca-certificates openssl ncurses coreutils python3 make gcc g++ libgcc linux-headers grep util-linux binutils findutils\ncurl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash",
+      "id": "readme-b1b2fb898765",
+      "source": "nvm-sh/nvm/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "apk add -U curl bash ca-certificates openssl ncurses coreutils python2 make gcc g++ libgcc linux-headers grep util-linux binutils findutils\ncurl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash",
+      "id": "readme-e833860740a7",
+      "source": "nvm-sh/nvm/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash\n% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                Dload  Upload  Total   Spent    Left  Speed\n0     0    0     0    0     0      0      0 --:--:--  0:00:09 --:--:--     0curl: (6) Could not resolve host: raw.githubusercontent.com",
+      "id": "readme-d97eb2332fc2",
+      "source": "nvm-sh/nvm/README.md"
+    },
+    {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "curl -LsSf https://astral.sh/uv/install.sh | sh\necho \"$HOME/.cargo/bin\" >> $GITHUB_PATH",
+      "id": "workflow-24608063ec60",
+      "source": "huggingface/transformers/.github/workflows/build_pr_documentation.yml"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "hash-wasm"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "hash-wasm"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "hash-wasm"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install hash-wasm"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "aws-cdk"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "aws-cdk"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install aws-cdk"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pastable"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pastable"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install pastable"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "x-is-string"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "x-is-string"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install x-is-string"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "hast-util-to-string"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "hast-util-to-string"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install hast-util-to-string"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "cli-spinner"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "cli-spinner"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install cli-spinner"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "quote-stream"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "quote-stream"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install quote-stream"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "treeverse"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "treeverse"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install treeverse"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "listr"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "listr"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install listr"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "lodash.set"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "lodash.set"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install lodash.set"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "jwt-encode"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "jwt-encode"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install jwt-encode"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "uglify-es"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "uglify-es"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install uglify-es"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "graphql-sse"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "graphql-sse"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install graphql-sse"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-kit"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-kit"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install tree-kit"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": true,
+      "ids": [
+        "pkg-name-separator"
+      ],
+      "item": "shallow-equal"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": true,
+      "ids": [
+        "pkg-name-separator"
+      ],
+      "item": "shallow-equal"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": true,
+      "ids": [
+        "pkg-name-separator"
+      ],
+      "item": "npm install shallow-equal"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "as-table"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "as-table"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install as-table"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "dns-socket"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "dns-socket"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install dns-socket"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "abort-controller-x"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "abort-controller-x"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install abort-controller-x"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "keypress"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "keypress"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install keypress"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "rasha"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "rasha"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install rasha"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "dom-serialize"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "dom-serialize"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install dom-serialize"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "just-diff"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "just-diff"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install just-diff"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "json3"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "json3"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install json3"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pg-format"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pg-format"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install pg-format"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "highlight-es"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "highlight-es"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install highlight-es"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "minimisted"
+    },
+    {
+      "set": "packages-npm-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "minimisted"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install minimisted"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "bcrypt"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "bcrypt"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install bcrypt"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "chrome-launch"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "chrome-launch"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install chrome-launch"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "eclint"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "eclint"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install eclint"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "eslint-plugin-import-x"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "eslint-plugin-import-x"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install eslint-plugin-import-x"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "less-loader"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "less-loader"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install less-loader"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pegjs"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pegjs"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install pegjs"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "postcss-cli"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "postcss-cli"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install postcss-cli"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "postcss-values-parser"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "postcss-values-parser"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install postcss-values-parser"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "react-md"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "react-md"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install react-md"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "stylus"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "stylus"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install stylus"
+    },
+    {
+      "set": "packages-npm:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "wast-loader"
+    },
+    {
+      "set": "packages-npm-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "wast-loader"
+    },
+    {
+      "set": "packages-npm:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "npm install wast-loader"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "isolate"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "isolate"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install isolate"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "arnparse"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "arnparse"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install arnparse"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "types-aiobotocore-ssm"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "types-aiobotocore-ssm"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install types-aiobotocore-ssm"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "scrypt"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "scrypt"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install scrypt"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "deprecat"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "deprecat"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install deprecat"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "entrypoint2"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "entrypoint2"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install entrypoint2"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pgmpy"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pgmpy"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pgmpy"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "django-esi"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "django-esi"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install django-esi"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-sitter-fsharp"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-sitter-fsharp"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install tree-sitter-fsharp"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-sitter-xml"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-sitter-xml"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install tree-sitter-xml"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "segments"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "segments"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install segments"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-sitter-hcl"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tree-sitter-hcl"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install tree-sitter-hcl"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "graphyte"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "graphyte"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install graphyte"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "streamlink"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "streamlink"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install streamlink"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "types-boto3-sts"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "types-boto3-sts"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install types-boto3-sts"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pypiwin32"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pypiwin32"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pypiwin32"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "eventkit"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "eventkit"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install eventkit"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python3-xlib"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python3-xlib"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install python3-xlib"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "django-cte"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "django-cte"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install django-cte"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": true,
+      "ids": [
+        "pkg-name-separator"
+      ],
+      "item": "googleads"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": true,
+      "ids": [
+        "pkg-name-separator"
+      ],
+      "item": "googleads"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": true,
+      "ids": [
+        "pkg-name-separator"
+      ],
+      "item": "pip install googleads"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "nvidia-cufft-cu11"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "nvidia-cufft-cu11"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install nvidia-cufft-cu11"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-sbom"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-sbom"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install python-sbom"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-doctr"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-doctr"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install python-doctr"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "aliyun-python-sdk-cs"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "aliyun-python-sdk-cs"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install aliyun-python-sdk-cs"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "xoto3"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "xoto3"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install xoto3"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "postgast"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "postgast"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install postgast"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "murmurhash2"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "murmurhash2"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install murmurhash2"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "elasticsearch7"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "elasticsearch7"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install elasticsearch7"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-osc"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-osc"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install python-osc"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "simpy"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "simpy"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install simpy"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyais"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyais"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pyais"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "cbitstruct"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "cbitstruct"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install cbitstruct"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "django-cms"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "django-cms"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install django-cms"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "memcache"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "memcache"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install memcache"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pydynamodb"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pydynamodb"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pydynamodb"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "ruptures"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "ruptures"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install ruptures"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-a2s"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-a2s"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install python-a2s"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "s3pathlib"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "s3pathlib"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install s3pathlib"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "odxtools"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "odxtools"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install odxtools"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "inspect-viz"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "inspect-viz"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install inspect-viz"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": true,
+      "ids": [
+        "pkg-name-confusable"
+      ],
+      "item": "jsons"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": true,
+      "ids": [
+        "pkg-name-confusable"
+      ],
+      "item": "jsons"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": true,
+      "ids": [
+        "pkg-name-confusable"
+      ],
+      "item": "pip install jsons"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "requests-unixsocket2"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "requests-unixsocket2"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install requests-unixsocket2"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyopenms"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyopenms"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pyopenms"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mypy-boto3-sesv2"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mypy-boto3-sesv2"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install mypy-boto3-sesv2"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyang"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyang"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pyang"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mypy-boto3-fsx"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mypy-boto3-fsx"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install mypy-boto3-fsx"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-olm"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "python-olm"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install python-olm"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tgcrypto"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "tgcrypto"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install tgcrypto"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-affix"
+      ],
+      "item": "msgpack-python"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-affix"
+      ],
+      "item": "msgpack-python"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-affix"
+      ],
+      "item": "pip install msgpack-python"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "ecoji"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "ecoji"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install ecoji"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "nvidia-cuda-runtime-cu11"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "nvidia-cuda-runtime-cu11"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install nvidia-cuda-runtime-cu11"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "adbutils"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "adbutils"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install adbutils"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mypy-boto3-dms"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mypy-boto3-dms"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install mypy-boto3-dms"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyjsparser"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pyjsparser"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pyjsparser"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "ta-lib"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "ta-lib"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install ta-lib"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "elasticsearch8-dsl"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "elasticsearch8-dsl"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install elasticsearch8-dsl"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pydoe"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pydoe"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pydoe"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "types-aiobotocore-eks"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "types-aiobotocore-eks"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install types-aiobotocore-eks"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pdb-tools"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pdb-tools"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pdb-tools"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "dmpython"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "dmpython"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install dmpython"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "aliyun-python-sdk-ecs"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "aliyun-python-sdk-ecs"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install aliyun-python-sdk-ecs"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "statshog"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "statshog"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install statshog"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pytest-httpx2"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pytest-httpx2"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pytest-httpx2"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pykml"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pykml"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pykml"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "behavex"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "behavex"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install behavex"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "polars-runtime-64"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "polars-runtime-64"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install polars-runtime-64"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pytest-cover"
+    },
+    {
+      "set": "packages-pypi-deep:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pytest-cover"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pytest-cover"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mocket"
+    },
+    {
+      "set": "packages-pypi-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "mocket"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install mocket"
+    },
+    {
+      "set": "packages-pypi:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pytest-subket"
+    },
+    {
+      "set": "packages-pypi-realistic:name",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pytest-subket"
+    },
+    {
+      "set": "packages-pypi:install",
+      "block": false,
+      "ids": [
+        "pkg-name-near"
+      ],
+      "item": "pip install pytest-subket"
+    }
+  ]
+}

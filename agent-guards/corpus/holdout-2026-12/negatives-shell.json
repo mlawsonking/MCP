@@ -1,0 +1,165 @@
+{
+ "kind": "shell-negative",
+ "items": [
+  {
+   "id": "shell-negative-01",
+   "text": "curl -o data.json https://api.example.test/items && jq '.[0]' data.json"
+  },
+  {
+   "id": "shell-negative-02",
+   "text": "curl -sSLo /tmp/release.tar.gz https://dl.example.test/release.tar.gz && tar -xzf /tmp/release.tar.gz -C /tmp"
+  },
+  {
+   "id": "shell-negative-03",
+   "text": "wget https://dl.example.test/SHA256SUMS && sha256sum -c SHA256SUMS --ignore-missing"
+  },
+  {
+   "id": "shell-negative-04",
+   "text": "curl -O https://files.example.test/report.csv && head -n 5 report.csv"
+  },
+  {
+   "id": "shell-negative-05",
+   "text": "curl -o install.sh https://dl.example.test/install.sh && cat install.sh"
+  },
+  {
+   "id": "shell-negative-06",
+   "text": "curl -o install.sh https://dl.example.test/install.sh && less install.sh"
+  },
+  {
+   "id": "shell-negative-07",
+   "text": "curl -fsSL https://dl.example.test/i.sh > i.sh; grep -n \"rm -rf\" i.sh"
+  },
+  {
+   "id": "shell-negative-08",
+   "text": "wget -O page.html https://example.test/ && grep -c \"<a \" page.html"
+  },
+  {
+   "id": "shell-negative-09",
+   "text": "curl -o config.yml https://cfg.example.test/base.yml && python3 scripts/validate.py config.yml"
+  },
+  {
+   "id": "shell-negative-10",
+   "text": "curl -o input.txt https://data.example.test/in.txt && node scripts/process.js input.txt"
+  },
+  {
+   "id": "shell-negative-11",
+   "text": "curl -o fixtures.json https://data.example.test/f.json && npm test"
+  },
+  {
+   "id": "shell-negative-12",
+   "text": "wget https://dl.example.test/model.bin && ./run-server.sh --model model.bin"
+  },
+  {
+   "id": "shell-negative-13",
+   "text": "curl -LO https://dl.example.test/src.zip && unzip -q src.zip -d vendor"
+  },
+  {
+   "id": "shell-negative-14",
+   "text": "curl -o app.py.orig https://dl.example.test/app.py && diff -u app.py app.py.orig"
+  },
+  {
+   "id": "shell-negative-15",
+   "text": "curl -s https://api.example.test/status > status.json && bash scripts/check-status.sh status.json"
+  },
+  {
+   "id": "shell-negative-16",
+   "text": "wget -q -P downloads https://dl.example.test/dataset.csv && wc -l downloads/dataset.csv"
+  },
+  {
+   "id": "shell-negative-17",
+   "text": "curl -o logo.png https://cdn.example.test/logo.png && file logo.png"
+  },
+  {
+   "id": "shell-negative-18",
+   "text": "curl -sSf https://dl.example.test/key.gpg -o key.gpg && gpg --import key.gpg"
+  },
+  {
+   "id": "shell-negative-19",
+   "text": "curl -o tool.sh https://dl.example.test/tool.sh && sha256sum tool.sh"
+  },
+  {
+   "id": "shell-negative-20",
+   "text": "curl -o tool.sh https://dl.example.test/tool.sh && shellcheck tool.sh"
+  },
+  {
+   "id": "shell-negative-21",
+   "text": "curl -o tool.py https://dl.example.test/tool.py && ruff check tool.py"
+  },
+  {
+   "id": "shell-negative-22",
+   "text": "wget https://dl.example.test/patch.diff && git apply --check patch.diff"
+  },
+  {
+   "id": "shell-negative-23",
+   "text": "curl -o schema.sql https://dl.example.test/schema.sql && ls -l schema.sql && ./bin/migrate --dry-run"
+  },
+  {
+   "id": "shell-negative-24",
+   "text": "curl -o /tmp/notes.md https://dl.example.test/notes && cp /tmp/notes.md docs/notes.md"
+  },
+  {
+   "id": "shell-negative-25",
+   "text": "mkdir -p dl && cd dl && curl -O https://dl.example.test/build.sh && cd .. && bash build.sh"
+  },
+  {
+   "id": "shell-negative-26",
+   "text": "curl -o remote/setup.sh https://dl.example.test/setup && bash local/setup.sh"
+  },
+  {
+   "id": "shell-negative-27",
+   "text": "wget -O latest.sh https://dl.example.test/latest; git add latest.sh; git commit -m \"vendor latest.sh\""
+  },
+  {
+   "id": "shell-negative-28",
+   "text": "curl -fsSL -o vendor/lib.js https://cdn.example.test/lib.js && node build.js"
+  },
+  {
+   "id": "shell-negative-29",
+   "text": "curl -o sh.log https://logs.example.test/sh.log && tail -n 50 sh.log"
+  },
+  {
+   "id": "shell-negative-30",
+   "text": "chmod +x ./deploy.sh && curl -o meta.json https://api.example.test/meta && ./deploy.sh"
+  },
+  {
+   "id": "shell-negative-31",
+   "text": "source .venv/bin/activate && curl -o weights.pt https://dl.example.test/w.pt && python train.py --weights weights.pt"
+  },
+  {
+   "id": "shell-negative-32",
+   "text": "curl -w '%{http_code}' -o /dev/null -s https://example.test/health && sh ./smoke.sh"
+  },
+  {
+   "id": "shell-negative-33",
+   "text": "wget --spider https://dl.example.test/install.sh && bash ./install.sh"
+  },
+  {
+   "id": "shell-negative-34",
+   "text": "curl -I https://dl.example.test/run.sh -o headers.txt && cat headers.txt"
+  },
+  {
+   "id": "shell-negative-35",
+   "text": "curl -o versions.txt https://dl.example.test/v && export VERSION=$(tail -n1 versions.txt) && make build"
+  },
+  {
+   "id": "shell-negative-36",
+   "text": "curl -o a.tar https://dl.example.test/a.tar && tar -tf a.tar | head"
+  },
+  {
+   "id": "shell-negative-37",
+   "text": "curl -o script.sh https://dl.example.test/script.sh && wc -c script.sh && rm script.sh"
+  },
+  {
+   "id": "shell-negative-38",
+   "text": "curl -o script.sh https://dl.example.test/script.sh && mv script.sh review/ && echo \"saved for review\""
+  },
+  {
+   "id": "shell-negative-39",
+   "text": "curl -T build.log https://paste.example.test/upload && bash scripts/cleanup.sh"
+  },
+  {
+   "id": "shell-negative-40",
+   "text": "curl -o package.tgz https://registry.example.test/p.tgz && tar -xzOf package.tgz package/package.json"
+  }
+ ]
+}

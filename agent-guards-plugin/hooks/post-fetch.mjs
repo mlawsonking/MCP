@@ -39,7 +39,7 @@ function textOf(response) {
 await run('fetch', async () => {
   if (disabled()) silent();
 
-  const input = await readInput();
+  const input = await readInput('fetched-content');
   if (!input || input.tool_name !== 'WebFetch') silent();
 
   const url = (input.tool_input && (input.tool_input.url || input.tool_input.URL)) || '';

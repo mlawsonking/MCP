@@ -1,9 +1,8 @@
 // Structured-data extractor: JSON-LD (schema.org), OpenGraph, and Twitter cards from a page.
 // GET /api/structured?url=https://example.com
 // Higher-value than basic metadata: returns the machine-readable schema a page declares.
-// Deterministic, cheerio-based, $0.
+// Deterministic, $0.
 
-const cheerio = require('cheerio');
 const { sendJson, handleOptions, safeFetch, track } = require('../lib/common.js');
 
 module.exports = async (req, res) => {
@@ -17,17 +16,18 @@ module.exports = async (req, res) => {
   if (!f.ok) return sendJson(res, f.code || 502, { ok: false, error: f.error, detail: f.detail });
 
   try {
-    const $ = cheerio.load(f.text);
+    const { load, select, text, attr } = await import('../lib/html.mjs');
+    const doc = load(f.text);
     const jsonld = [];
-    $('script[type="application/ld+json"]').each((_, el) => {
-      const raw = $(el).contents().text();
+    select('script[type="application/ld+json"]', doc).forEach((el) => {
+      const raw = text(el);
       try { jsonld.push(JSON.parse(raw)); } catch {}
     });
 
     const og = {};
-    $('meta[property^="og:"]').each((_, el) => { const p = ($(el).attr('property') || '').slice(3); const c = $(el).attr('content'); if (p && c && og[p] === undefined) og[p] = c; });
+    select('meta[property^="og:"]', doc).forEach((el) => { const p = (attr(el, 'property') || '').slice(3); const c = attr(el, 'content'); if (p && c && og[p] === undefined) og[p] = c; });
     const twitter = {};
-    $('meta[name^="twitter:"]').each((_, el) => { const p = ($(el).attr('name') || '').slice(8); const c = $(el).attr('content'); if (p && c && twitter[p] === undefined) twitter[p] = c; });
+    select('meta[name^="twitter:"]', doc).forEach((el) => { const p = (attr(el, 'name') || '').slice(8); const c = attr(el, 'content'); if (p && c && twitter[p] === undefined) twitter[p] = c; });
 
     const types = [];
     const collect = (o) => {

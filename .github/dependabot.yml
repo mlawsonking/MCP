@@ -1,0 +1,25 @@
+# One grouped pull request a month for the actions and one for the packages. Fixes for new advisories
+# do not wait for this: the audit job in test.yml fails on the next push.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    # The other five facades declare the same two dependencies as agent-firewall-mcp and should be
+    # changed with it.
+    directories:
+      - /agent-guards
+      - /agent-firewall-mcp
+      - /agent-tools-api
+      - /payment-guard
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      npm:
+        patterns: ['*']
