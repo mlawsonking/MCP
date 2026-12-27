@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title type="html">Atom &amp;amp; Friends</title><subtitle>sub</subtitle><link href="https://fixtures.example.com/atom.xml" rel="self"/><link href="https://fixtures.example.com/"/><updated>2026-11-03T09:00:00Z</updated><id>urn:x</id>
+<entry><title>Entry one</title><link rel="edit" href="https://fixtures.example.com/edit/1"/><link rel="alternate" href="https://fixtures.example.com/e/1"/><id>urn:1</id><updated>2026-11-03T08:00:00+02:00</updated><published>2026-11-01T08:00:00Z</published><author><name>Grace</name></author><category term="t1"/><summary>Plain summary</summary></entry>
+<entry><title type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">X <em>html</em></div></title><link href="https://fixtures.example.com/e/2"/><id>urn:2</id><updated>2026-11-02T08:00:00Z</updated><content type="html">&lt;p&gt;Hi &amp;amp; bye&lt;/p&gt;</content></entry>
+</feed>
