@@ -30,8 +30,8 @@ both directions, so read this before upgrading if you have pinned one.
 | --- | --- | --- |
 | `cmd-download-then-run` | new: a file written by a download or a decode is run by a later command in the same input | medium |
 | `pkg-name-near` | also fires on two neighbouring characters swapped, at any length from five up | medium |
-| `cmd-dynamic-exec` | no longer fires on `source` or `.` of a named file whose folder is in a variable | medium |
-| `cmd-remote-to-shell`, `cmd-decode-to-shell`, `cmd-unresolved-exec` | no longer fire when the interpreter was given a script file and the pipe is only its input; do fire through `sudo -u name` and `bash -lc` | medium |
+| `cmd-dynamic-exec` | no longer fires on `source` or `.` of a named file whose folder is in a variable, unless something earlier in the same input could have written that file | medium |
+| `cmd-remote-to-shell`, `cmd-decode-to-shell`, `cmd-unresolved-exec` | no longer fire when the interpreter was given a script file and the pipe is only its input; do fire through `sudo -u name`, `sudo -i`, `su -` and `bash -lc`, and for `irm` and `Invoke-RestMethod` | medium |
 
 **Download, then run.** `curl -o x.sh … && bash x.sh` is followed through curl, wget,
 Invoke-WebRequest, redirection, tee, mv, cp, cd, variables and in-place decompression. Reading, hashing,
@@ -45,14 +45,29 @@ or more characters on both bundled lists is caught, 64,553 of them, except under
 popular packages already publish from. A swap does not count as one edit when added to another edit, so
 long names are not matched more loosely than before.
 
+**What an exemption needs.** A pipe into an interpreter is left alone only when a script is certainly named:
+redirections are taken out first, and an option this does not know may own the word after it, so it keeps
+the finding. A seeded test crosses every classic shape with redirections, shell options, wrappers and
+separators, and all of it has to be flagged.
+
+**Reading the command.** Text in a heredoc is data wherever the heredoc is, including inside
+`"$(cat <<'EOF' … )"`, the form agents use for commit messages. With an unquoted delimiter the shell still
+runs the substitutions in the text, so those are read. `npm -g install`, `sudo -E npm install`,
+`/usr/bin/npm`, `npm.cmd` and `npm i {a,b}` are read as the installs they are, and an expansion in a version
+no longer hides the name before it.
+
+**Messages.** Control, invisible and direction-changing characters, and backticks, are escaped in anything a
+message quotes from a command or a package name.
+
 Measured on the development set, before and after: ordinary commands flagged 14 of 2,752 and 2 of 2,752;
 npm names 37 of 2,597 and PyPI names 69 of 1,728, both unchanged. Of 238,310 names listed as malicious
 and not on the popular lists, the name rules flag 1,717, up from 1,639. Most of the rest do not imitate a
 popular name, so that is not a detection rate.
 
-Every scan is now linear in the length of the command. Several were not, and a 20,000-character pipeline
-took nine seconds. Text past 200,000 characters, and anything else a size limit leaves out, is returned
-in `unchecked` and said aloud by the hook rather than passed over.
+Several scans were quadratic in the length of the command, and a 20,000-character pipeline took nine
+seconds. Package names are read wherever they are in a command. Risky shapes past 200,000 characters, not
+counting comments and heredoc text, are read as far as time allows. Whatever is left out is returned in
+`unchecked`. The plugin's hook says so, and asks the user to decide when such a command installs anything.
 
 ## name 2026.07.31
 

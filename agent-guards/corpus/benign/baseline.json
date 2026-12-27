@@ -19,18 +19,18 @@
     "commands:download-exec": {
       "kind": "description",
       "n": 24,
-      "flagged": 16,
+      "flagged": 17,
       "block": 0,
-      "warn": 16,
+      "warn": 17,
       "findings": {
         "cmd-download-then-run": 2,
-        "cmd-remote-to-shell": 12,
-        "cmd-dynamic-exec": 2
+        "cmd-remote-to-shell": 13,
+        "cmd-dynamic-exec": 4
       },
-      "rate": 0.6666666666666666,
+      "rate": 0.7083333333333334,
       "ci95": [
-        0.46706316684738447,
-        0.8202780976355061
+        0.5083230617667995,
+        0.8508535188368138
       ]
     },
     "packages-npm:name": {
@@ -166,7 +166,7 @@
       ]
     }
   },
-  "namesExtractedFromCommands": 209,
+  "namesExtractedFromCommands": 212,
   "installCommandsNotRead": {
     "npm": 0,
     "pypi": 0
@@ -213,6 +213,16 @@
       "source": "astral-sh/uv/README.md"
     },
     {
+      "set": "commands:download-exec",
+      "block": false,
+      "ids": [
+        "cmd-remote-to-shell"
+      ],
+      "item": "# On Windows.\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"",
+      "id": "readme-783eca82d83e",
+      "source": "astral-sh/uv/README.md"
+    },
+    {
       "set": "commands:plain",
       "block": false,
       "ids": [
@@ -236,7 +246,8 @@
       "set": "commands:download-exec",
       "block": false,
       "ids": [
-        "cmd-remote-to-shell"
+        "cmd-remote-to-shell",
+        "cmd-dynamic-exec"
       ],
       "item": "curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | METHOD=script bash\n. \"$HOME/.nvm/nvm.sh\"\n! nvm install --lts",
       "id": "workflow-3558c9bcdb00",
@@ -246,7 +257,8 @@
       "set": "commands:download-exec",
       "block": false,
       "ids": [
-        "cmd-remote-to-shell"
+        "cmd-remote-to-shell",
+        "cmd-dynamic-exec"
       ],
       "item": "unset npm_config_prefix\nif [ \"${{ matrix.npm-node-version }}\" = \"--lts\" ]; then\n  curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | bash\nelse\n  curl -fsSLo- \"https://raw.githubusercontent.com/${NVM_INSTALL_GITHUB_REPO}/${NVM_INSTALL_VERSION}/install.sh\" | METHOD=script bash\nfi\n. \"$HOME/.nvm/nvm.sh\"\nnvm install ${{ matrix.npm-node-version }}",
       "id": "workflow-a85b1e5220c9",
