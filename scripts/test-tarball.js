@@ -56,6 +56,7 @@ try {
     'engines/pkgname.js',
     'engines/shellcmd.js',
     'engines/shellflow.js',
+    'lib/show.js',
     'engines/shellwords.js',
     'cli/index.js',
     'bin/guard.mjs',
