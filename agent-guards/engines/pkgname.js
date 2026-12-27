@@ -31,6 +31,7 @@
 const { Checks, stamp } = require('../lib/verdict');
 const { NAME_RULES_VERSION } = require('../lib/version');
 const cache = require('../lib/cache');
+const { show } = require('../lib/show');
 
 const DATA = {
   npm: () => require('../data/popular-npm.json'),
@@ -212,13 +213,14 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
   if (!raw) return stamp({ ok: false, error: 'Provide a package name' });
 
   const canon = canonical(raw, eco);
+  const shown = show(raw, 100); // the name as it appears in messages: whoever chose it chose every character
   const list = popular(eco);
 
   // 1. Characters outside ASCII. This one does not need the list, so it runs either way.
   const nonAscii = [...raw].filter((ch) => ch.codePointAt(0) > 127);
   if (nonAscii.length) {
     const distinct = [...new Set(nonAscii)];
-    const points = distinct.slice(0, 10).map((ch) => `${ch} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`);
+    const points = distinct.slice(0, 10).map((ch) => `${show(ch)} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`);
     findings.push({
       id: 'pkg-name-nonascii',
       severity: 'critical',
@@ -234,7 +236,7 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
     checks.skipped('name-similarity', `the name is ${raw.length} characters and the similarity rules need at least ${MIN_LENGTH}; short names sit one edit from too much to be meaningful`);
   } else if (list.set.has(canon)) {
     // The name IS one of the popular ones. That is worth saying, and it is not a safety claim.
-    checks.ran('popular-list', `"${canon}" is itself on the popular list generated ${list.generated}`);
+    checks.ran('popular-list', `"${show(canon, 100)}" is itself on the popular list generated ${list.generated}`);
     checks.ran('name-similarity');
   } else if (eco === 'npm' && scopeOf(canon) && list.scopes.has(scopeOf(canon))) {
     // The name is under a scope that popular packages are published from. An npm scope belongs to
@@ -244,7 +246,7 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
     // measured against. The name-shape check above still applies, so a lookalike scope such as
     // `@babeI/core` does not match here and is not exempted.
     checks.ran('popular-list');
-    checks.skipped('name-similarity', `"${scopeOf(canon)}" is a scope that popular packages are published under, and only its owner can publish into it, so name-similarity rules were not applied`);
+    checks.skipped('name-similarity', `"${show(scopeOf(canon), 100)}" is a scope that popular packages are published under, and only its owner can publish into it, so name-similarity rules were not applied`);
   } else {
     checks.ran('popular-list');
     checks.ran('name-similarity');
@@ -257,7 +259,7 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
         id: 'pkg-name-separator',
         severity: 'critical',
         resembles: twin,
-        message: `"${raw}" is "${twin}" with the punctuation changed. That is the shape of a deliberate substitute, not a typo.`,
+        message: `"${shown}" is "${twin}" with the punctuation changed. That is the shape of a deliberate substitute, not a typo.`,
       });
     }
 
@@ -269,7 +271,7 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
         const base = canon.slice(0, -suf.length).replace(/[-_.]$/, '');
         if (base.length >= MIN_LENGTH && list.set.has(base)) {
           affixTarget = base;
-          findings.push({ id: 'pkg-name-affix', severity: 'medium', resembles: base, message: `"${raw}" is the popular package "${base}" with "${suf}" appended. Check that this is the package you meant.` });
+          findings.push({ id: 'pkg-name-affix', severity: 'medium', resembles: base, message: `"${shown}" is the popular package "${base}" with "${suf}" appended. Check that this is the package you meant.` });
           break;
         }
       }
@@ -280,7 +282,7 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
           const base = canon.slice(pre.length);
           if (base.length >= MIN_LENGTH && list.set.has(base)) {
             affixTarget = base;
-            findings.push({ id: 'pkg-name-affix', severity: 'medium', resembles: base, message: `"${raw}" is the popular package "${base}" with "${pre}" in front of it. Check that this is the package you meant.` });
+            findings.push({ id: 'pkg-name-affix', severity: 'medium', resembles: base, message: `"${shown}" is the popular package "${base}" with "${pre}" in front of it. Check that this is the package you meant.` });
             break;
           }
         }
@@ -309,14 +311,14 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
           id: 'pkg-name-confusable',
           severity: 'critical',
           resembles: best.target,
-          message: `"${raw}" differs from "${best.target}" by swapping "${best.subs[0].to}" for "${best.subs[0].from}", which are hard to tell apart in a terminal.`,
+          message: `"${shown}" differs from "${best.target}" by swapping "${show(best.subs[0].to)}" for "${show(best.subs[0].from)}", which are hard to tell apart in a terminal.`,
         });
       } else if (best.swapped || best.distance <= (canon.length >= 8 ? 2 : 1)) {
         findings.push({
           id: 'pkg-name-near',
           severity: 'medium',
           resembles: best.target,
-          message: `"${raw}" ${best.swapped
+          message: `"${shown}" ${best.swapped
             ? `is "${best.target}" with two neighbouring characters swapped, and "${best.target}"`
             : `is ${best.distance} edit${best.distance === 1 ? '' : 's'} away from "${best.target}", which`} is one of the most downloaded ${eco} packages. It may be a different package with a similar name, or it may be meant to be mistaken for it.`,
         });
@@ -337,7 +339,7 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
       findings.push({
         id: 'pkg-cached-verdict',
         severity: cached.verdict === 'danger' ? 'critical' : 'medium',
-        message: `A full check of "${raw}" ${age} returned ${cached.verdict}: ${(cached.reasons || []).join(' ') || 'no reason recorded'}`,
+        message: `A full check of "${shown}" ${age} returned ${cached.verdict}: ${show((cached.reasons || []).join(' '), 400) || 'no reason recorded'}`,
         cached_at: cached.at,
       });
     }
@@ -376,9 +378,9 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
     findings,
     local_only: true,
     summary: listMissing
-      ? `The bundled list of popular package names could not be loaded, so the name "${raw}" was not compared against anything. This is not a result: nothing was checked.`
+      ? `The bundled list of popular package names could not be loaded, so the name "${shown}" was not compared against anything. This is not a result: nothing was checked.`
       : verdict === 'safe'
-        ? `Nothing in the name "${raw}" resembles a known popular package closely enough to flag. The registry, OSV and the package contents were not consulted, so this is not a statement that the package is safe.`
+        ? `Nothing in the name "${shown}" resembles a known popular package closely enough to flag. The registry, OSV and the package contents were not consulted, so this is not a statement that the package is safe.`
         : findings.map((f) => f.message).join(' '),
     list_generated: list.available ? list.generated : null,
     list_size: list.available ? list.size : 0,

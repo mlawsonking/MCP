@@ -14,52 +14,48 @@
 
 import { createRequire } from 'module';
 import { readInput, silent, emit, run, note, disabled } from './lib/hookio.mjs';
+import { worthParsing } from './lib/prefilter.mjs';
 
 const require = createRequire(import.meta.url);
 const started = Date.now();
 
-// Bounds for a command of absurd size. The hook is killed after ten seconds and a killed hook lets the
-// command through in silence, so it stops early and says so instead.
-const MAX_NAMES = 500;
+// The hook is killed after ten seconds and a killed hook lets the command through in silence, so on a
+// command of absurd size it stops here instead and says what it did not get to. There is no limit on the
+// number of names below that: a fixed one is an instruction for how much padding to put in front.
+const BUDGET_MS = 6000;
 const MAX_LINES = 20;
 const clip = (text, id) => `${text.length > 600 ? `${text.slice(0, 600)}…` : text} [${id}]`;
 const listed = (items) => items.slice(0, MAX_LINES).map((i) => '  ' + i.line).join('\n')
   + (items.length > MAX_LINES ? `\n  and ${items.length - MAX_LINES} more` : '');
 
+const MENTIONS_INSTALL = /\b(npm|pnpm|yarn|bunx?|npx|pip[\d.]*|pipx|uv|poetry)\b/i;
+
+// Something was left unread and it may be installing packages. Neither a warning beside a command that runs
+// anyway nor a block on something nobody looked at is right, so the user decides.
+function ask(reason) {
+  emit({
+    hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason },
+    systemMessage: `agent-guards: ${reason.split('\n')[0]}`,
+  });
+}
+
 await run('install', async () => {
   if (disabled()) silent();
 
-  const input = await readInput();
-  if (!input || input.tool_name !== 'Bash') silent();
+  const input = await readInput('install', {
+    onOversize: (why) => ask(`agent-guards could not check this command: ${why}.`),
+  });
+  if (input.tool_name !== 'Bash') silent();
 
   const command = input.tool_input && input.tool_input.command;
   if (!command || typeof command !== 'string') silent();
 
-  // Cheap prefilter. Everything below this line is skipped for the ordinary `ls`, `git status`,
-  // `cd` and `npm run build` that make up most of what an agent runs.
-  //
-  // It has to wake on everything the engine can find, or a rule that works in the tests never runs
-  // here. That happened: `bash <(curl …)`, `source <(curl …)` and `eval "$(curl …)"` have no pipe
-  // and no package manager in them, so they were dropped before the parser ever saw them. A check
-  // that did not run is not a check that passed.
-  const WORTH_PARSING = [
-    /(^|[\s;&|(])(npm|pnpm|yarn|bun|bunx|npx|pip|pip3|pipx|uv|poetry|python3?)([\s;&|)]|$)/,
-    /\|/,
-    /\biex\b|\binvoke-expression\b/i,
-    /<\(/,                                   // process substitution: bash <(curl …)
-    /<<</,                                   // here-string: bash <<< "$(curl …)"
-    /(^|[\s;&(])(eval|source|\.)\s/,         // eval "$(curl …)", source <(curl …)
-    /\$\(|`/,                                // any command substitution in an execution position
-  ];
-  // A download or a decode with anything after it: `curl -o x.sh … && bash x.sh`. Both halves have to be
-  // present, because a fetch on its own cannot run what it fetched, so `curl -O …` still exits here. The
-  // URL test is what catches a fetcher spelled some other way (`cu"r"l`, `$C`, a tool not listed).
-  const BRINGS_BYTES = /:\/\/|\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|start-bitstransfer|aria2c|axel|httpie|https?|xh|scp|rsync|ssh|aws|gsutil|gcloud|gh|certutil|bitsadmin|base64|base32|basenc|xxd|openssl|uudecode|gpg2?|gzip|gunzip|zcat|xz|unxz|xzcat|lzcat|bzip2|bunzip2|bzcat|zstd|unzstd|zstdcat|lz4|brotli|tar|unzip|7za?)\b/i;
-  const HAS_ANOTHER_COMMAND = /[;&\n]/;
-  if (!WORTH_PARSING.some((re) => re.test(command)) && !(HAS_ANOTHER_COMMAND.test(command) && BRINGS_BYTES.test(command))) silent();
+  if (!worthParsing(command)) silent();
 
   const { parse } = require('../core/engines/shellcmd.js');
-  const parsed = parse(command);
+  const { show } = require('../core/lib/show.js');
+  const deadline = started + BUDGET_MS;
+  const parsed = parse(command, { deadline });
   if (!parsed.installs.length && !parsed.risky.length && !parsed.unchecked.length) silent();
 
   const { inspect } = require('../core/engines/pkgname.js');
@@ -71,20 +67,22 @@ await run('install', async () => {
   // What a size limit left out. Unlike `unread` this is said out loud: it only happens to a command of
   // extraordinary size, and there "nothing found" would be a claim about text nobody looked at.
   const limits = parsed.unchecked.map((u) => u.reason);
-  const verdicts = new Map();
+  const seen = new Set();
+  let unnamed = 0;
 
   for (const install of parsed.installs) {
     for (const skip of install.skipped) unread.push(`${skip.arg} (${skip.reason})`);
     for (const pkg of install.packages) {
       const key = `${install.ecosystem}:${pkg.name}`;
-      if (verdicts.has(key)) continue;
-      if (verdicts.size >= MAX_NAMES) { verdicts.set('over', true); continue; }
-      verdicts.set(key, true);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      // A look at the clock costs about as much as a name does, so it is taken every so often.
+      if (unnamed || (seen.size % 64 === 0 && Date.now() > deadline)) { unnamed++; continue; }
       checkedNames.push(pkg.name);
       const result = inspect(pkg.name, install.ecosystem);
       if (!result || !result.ok) continue;
       for (const finding of result.findings || []) {
-        const line = clip(`${pkg.name}: ${finding.message}`, finding.id);
+        const line = clip(`${show(pkg.name)}: ${finding.message}`, finding.id);
         if (finding.severity === 'critical') blocking.push({ line, id: finding.id, name: pkg.name });
         else warnings.push({ line, id: finding.id, name: pkg.name });
       }
@@ -92,9 +90,10 @@ await run('install', async () => {
   }
   // Every line the user sees carries its rule id, package findings and command findings alike. It is
   // how someone looks a finding up, and how they tell us which rule is wrong.
-  for (const r of parsed.risky) warnings.push({ line: clip(r.message, r.id), id: r.id, name: 'command' });
-  if (verdicts.has('over')) limits.push(`only the first ${MAX_NAMES} package names in it were checked`);
-  for (const reason of limits) warnings.push({ line: `Not fully checked: ${reason}.`, id: 'unchecked', name: 'command' });
+  // What the command does goes first: the list is cut at twenty lines, and names are what padding is made of.
+  warnings.unshift(...parsed.risky.map((r) => ({ line: clip(r.message, r.id), id: r.id, name: 'command' })));
+  if (unnamed) limits.push(`${unnamed} of the ${seen.size} package names in it were not checked`);
+  const unfinished = [...new Set(limits)].map((reason) => `Not fully checked: ${reason}.`).join('\n');
 
   // Only claim a scope for work that was actually done. A command with no package names in it — a
   // curl piped into a shell, say — gets the command-shape sentence and not the package one.
@@ -106,7 +105,7 @@ await run('install', async () => {
   if (blocking.length) {
     note(require, {
       event: 'install_check', engine: 'pkgname', verdict: 'danger', action: 'blocked', source: 'hook', ms,
-      subject: blocking.map((b) => b.name).join(' '), rules: blocking.map((b) => b.id), findings: blocking.length,
+      subject: blocking.slice(0, MAX_LINES).map((b) => b.name).join(' '), rules: blocking.map((b) => b.id), findings: blocking.length,
     });
     emit({
       hookSpecificOutput: {
@@ -117,23 +116,26 @@ await run('install', async () => {
           `${scope}\n\n` +
           `If this is the package you meant, the user can run the command themselves, or set AGENT_GUARDS_DISABLE=1 to turn this plugin off for the session. Run /guard package <name> for the full online check before overriding.`,
       },
-      systemMessage: `agent-guards blocked an install: ${blocking.slice(0, MAX_LINES).map((b) => b.name.slice(0, 214)).join(', ')}. ${blocking[0].line}`,
+      systemMessage: `agent-guards blocked an install: ${blocking.slice(0, MAX_LINES).map((b) => show(b.name, 214)).join(', ')}. ${blocking[0].line}`,
     });
   }
 
-  if (warnings.length) {
+  if (warnings.length || unfinished) {
+    const holds = unfinished && (parsed.installs.length > 0 || MENTIONS_INSTALL.test(command));
     note(require, {
-      event: 'install_check', engine: 'pkgname', verdict: warnings.length === limits.length ? 'unknown' : 'caution', action: 'warned', source: 'hook', ms,
-      subject: warnings.map((w) => w.name).join(' '), rules: warnings.map((w) => w.id).filter((id) => id !== 'unchecked'), findings: warnings.length,
+      event: 'install_check', engine: 'pkgname', verdict: warnings.length ? 'caution' : 'unknown', action: holds ? 'asked' : 'warned', source: 'hook', ms,
+      subject: warnings.slice(0, MAX_LINES).map((w) => w.name).join(' '), rules: warnings.map((w) => w.id), findings: warnings.length,
       ...(limits.length ? { skipped: limits.map((l) => `size-limit: ${l}`) } : {}),
     });
+    const said = [unfinished, warnings.length ? listed(warnings) : ''].filter(Boolean).join('\n');
+    if (holds) ask(`This command installs packages and is too large to check completely, so it is yours to decide.\n${said}\n${scope}`);
     emit({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
         additionalContext:
-          `agent-guards has something to flag about this command, and is not blocking it:\n${listed(warnings)}\n${scope}`,
+          `agent-guards has something to flag about this command, and is not blocking it:\n${said}\n${scope}`,
       },
-      systemMessage: `agent-guards: ${warnings[0].line}`,
+      systemMessage: `agent-guards: ${warnings.length ? warnings[0].line : unfinished}`,
     });
   }
 

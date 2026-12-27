@@ -61,6 +61,23 @@ const WRAPPERS = new Map(Object.entries({
   'systemd-run': {}, caffeinate: { values: 't' }, winpty: {}, fakeroot: {}, flock: { args: 1, values: 'wE' },
 }));
 
+// `sudo -i`, `sudo -s`, `su` and `su - name` start a shell that reads what is piped into it, with no
+// command name anywhere on the line. Returns the name to treat them as, or null.
+function impliedShell(toks) {
+  const start = commandStart(toks);
+  const front = toks.slice(0, start).map((t) => binaryNames(t)[0]);
+  if (front.includes('su') && !toks.some((t) => /^-[a-z]*c$|^--command\b/.test(t))) return 'sh';
+  if (start >= toks.length && front.includes('sudo') && toks.some((t) => /^-[A-Za-z]*[is]$|^--(login|shell)$/.test(t))) return 'sh';
+  return null;
+}
+
+// A redirection written in front of the command, `2>/dev/null bash`: how many tokens it takes.
+function redirectionLength(tok) {
+  const m = /^(?:\d*|&)(?:>>|>\||>&|<>|<&|<<<|>|<)(.*)$/s.exec(tok);
+  if (!m || /^[<>]\(/.test(tok) || m[1][0] === '(') return 0;
+  return m[1] === '' ? 2 : 1;
+}
+
 // How many tokens come before the command itself. `FOO=1 sudo -E timeout 30 bash` runs bash.
 // Everything in front of it comes off first, or a leading assignment, keyword or wrapper hides the
 // command from every check.
@@ -70,6 +87,8 @@ function commandStart(toks) {
     const head = binaryNames(toks[i])[0] || '';
     if (GROUPING.has(head) || head === 'export') { i++; continue; }
     if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(toks[i])) { i++; continue; }
+    const redirected = redirectionLength(toks[i]);
+    if (redirected) { i += redirected; continue; }
     const wrapper = WRAPPERS.get(head);
     if (!wrapper) break;
     i++;
@@ -94,7 +113,7 @@ function commandStart(toks) {
 // Names, not a regex over raw text: the fetcher side has to be read exactly the way the target side
 // is, or `"curl" … | bash` and `C=curl; $C … | bash` slip past while `curl … | "bash"` is caught.
 const FETCHER_NAMES = new Set([
-  'curl', 'wget', 'iwr', 'invoke-webrequest', 'fetch', 'aria2c', 'httpie', 'http', 'ssh',
+  'curl', 'wget', 'iwr', 'invoke-webrequest', 'irm', 'invoke-restmethod', 'fetch', 'aria2c', 'httpie', 'http', 'ssh',
 ]);
 
 // Decoding a blob and running the result is the same shape as downloading and running it, and the
@@ -144,6 +163,6 @@ function isDecoderCall(toks) {
 }
 
 module.exports = {
-  binaryNames, commandStart, isInterpreter, isShell, isDecoderCall, trimEnd,
-  EVAL_BUILTINS, FETCHER_NAMES, SHELL_PROGRAM_FLAG,
+  binaryNames, commandStart, impliedShell, redirectionLength, isInterpreter, isShell, isDecoderCall, trimEnd,
+  EVAL_BUILTINS, FETCHER_NAMES, DECODER_NAMES: DECODERS.map((d) => d.bin), SHELL_PROGRAM_FLAG,
 };

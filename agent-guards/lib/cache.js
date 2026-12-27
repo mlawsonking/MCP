@@ -15,11 +15,17 @@ const { cachePath, ensureDir } = require('./paths');
 
 const MAX_ENTRIES = 2000;
 
+// The file is parsed once and again only when it changes. An install can name thousands of packages and
+// each of them asks.
+let held = null;
 function load() {
   try {
-    const raw = fs.readFileSync(cachePath(), 'utf8');
-    const j = JSON.parse(raw);
-    return j && typeof j === 'object' && j.entries ? j : { version: 1, entries: {} };
+    const { mtimeMs, size } = fs.statSync(cachePath());
+    if (held && held.path === cachePath() && held.mtimeMs === mtimeMs && held.size === size) return held.store;
+    const j = JSON.parse(fs.readFileSync(cachePath(), 'utf8'));
+    const store = j && typeof j === 'object' && j.entries ? j : { version: 1, entries: {} };
+    held = { path: cachePath(), mtimeMs, size, store };
+    return store;
   } catch {
     return { version: 1, entries: {} };
   }
@@ -44,7 +50,9 @@ function put(ecosystem, name, verdict, reasons, extra = {}) {
   const dir = path.dirname(cachePath());
   if (!ensureDir(dir)) return false;
 
+  held = null;                 // this writer changes the object it reads
   const store = load();
+  held = null;
   store.entries[key(ecosystem, name)] = {
     verdict: String(verdict || 'unknown'),
     reasons: (Array.isArray(reasons) ? reasons : [reasons]).filter(Boolean).map((r) => String(r).slice(0, 300)).slice(0, 5),
