@@ -53,6 +53,17 @@ const SELECTORS = {
       'a[href="unterminated', "a[href='x\"]", '\\', 'p\\', ',', 'p,', ',p', 'p,,p', '{}', 'p{color:red}', '<p>', '@href', 'a@', 'a@@href', 'a@href@href', 'a@HREF', 'a@nope', 'a@nope[]', 'p:eq(x)', '/* c */p', 'p/**/', '|', '&', '$x',
     ),
   ],
+  'positional.html': [sel(
+    // attributes that are named rather than read, and values that are made up
+    'input[]@checked', '#i1@checked', '#i2@disabled', '#i3@required', '#i3@multiple', '#i3@autofocus', 'option@selected', 'video@controls', 'video@loop', 'video@autoplay', '#i1@name',
+    '#i1@value', '#i2@value', '#i3@value', 'option[]@value', 'video@value',
+    // negative positions
+    'li:lt(-1)[]', 'li:lt(0)[]', 'li:gt(-2)[]', 'li:eq(-2)[]', 'li:eq(-9)[]', 'li:not(:lt(-1))[]',
+    // what follows a positional selector is looked for below its match, not above it
+    '.in:first b[]', '.in:first .out b[]', '.in:first div b[]', '.in:last p b[]', '.in:first ~ div b[]', '.in:first + div b[]', '.out:first .in b[]', 'body:first .out .in:last b[]', 'div:first div:last b[]', 'b:first body[]',
+    // a list that mixes the two comes back in document order
+    '.end, li:first[]', 'li:last, i[]', 'b:last, b:first, i, li:eq(2)[]', 'li:gt(1), li[]', '.end, b:eq(1)', 'li:first, .out i',
+  )],
   'tables.html': [sel('tr.row[]', 'tr.row[]@data-sku', '.price[]', '.price.sale', '#t1 > tbody > tr:nth-child(2) > td:first-child', 'td[colspan] table td', 'thead th[]', 'tfoot td[]', 'tr:has(.sale)@data-sku', 'td')],
   'malformed.html': [sel('title', 'body@class', '#outer', 'p[]', '#dup[]', 'td[]', 'tr[]', 'li[]', 'a[]@href', 'a[]', 'option[]', 'select', 'h2', 'h3', 'button[]', 'font[]', 'img@src', 'img@alt', 'input@value', 'br[]', 'div[]@title', 'b[]', 'i[]', 'section')],
   'entities.html': [sel('title', 'h1', '.nb', '.bare', '.double', 'a@href', 'textarea', 'meta[]@content')],
@@ -73,12 +84,9 @@ const CHANGED = {
   'extract selectors.html #2': (w) => { w.data[':enabled[]'] = ['onetwo', 'one', 'two', 'Go', 'ta']; },
   // cheerio read a selector that looks like a tag as an instruction to create that element, and
   // answered with its empty text. It is not a selector, so it now gets the answer every other
-  // unparseable one gets.
-  'extract selectors.html #3': (w) => { w.data['<p>'] = null; },
-  // readability 0.6 takes the author from the page's metadata when it has one, and then leaves the
-  // visible byline in the text instead of cutting it out.
-  'read article.html': (w) => { w.markdown = `By Ada Fixture\n\n${w.markdown}`; w.words += 3; w.chars += 16; },
-  'read article.html markdown': (w) => { w.body = `By Ada Fixture\n\n${w.body}`; },
+  // unparseable one gets. And css@attr[] was documented but only css[]@attr worked, so the first gave
+  // one empty string; it is now a list, here an empty one.
+  'extract selectors.html #3': (w) => { w.data['<p>'] = null; w.data['a@nope[]'] = []; },
 };
 
 function stable(r) {
@@ -109,7 +117,7 @@ function stable(r) {
   if (process.argv.includes('--update')) {
     fs.writeFileSync(EXPECTED, `${JSON.stringify(got, null, 1)}\n`);
     console.log(`recorded ${Object.keys(got).length} outputs`);
-    return;
+    process.exit(0);
   }
 
   const want = JSON.parse(fs.readFileSync(EXPECTED, 'utf8'));

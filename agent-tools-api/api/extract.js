@@ -1,7 +1,8 @@
 // Web extract: fetch a page and pull structured data with CSS selectors.
 // GET  /api/extract?url=...&selectors={"title":"h1","prices":".price[]","links":"a.item@href[]"}
 // POST { "url": "...", "selectors": { ... } }
-// Selector syntax: "css"  -> first match text;  "css@attr" -> attribute;  "css[]" -> all matches (array).
+// Selector syntax: "css"  -> first match text;  "css@attr" -> attribute;  "css[]" -> all matches (array);
+// "css@attr[]" or "css[]@attr" -> that attribute of every match.
 // href/src attributes are resolved to absolute URLs. Deterministic, no LLM.
 
 const { sendJson, handleOptions, safeFetch, track } = require('../lib/common.js');
@@ -36,6 +37,7 @@ module.exports = async (req, res) => {
       let attr = null, all = false;
       const atIdx = sel.lastIndexOf('@');
       if (atIdx > 0) { attr = sel.slice(atIdx + 1).trim(); sel = sel.slice(0, atIdx); }
+      if (attr && attr.endsWith('[]')) { all = true; attr = attr.slice(0, -2).trim(); }
       sel = sel.trim();
       if (sel.endsWith('[]')) { all = true; sel = sel.slice(0, -2).trim(); }
       const getVal = (el) => {

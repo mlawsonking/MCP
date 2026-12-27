@@ -14,6 +14,10 @@ const path = require('path');
 const { Readable } = require('stream');
 const { EventEmitter } = require('events');
 
+// A suite that stops waiting for an answer that never comes would otherwise end quietly, as a success.
+// Each one ends by calling process.exit with its result, which replaces this.
+process.exitCode = 1;
+
 const FIXTURES = path.join(__dirname, 'fixtures');
 const PUBLIC_IP = '93.184.215.14';
 

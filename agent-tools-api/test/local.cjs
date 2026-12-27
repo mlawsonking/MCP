@@ -6,6 +6,7 @@ const extract = require('../api/extract.js');
 const feed = require('../api/feed.js');
 
 serveFixture('https://example.com/', 'example-domain.html');
+serve('https://fixtures.example.com/list', '<a class=item href=/1>a</a><a class=item href=/2>b</a><a href=/3>c</a>');
 serveFixture('https://news.ycombinator.com/rss', 'hn-rss.xml');
 
 let pass = 0, fail = 0;
@@ -27,6 +28,14 @@ function check(name, cond, info) { cond ? pass++ : fail++; console.log(`${cond ?
   check('extract example.com', r.json.ok && r.json.data.h1 === 'Example Domain' && /^https?:/.test(r.json.data.firstLink || ''), `h1="${r.json.data.h1}" link=${r.json.data.firstLink}`);
 
   check('extract resolves links and lists', r.json.data.firstLink === 'https://example.com/more/information' && r.json.data.paras.length === 2, JSON.stringify(r.json.data.paras));
+
+  // An attribute of every match, in both spellings.
+  r = await call(extract, { url: 'https://fixtures.example.com/list', selectors: JSON.stringify({ documented: 'a.item@href[]', older: 'a.item[]@href', one: 'a.item@href', spaced: 'a.item@href [] ', none: 'a.nope@href[]' }) });
+  const both = JSON.stringify(['https://fixtures.example.com/1', 'https://fixtures.example.com/2']);
+  check('extract a.item@href[]', JSON.stringify(r.json.data.documented) === both, JSON.stringify(r.json.data.documented));
+  check('extract a.item[]@href', JSON.stringify(r.json.data.older) === both, JSON.stringify(r.json.data.older));
+  check('extract a.item@href is still one value', r.json.data.one === 'https://fixtures.example.com/1' && JSON.stringify(r.json.data.spaced) === both && JSON.stringify(r.json.data.none) === '[]', JSON.stringify(r.json.data));
+  requests.splice(1, 1); // counted below
 
   // feed
   r = await call(feed, { url: 'https://news.ycombinator.com/rss', limit: '5' });

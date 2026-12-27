@@ -307,6 +307,103 @@
   },
   "ms": "number"
  },
+ "extract positional.html #1": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
+  "data": {
+   "input[]@checked": [
+    "checked"
+   ],
+   "#i1@checked": "checked",
+   "#i2@disabled": "disabled",
+   "#i3@required": "required",
+   "#i3@multiple": "multiple",
+   "#i3@autofocus": "autofocus",
+   "option@selected": "selected",
+   "video@controls": "controls",
+   "video@loop": "loop",
+   "video@autoplay": "autoplay",
+   "#i1@name": "c",
+   "#i1@value": "on",
+   "#i2@value": "v2",
+   "#i3@value": "on",
+   "option[]@value": [
+    "plain text",
+    "given"
+   ],
+   "video@value": "",
+   "li:lt(-1)[]": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "li:lt(0)[]": [],
+   "li:gt(-2)[]": [
+    "d"
+   ],
+   "li:eq(-2)[]": [
+    "c"
+   ],
+   "li:eq(-9)[]": [],
+   "li:not(:lt(-1))[]": [],
+   ".in:first b[]": [
+    "two"
+   ],
+   ".in:first .out b[]": [],
+   ".in:first div b[]": [],
+   ".in:last p b[]": [
+    "five"
+   ],
+   ".in:first ~ div b[]": [
+    "three",
+    "five",
+    "six"
+   ],
+   ".in:first + div b[]": [
+    "three",
+    "five",
+    "six"
+   ],
+   ".out:first .in b[]": [
+    "two",
+    "three",
+    "five"
+   ],
+   "body:first .out .in:last b[]": [
+    "three",
+    "five"
+   ],
+   "div:first div:last b[]": [
+    "six"
+   ],
+   "b:first body[]": [],
+   ".end, li:first[]": [
+    "a",
+    "end seven"
+   ],
+   "li:last, i[]": [
+    "one",
+    "d"
+   ],
+   "b:last, b:first, i, li:eq(2)[]": [
+    "one",
+    "two",
+    "c",
+    "seven"
+   ],
+   "li:gt(1), li[]": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   ".end, b:eq(1)": "three",
+   "li:first, .out i": "one"
+  },
+  "ms": "number"
+ },
  "extract tables.html #1": {
   "code": 200,
   "ok": true,
@@ -869,6 +966,43 @@
   "code": 200,
   "ok": true,
   "url": "https://fixtures.example.com/docs/odd.html",
+  "schema_types": [],
+  "counts": {
+   "jsonld": 0,
+   "opengraph": 0,
+   "twitter": 0
+  },
+  "ms": "number"
+ },
+ "read positional.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
+  "title": "Positional",
+  "excerpt": "onetwo",
+  "words": 15,
+  "chars": 87,
+  "upgrade": {
+   "note": "Free shared endpoint, rate-limited, no SLA. For volume or privacy run the same checks locally: npx -y agent-guards",
+   "local": "npx -y agent-guards",
+   "pricing": "/api/pricing"
+  },
+  "ms": "number",
+  "markdown": "_one_**two**\n\n**three**\n\nfour **five**\n\n**six**\n\n-   a\n-   b\n-   c\n-   d\n\nend **seven**"
+ },
+ "meta positional.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
+  "title": "Positional",
+  "favicon": "https://fixtures.example.com/favicon.ico",
+  "lang": "en",
+  "ms": "number"
+ },
+ "structured positional.html": {
+  "code": 200,
+  "ok": true,
+  "url": "https://fixtures.example.com/docs/positional.html",
   "schema_types": [],
   "counts": {
    "jsonld": 0,
