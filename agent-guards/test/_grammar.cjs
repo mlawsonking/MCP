@@ -14,14 +14,14 @@ const SOURCES = [
 const SHELLS = ['bash', 'sh', 'zsh', 'dash', '/bin/bash', '/usr/bin/env bash', '"bash"', 'b"a"sh', 'ba\\sh', 'bash.exe'];
 const LANGUAGES = ['python3', 'python', 'python3.12', 'node', 'perl', 'ruby', 'php'];
 const SHELL_OPTIONS = ['', '', '-s', '-e', '-x', '-eu', '-euo pipefail', '-eo pipefail', '-euxo pipefail -s', '-O extglob', '+O extglob', '-o errexit', '-s -- --yes', '-s stable', '-s -- -c x',
-  '--norc', '--rcfile /dev/null', '-', '/dev/stdin', '--login', '-l', '--posix -e'];
+  '--norc', '--rcfile /dev/null', '-', '/dev/stdin', '--login', '-l', '--posix -e', '-c sh', "-lc 'bash -s'", '-ec "$(cat)"', "-c 'cat | sh'"];
 const LANGUAGE_OPTIONS = { python: ['', '-', '-u', '-u -', '-W ignore', '-X utf8', '-I -', '/dev/stdin'], node: ['', '-', '--no-warnings', '--max-old-space-size 8', '--input-type module', '-r ./x.js'],
   perl: ['', '-', '-w', '-I lib', '-I lib -', '-T'], ruby: ['', '-', '-w', '-I lib', '-W0'], php: ['', '-d a=b'] };
-const WRAPPERS = ['', '', '', 'sudo', 'sudo -E', 'sudo -u deploy', 'sudo -n -H', 'env A=1', 'A=1', 'nohup', 'exec', 'command', 'time', 'timeout 30', 'timeout -k 5 30', 'nice -n 5', 'stdbuf -oL', 'doas', 'setsid', 'sudo timeout 9 env A=1'];
+const WRAPPERS = ['', '', '', 'sudo', 'sudo -E', 'sudo -u deploy', 'sudo -n -H', 'sudo --user deploy', 'timeout --signal KILL 9', 'env A=1', 'A=1', 'nohup', 'exec', 'command', 'time', 'timeout 30', 'timeout -k 5 30', 'nice -n 5', 'stdbuf -oL', 'doas', 'setsid', 'sudo timeout 9 env A=1'];
 const REDIRECTIONS = ['', '', '2>&1', '2>/dev/null', '2> /dev/null', '> /dev/null 2>&1', '>/dev/null', '>out.log', '>> out.log 2>> err.log', '&>/dev/null', '&> out.log', '>& out.log', '>| out', '2>&1 >log', '3<>f', '1>&2', '2>&-'];
 const LEADING = ['', '', '', '2>/dev/null', '>log', '2>&1'];
 const MIDDLE = ['', '', '', '', '| cat', '| tee copy.sh', '| tee copy.sh 2>/dev/null', "| sed 's/a/b/'", "| tr -d '\\r'", '| head -n 100', '| sudo tee /etc/x'];
-const BEFORE = ['', '', 'cd /tmp && ', 'set -e; ', 'true || ', '# install it\n', "# don't worry\n", 'echo start\n', 'mkdir -p a && cd a\n', 'if true; then ', '( ', '{ ', 'N=1; ', 'sleep 1 & ', "cat > a <<'EOF'\nit's text\nEOF\n", 'git commit -m "$(cat <<\'EOF\'\nsay "hi" (it\'s ok)\nEOF\n)" && ', 'npm install express 2>&1; ', 'x=$((1<<2)); ', "echo don\\'t; "];
+const BEFORE = ['', '', 'cd /tmp && ', 'set -e; ', 'true || ', '# install it\n', "# don't worry\n", 'echo start\n', 'mkdir -p a && cd a\n', 'if true; then ', '( ', '{ ', 'N=1; ', 'sleep 1 & ', "cat > a <<'EOF'\nit's text\nEOF\n", 'git commit -m "$(cat <<\'EOF\'\nsay "hi" (it\'s ok)\nEOF\n)" && ', 'npm install express 2>&1; ', 'x=$((1<<2)); ', '((x=1<<2))\n', '(( x = 1<<2 )); ', "echo don\\'t; "];
 const AFTER = { 'if true; then ': '; fi', '( ': ' )', '{ ': '; }' };
 const TAILS = ['', '', '', ' | tail -5', ' && echo ok', '; echo done', ' || exit 1', ' &', '\nls', ' # as documented', ' | tee log 2>&1'];
 
