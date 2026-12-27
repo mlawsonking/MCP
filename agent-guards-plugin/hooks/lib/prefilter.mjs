@@ -28,6 +28,7 @@ const WORTH_PARSING = [
 // URL test is what catches a tool that is not listed.
 const BRINGS_BYTES = [
   /:\/\//,
+  /\bdownload(file|string|data)|\bwebclient\b|\burlretrieve\b/i,  // $c.DownloadFile('x.test/a', 'a.exe')
   named('curl|wget2?|fetch|aria2c|axel|lwp-download|lwp-request|get|lynx|links|elinks|w3m|httpie|https?|xh|iwr|irm|invoke-webrequest|invoke-restmethod|start-bitstransfer|bitsadmin|certutil'
     + '|scp|sftp|rsync|ssh|ftp|tftp|nc|ncat|netcat|socat|aws|gsutil|gcloud|az|gh|rclone|s3cmd|mc'
     + '|base64|base32|basenc|xxd|openssl|uudecode|gpg2?|gzip|gunzip|zcat|xz|unxz|xzcat|lzcat|bzip2|bunzip2|bzcat|zstd|unzstd|zstdcat|lz4|brotli|tar|unzip|7za?'),

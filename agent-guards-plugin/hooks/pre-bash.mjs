@@ -13,18 +13,24 @@
 // says so every time it speaks. `/guard package <name>` does the full online check.
 
 import { createRequire } from 'module';
+import { spawn } from 'child_process';
+import { fileURLToPath } from 'url';
 import { readInput, silent, emit, run, note, disabled } from './lib/hookio.mjs';
 import { worthParsing } from './lib/prefilter.mjs';
+import { analyse, MAX_LINES } from './lib/analyse.mjs';
 
 const require = createRequire(import.meta.url);
 const started = Date.now();
 
-// The hook is killed after ten seconds and a killed hook lets the command through in silence, so on a
-// command of absurd size it stops here instead and says what it did not get to. There is no limit on the
-// number of names below that: a fixed one is an instruction for how much padding to put in front.
-const BUDGET_MS = 6000;
-const MAX_LINES = 20;
-const clip = (text, id) => `${text.length > 600 ? `${text.slice(0, 600)}…` : text} [${id}]`;
+// The hook is killed after ten seconds, and a killed hook lets the command through in silence. Two things
+// keep that from happening. The analysis watches the clock, and stops with what it has. And for a command
+// long enough to matter it runs in a process of its own with a memory limit, so that this one is free to answer
+// at STOP_MS whatever the other is doing. The second does not depend on anyone having thought of the loop.
+// It is a process and not a thread because a thread that is busy collecting garbage cannot be stopped: the
+// answer was written in time and then this process could not exit.
+const STOP_MS = 8000;
+const LONG_COMMAND = 4000;
+const MAX_MEMORY_MB = 768;
 const listed = (items) => items.slice(0, MAX_LINES).map((i) => '  ' + i.line).join('\n')
   + (items.length > MAX_LINES ? `\n  and ${items.length - MAX_LINES} more` : '');
 
@@ -36,6 +42,32 @@ function ask(reason) {
   emit({
     hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason },
     systemMessage: `agent-guards: ${reason.split('\n')[0]}`,
+  });
+}
+
+function analyseApart(command) {
+  return new Promise((resolve) => {
+    let child = null;
+    const gaveUp = (why) => {
+      try { if (child) child.kill('SIGKILL'); } catch { /* it is gone already */ }
+      ask(`agent-guards could not check this command: ${why}. Nothing in it was checked, so it is yours to decide.`);
+    };
+    // performance.now() counts from the start of the process, which is when the ten seconds began.
+    setTimeout(() => gaveUp(`it took longer than ${STOP_MS / 1000} seconds to read`), Math.max(0, STOP_MS - performance.now()));
+    child = spawn(process.execPath, [...process.execArgv, `--max-old-space-size=${MAX_MEMORY_MB}`, fileURLToPath(new URL('./lib/analyse.mjs', import.meta.url)), '--child'],
+      { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    let answer = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => { answer += chunk; });
+    child.on('error', (e) => gaveUp(`the check could not be started (${e.message})`));
+    child.stdin.on('error', () => { /* it ended early, which `close` reports */ });
+    child.on('close', () => {
+      let m = null;
+      try { m = JSON.parse(answer); } catch { /* cut off, or never written */ }
+      if (m && 'result' in m) resolve(m.result);
+      else gaveUp(m && m.error ? m.error : 'the check stopped before it finished');
+    });
+    child.stdin.end(JSON.stringify({ command, started }));
   });
 }
 
@@ -52,52 +84,15 @@ await run('install', async () => {
 
   if (!worthParsing(command)) silent();
 
-  const { parse } = require('../core/engines/shellcmd.js');
   const { show } = require('../core/lib/show.js');
-  const deadline = started + BUDGET_MS;
-  const parsed = parse(command, { deadline });
-  if (!parsed.installs.length && !parsed.risky.length && !parsed.unchecked.length) silent();
-
-  const { inspect } = require('../core/engines/pkgname.js');
-
-  const blocking = [];
-  const warnings = [];
-  const checkedNames = [];
-  const unread = [];
-  // What a size limit left out. Unlike `unread` this is said out loud: it only happens to a command of
-  // extraordinary size, and there "nothing found" would be a claim about text nobody looked at.
-  const limits = parsed.unchecked.map((u) => u.reason);
-  const seen = new Set();
-  let unnamed = 0;
-
-  for (const install of parsed.installs) {
-    for (const skip of install.skipped) unread.push(`${skip.arg} (${skip.reason})`);
-    for (const pkg of install.packages) {
-      const key = `${install.ecosystem}:${pkg.name}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      // A look at the clock costs about as much as a name does, so it is taken every so often.
-      if (unnamed || (seen.size % 64 === 0 && Date.now() > deadline)) { unnamed++; continue; }
-      checkedNames.push(pkg.name);
-      const result = inspect(pkg.name, install.ecosystem);
-      if (!result || !result.ok) continue;
-      for (const finding of result.findings || []) {
-        const line = clip(`${show(pkg.name)}: ${finding.message}`, finding.id);
-        if (finding.severity === 'critical') blocking.push({ line, id: finding.id, name: pkg.name });
-        else warnings.push({ line, id: finding.id, name: pkg.name });
-      }
-    }
-  }
-  // Every line the user sees carries its rule id, package findings and command findings alike. It is
-  // how someone looks a finding up, and how they tell us which rule is wrong.
-  // What the command does goes first: the list is cut at twenty lines, and names are what padding is made of.
-  warnings.unshift(...parsed.risky.map((r) => ({ line: clip(r.message, r.id), id: r.id, name: 'command' })));
-  if (unnamed) limits.push(`${unnamed} of the ${seen.size} package names in it were not checked`);
+  const result = command.length > LONG_COMMAND ? await analyseApart(command) : analyse(command, started);
+  if (!result) silent();
+  const { blocking, warnings, checked, unread, limits, installs } = result;
   const unfinished = [...new Set(limits)].map((reason) => `Not fully checked: ${reason}.`).join('\n');
 
   // Only claim a scope for work that was actually done. A command with no package names in it — a
   // curl piped into a shell, say — gets the command-shape sentence and not the package one.
-  const scope = checkedNames.length
+  const scope = checked.count
     ? 'Checked locally: the package names only, against a bundled list of the most-downloaded packages, plus any cached result from an earlier online check. NOT checked here: whether the package exists, OSV advisories, download counts, or package contents.'
     : 'Checked locally: the shape of the command. No package name in it was checked, because none was found.';
   const ms = Date.now() - started;
@@ -121,7 +116,7 @@ await run('install', async () => {
   }
 
   if (warnings.length || unfinished) {
-    const holds = unfinished && (parsed.installs.length > 0 || MENTIONS_INSTALL.test(command));
+    const holds = unfinished && (installs > 0 || MENTIONS_INSTALL.test(command));
     note(require, {
       event: 'install_check', engine: 'pkgname', verdict: warnings.length ? 'caution' : 'unknown', action: holds ? 'asked' : 'warned', source: 'hook', ms,
       subject: warnings.slice(0, MAX_LINES).map((w) => w.name).join(' '), rules: warnings.map((w) => w.id), findings: warnings.length,
@@ -153,7 +148,7 @@ await run('install', async () => {
   // happen on THIS run belongs here.
   note(require, {
     event: 'install_check', engine: 'pkgname', verdict: 'safe', action: 'none', source: 'hook', ms,
-    subject: checkedNames.join(' ').slice(0, 100),
+    subject: checked.subject,
     skipped: unread.map((u) => `unchecked-argument: ${u}`),
   });
   silent();

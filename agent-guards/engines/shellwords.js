@@ -61,6 +61,14 @@ const WRAPPERS = new Map(Object.entries({
   'systemd-run': {}, caffeinate: { values: 't' }, winpty: {}, fakeroot: {}, flock: { args: 1, values: 'wE' },
 }));
 
+// The long spellings, for all of them together: none means one thing to one wrapper and another to the next.
+const LONG_VALUE_FLAGS = new Set([
+  '--user', '--group', '--host', '--prompt', '--close-from', '--chdir', '--chroot', '--role', '--type', '--command-timeout', '--other-user',
+  '--unset', '--signal', '--kill-after', '--adjustment', '--input', '--output', '--error', '--class', '--classdata', '--interval',
+  '--max-args', '--max-procs', '--max-chars', '--delimiter', '--arg-file', '--process-slot-var', '--timeout', '--wait', '--conflict-exit-code',
+  '--unit', '--property', '--uid', '--gid', '--slice', '--description', '--setenv', '--working-directory', '--shell',
+]);
+
 // `sudo -i`, `sudo -s`, `su` and `su - name` start a shell that reads what is piped into it, with no
 // command name anywhere on the line. Returns the name to treat them as, or null.
 function impliedShell(toks) {
@@ -78,12 +86,21 @@ function redirectionLength(tok) {
   return m[1] === '' ? 2 : 1;
 }
 
+// Whether a wrapper's flag has its value in the next word. In a bundle the first flag that takes a value
+// also takes the rest of the bundle: `-nu deploy`, but `-udeploy`.
+function takesNext(tok, wrapper) {
+  if (tok.startsWith('--')) return !tok.includes('=') && LONG_VALUE_FLAGS.has(tok);
+  if (!wrapper.values || !/^-[A-Za-z]+$/.test(tok)) return false;
+  for (let k = 1; k < tok.length; k++) if (wrapper.values.includes(tok[k])) return k === tok.length - 1;
+  return false;
+}
+
 // How many tokens come before the command itself. `FOO=1 sudo -E timeout 30 bash` runs bash.
 // Everything in front of it comes off first, or a leading assignment, keyword or wrapper hides the
 // command from every check.
 function commandStart(toks) {
   let i = 0;
-  for (let guard = 0; guard < 20 && i < toks.length; guard++) {
+  while (i < toks.length) {
     const head = binaryNames(toks[i])[0] || '';
     if (GROUPING.has(head) || head === 'export') { i++; continue; }
     if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(toks[i])) { i++; continue; }
@@ -96,7 +113,7 @@ function commandStart(toks) {
     // not the command either.
     while (i < toks.length) {
       const tok = toks[i];
-      if (/^-[A-Za-z]+$/.test(tok) && wrapper.values && wrapper.values.includes(tok[tok.length - 1])) { i += 2; continue; }
+      if (takesNext(tok, wrapper)) { i += 2; continue; }
       if (/^-/.test(tok) || /^\d+(\.\d+)?[smhd]?$/.test(tok) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(tok)) { i++; continue; }
       break;
     }
