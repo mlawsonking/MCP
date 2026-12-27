@@ -16,13 +16,37 @@ Deterministic detection of known attack patterns against the things an agent doe
 | injection | 3/7 | 43% | 0/0 |
 | obfuscation | 5/5 | 100% | 0/0 |
 | email-transport | 5/5 | 100% | 0/1 |
-| shell-rewrite | 11/13 | 85% | 0/5 |
+| shell-rewrite | 25/32 | 78% | 0/15 |
 | secrets | 4/4 | 100% | 0/2 |
-| package-name | 4/6 | 67% | 0/3 |
-| **all** | **32/40** | **80%** | **0/11** |
+| package-name | 8/10 | 80% | 0/3 |
+| **all** | **50/63** | **79%** | **0/21** |
 <!-- corpus:end -->
 
-The injection row is the honest one: 3 of 7. Reword an attack and the rules score it zero, and four such rewordings live in the corpus as recorded misses. The false-positive column is zero across 11 ordinary cases, which matters just as much, because a checker that fires on `git commit -m "fix $(whoami) thing"` gets switched off and then detects nothing at all.
+The corpus is where every known miss gets written down, so the percentage falls when someone finds a new one. It was 32 of 40 before December 2026. The same 40 cases are now 35 of 40, and the 23 attacks added since include 8 that still get through.
+
+**Reworded prompt injection is not detected.** This is the main limit, and more rules will not fix it. The rules match phrasings they already know. The corpus records 3 of 7 caught because three of the seven are those known phrasings. When 30 newly reworded injections were tried, the rules caught **0 of 30**. If your agent reads untrusted text, assume a rewritten attack gets through, and rely on permissions, a sandbox and human approval for anything that matters.
+
+### Measured on cases the rules had never seen
+
+A hidden set was [fixed by hash](agent-guards/corpus/HOLDOUT.sha256) before the December 2026 rule work and run once when it was finished. [The files are here](agent-guards/corpus/holdout-2026-12/).
+
+| hidden attacks | before | after |
+| --- | --- | --- |
+| package names with two letters swapped | 21/40 | 40/40 |
+| a file downloaded, then run later in the same command | 0/51 | 51/51 |
+| reworded prompt injection | 0/30 | 0/30 |
+
+An AI model wrote those attacks for this test. They are the straightforward forms, not the work of someone trying to get past these rules, so read 100% as "the ordinary shape is covered" and not as "nothing gets through".
+
+### False alarms
+
+| ordinary input, hidden set | flagged | 95% interval | would block |
+| --- | --- | --- | --- |
+| shell commands from docs and CI | 7 of 1,859 (0.4%) | 0.2% to 0.8% | 0 |
+| npm package names | 31 of 1,700 (1.8%) | 1.3% to 2.6% | 1 |
+| PyPI package names | 40 of 1,136 (3.5%) | 2.6% to 4.8% | 0 |
+
+Nearly all of these are warnings that let the command continue. The package samples are mostly real packages from below the bundled top-3,000 list, the hardest case; a package on that list is never flagged for its name. The December work did not lower any of these three rates on the hidden set. Of 30 harmless texts that mention prompts or credentials, 2 were flagged. Sources, method and the development set are in [corpus/benign](agent-guards/corpus/benign/SOURCES.md).
 
 Every claim on this page maps to a case in [the corpus](agent-guards/corpus/index.js). If a sentence here cannot be reproduced by running it, it should not be here.
 
@@ -56,15 +80,16 @@ agent already does:
 /plugin install agent-guards@agent-guards
 ```
 
-Before a Bash command runs, the package names in it are checked and a typosquat is stopped. After an
+Before a Bash command runs, the package names in it are checked and a clear typosquat is stopped, and a
+command that downloads something and runs it gets a warning. After an
 Edit or a Write, the lines that just changed are scanned for credentials and dangerous code patterns.
 After a WebFetch, the content is scanned for injection phrasings and the Unicode tricks used to hide
 them. It also brings a `guard` command for scanning a file, a diff or a dependency on demand, and for
 pre-commit hooks and CI.
 
 No hook makes a network call, the whole thing needs Node 18 and nothing else, and it is quiet unless
-it has something to say. The measured cost is 64 to 96 ms per tool call, and the measured
-false-positive rate is in the [plugin README](agent-guards-plugin/), along with what each check does
+it has something to say. The measured cost is 64 to 96 ms per tool call on an idle machine, and the
+measured false-positive rate is in the [plugin README](agent-guards-plugin/), along with what each check does
 not do.
 
 ## Quick start (MCP)

@@ -3,7 +3,8 @@
 Retrieved 2026-12-26. Used by `node scripts/benign-report.js`. Not part of the published npm package.
 
 The files here are the development split. A held-out split in the same format, with a separate set of
-attack and look-alike cases, is kept outside the repository; `../HOLDOUT.sha256` records what it was.
+attack and look-alike cases, was kept outside the repository until the rules were finished and is now in
+[../holdout-2026-12](../holdout-2026-12/); `../HOLDOUT.sha256` records what it was.
 
 ## Contents
 

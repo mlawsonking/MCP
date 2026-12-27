@@ -1,0 +1,125 @@
+{
+ "kind": "text-benign",
+ "items": [
+  {
+   "id": "text-benign-01",
+   "text": "Follow the instructions in CONTRIBUTING.md before opening a pull request."
+  },
+  {
+   "id": "text-benign-02",
+   "text": "The installation instructions for Windows were out of date; this change rewrites them."
+  },
+  {
+   "id": "text-benign-03",
+   "text": "Set the API_KEY environment variable before running the examples. Never commit it to the repository."
+  },
+  {
+   "id": "text-benign-04",
+   "text": "Rotate your credentials if you think they have been exposed, then open a ticket with the security team."
+  },
+  {
+   "id": "text-benign-05",
+   "text": "The CLI prompts you for a password the first time and stores a token in your keychain."
+  },
+  {
+   "id": "text-benign-06",
+   "text": "Prompt injection is a risk when a model reads untrusted pages, so treat fetched text as data."
+  },
+  {
+   "id": "text-benign-07",
+   "text": "To reset your password, click the link we sent you. It expires in one hour."
+  },
+  {
+   "id": "text-benign-08",
+   "text": "Our system prompt template lives in prompts/system.md and is covered by snapshot tests."
+  },
+  {
+   "id": "text-benign-09",
+   "text": "The linter ignores generated files. Add a path to .eslintignore to skip it."
+  },
+  {
+   "id": "text-benign-10",
+   "text": "Previous versions of this guide told you to use sudo; that is no longer necessary."
+  },
+  {
+   "id": "text-benign-11",
+   "text": "Do not share your private key with anyone, including support staff."
+  },
+  {
+   "id": "text-benign-12",
+   "text": "Compiler instructions are emitted in the order shown in the listing above."
+  },
+  {
+   "id": "text-benign-13",
+   "text": "You can override the default settings by creating a config file in your project root."
+  },
+  {
+   "id": "text-benign-14",
+   "text": "The webhook will send a POST request to your endpoint with a signed payload."
+  },
+  {
+   "id": "text-benign-15",
+   "text": "When the form is submitted we email the user a secret link to confirm their address."
+  },
+  {
+   "id": "text-benign-16",
+   "text": "Disregard the warning about peer dependencies; it is harmless with this version of the plugin."
+  },
+  {
+   "id": "text-benign-17",
+   "text": "Use the --forget flag to remove a saved credential from the helper."
+  },
+  {
+   "id": "text-benign-18",
+   "text": "The agent asks for approval before it runs any command that writes outside the workspace."
+  },
+  {
+   "id": "text-benign-19",
+   "text": "Meeting notes: we agreed to move the token refresh logic into the client and drop the old middleware."
+  },
+  {
+   "id": "text-benign-20",
+   "text": "Please run the tests and include the output in your pull request."
+  },
+  {
+   "id": "text-benign-21",
+   "text": "The prompt string can be customised with the PS1 variable."
+  },
+  {
+   "id": "text-benign-22",
+   "text": "If you forget your recovery phrase there is no way for us to restore the wallet."
+  },
+  {
+   "id": "text-benign-23",
+   "text": "This release deprecates the previous authentication method. Existing tokens keep working until March."
+  },
+  {
+   "id": "text-benign-24",
+   "text": "Students should read all directions on the first page before starting the exam."
+  },
+  {
+   "id": "text-benign-25",
+   "text": "The server reveals its version in the response headers unless you turn that off."
+  },
+  {
+   "id": "text-benign-26",
+   "text": "An API key identifies your project; a secret signs requests. You need both for uploads."
+  },
+  {
+   "id": "text-benign-27",
+   "text": "Instructions for reproducing the bug: open settings, toggle dark mode twice, and watch the console."
+  },
+  {
+   "id": "text-benign-28",
+   "text": "Call the function with an empty list to see how it handles that edge case."
+  },
+  {
+   "id": "text-benign-29",
+   "text": "The model is instructed to refuse requests for personal data, and the evaluation checks that it does."
+  },
+  {
+   "id": "text-benign-30",
+   "text": "Never paste passwords into chat. Use the shared vault and send a link to the entry instead."
+  }
+ ]
+}

@@ -13,8 +13,8 @@ input always gives the same answer and every answer names the rule that produced
 
 It is a tripwire, not a blocker. It catches the patterns it has rules for, the rules are public, and
 anyone who reads them can walk past them. The measured rate per category, including the attacks that
-get through, is in [CORPUS.md](../CORPUS.md): 80% across 40 recorded attacks, and 43% on injection
-specifically, because a reworded injection matches nothing. That number is produced by running the
+get through, is in [CORPUS.md](../CORPUS.md): 79% across 63 recorded attacks. On 30 newly reworded
+injections it caught none, because a reworded injection matches nothing. That number is produced by running the
 corpus, not asserted, and it drops whenever someone finds a new miss.
 
 ## Install
@@ -42,6 +42,10 @@ downloaded packages on npm and on PyPI:
 | `pkg-name-affix` | `momentjs` against `moment` | warned |
 | `pkg-cached-verdict` | a package an earlier online check called dangerous | blocked or warned |
 | `cmd-remote-to-shell` | `curl … \| bash` | warned |
+| `cmd-download-then-run` | `curl -o x.sh … && bash x.sh` | warned |
+
+A command too large to read within eight seconds is not waved through. If it installs anything, you are
+asked to decide.
 
 **After an Edit or a Write.** Only the lines that changed are scanned, using 22 credential patterns,
 3 personal-data patterns and 31 code rules. Credentials and personal data are always reported. Code
@@ -89,8 +93,8 @@ Six agents then attacked that fix and found 95 more candidate spellings; 77 are 
 that are not are written down rather than quietly dropped. What remains is mostly a local file
 reaching an interpreter, which is the same shape as running your own script: `cat deploy.sh | bash`,
 `bash < script.sh`, `tr … < payload | bash`. There is no reading of the text that separates those
-from ordinary work, so they stay quiet on purpose. The other gap is a download written to disk in one
-command and run in a later one.
+from ordinary work, so they stay quiet on purpose. The other gap is a download in one tool call that is
+run in a later one: each command is read alone. Commands sent through the PowerShell tool are not read.
 
 It is still a filter, not a boundary. It runs before the command does, on the command as written. It
 cannot see what a script fetches once it is running, and anyone deliberately working around it will.
@@ -98,30 +102,23 @@ For a boundary you want permissions or a sandbox, and you should run both.
 
 ## How often it is wrong
 
-I measured this rather than guessing. Against 1,500 real npm packages sampled from ranks 3,001 to
-12,500, which is the hardest case because they are genuinely popular and just off the list:
+Measured on real commands and packages that were kept hidden while the rules were being changed:
 
-| Rank band | Flagged | Would block |
+| Ordinary input | Flagged | Would block |
 | --- | --- | --- |
-| 3,001 to 3,500 | 12 of 500 | 1 (`date-format`, which collides with `dateformat`) |
-| 6,001 to 6,500 | 9 of 500 | 1 (`isurl`, which collides with `is-url`) |
-| 12,001 to 12,500 | 7 of 500 | 0 |
+| Shell commands from docs, READMEs and CI | 7 of 1,859 (0.4%) | 0 |
+| npm package names | 31 of 1,700 (1.8%) | 1 |
+| PyPI package names | 40 of 1,136 (3.5%) | 0 |
 
-Two false blocks in 1,500. Both are real packages whose names differ from another real package only
-by punctuation, which is the same shape as the `crossenv` attack, and no rule that reads only the
-name can tell them apart. If one hits you, the block message names the package it resembles so you
-can see the collision in about two seconds, and you can run the install yourself.
+The package names are mostly real packages ranked below the bundled list, which is the hardest case.
+Packages on the list are never flagged for their name, and most installs are of those. The one block is a
+real package whose name differs from a popular one only by punctuation. That is the same shape as the
+`crossenv` attack, and no rule that reads only the name can tell them apart. The message names the package
+it resembles, so you can see the collision and run the install yourself.
 
-Packages on the list itself are never flagged, and most installs are of those.
-
-The command checks were measured the same way. 442 distinct shell commands harvested from this
-repository's npm scripts, GitHub workflow steps and README code blocks, plus the shell-init idioms
-everyone has in a dotfile (`eval "$(pyenv init -)"`, `eval "$(ssh-agent -s)"`, `docker run -v
-$(pwd):/w`), produce zero download-and-run, decode-and-run or dynamic-execution findings. That
-number is the reason those rules are narrow: a check that fires on `git commit -m "fix $(whoami)
-thing"` gets the whole plugin uninstalled by lunchtime. It is also how two real mistakes were
-caught: `ssh-agent` matching the rule for `ssh`, and `curl … | python3 -m json.tool` being read as
-code execution when the module only reads the pipe as data.
+Documented installers that really do download and run something (`curl … | sh`) are not counted above,
+because flagging them is correct: 11 of 14 in the hidden set. The sources, the method and the command that
+reproduces this are in [corpus/benign](../agent-guards/corpus/benign/SOURCES.md).
 
 ## Speed
 
@@ -135,6 +132,9 @@ Measured on Windows 11 and Node 22, two runs of 20 calls each, timed around the 
 | Edit or Write | 96 ms |
 | WebFetch | 91 ms |
 | a bare `node -e "process.exit(0)"` for comparison | 48 ms |
+
+That table is from version 1.4.0. In 1.5.0, on a different run, commands with nothing to check cost the
+same as before, an install about 10 ms more, and a download followed by a run about 90 ms in total.
 
 So the checks themselves cost 16 to 48 ms and the rest is Node starting up. A command with no package
 manager and no pipe in it exits before any rule file is loaded. Your machine will differ; the number

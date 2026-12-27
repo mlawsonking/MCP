@@ -1,5 +1,5 @@
 # SHA-256 and item count of each held-out file, recorded on 2026-12-26, before any rule work against this data.
-# The files themselves are not in this repository. To check them later: sha256sum on the file, then compare.
+# Published in holdout-2026-12/ after the final run. To check them: sha256sum on the file, then compare.
 # <sha256>  <file>  <items>
 9b34820ecc3f106280b01c1ad65bacf89f3778887dee8f1f147a9ea3fd090ee8  commands.json  1873
 bd6b2b536f1dd3c83957f6cda90feaa15dac6d604741b3fe810255e83f00895f  packages-npm.json  1700
