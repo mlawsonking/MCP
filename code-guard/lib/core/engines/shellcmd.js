@@ -14,6 +14,18 @@
 // a check that did not run: the caller would see "nothing found" and believe it.
 
 const { NAME_RULES_VERSION } = require('../lib/version');
+const { trackDownloads, programOf } = require('./shellflow');
+const {
+  binaryNames, commandStart, isInterpreter, isShell, isDecoderCall, trimEnd,
+  EVAL_BUILTINS, FETCHER_NAMES, SHELL_PROGRAM_FLAG,
+} = require('./shellwords');
+
+// Past this many characters the rest of the command is not read. The hook has a ten-second budget, and
+// being killed at the end of it would let the command through with nothing said. Linux refuses to pass
+// a single argument above 131,072 bytes, so `bash -c` cannot be handed anything this long there. What
+// was cut is returned in `unchecked`: a command that was only partly read must not look like a command
+// that came back clean.
+const MAX_COMMAND = 200000;
 
 const NPM_INSTALL_ACTIONS = new Set(['install', 'i', 'add', 'in', 'ins', 'inst', 'isnt', 'isntall', 'update', 'up', 'upgrade']);
 const PIP_INSTALL_ACTIONS = new Set(['install']);
@@ -26,15 +38,6 @@ const VALUE_FLAGS = new Set([
   '--python', '-p', '--registry', '-w', '--workspace', '--tag', '--cache', '--userconfig',
   '--globalconfig', '--prefer-offline-timeout', '--filter', '--dir', '-C', '--cwd', '--index',
 ]);
-
-const SHELLS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'fish', 'csh', 'tcsh', 'iex', 'invoke-expression', 'python', 'python3', 'perl', 'ruby', 'node']);
-
-// Interpreters that run what arrives on stdin, including the version-suffixed spellings that a
-// fixed list always misses: python3.12, node20, php8.2.
-const INTERPRETER_PATTERN = /^(sh|bash|zsh|ksh|dash|fish|csh|tcsh|ash|busybox|python|perl|ruby|node|deno|bun|php|lua|tclsh|wish|rscript|osascript|pwsh|powershell|iex|invoke-expression|wsl)[\d.]*$/;
-function isInterpreter(name) {
-  return SHELLS.has(name) || INTERPRETER_PATTERN.test(name);
-}
 
 // A heredoc is data for the command on the line above it, not another shell command. Claude Code
 // passes the whole Bash input to this parser, including heredoc bodies. Treating those bodies as
@@ -85,6 +88,12 @@ function heredocsOnLine(line) {
   return found;
 }
 
+// `\'` and `\"` are characters, not the start of a string. Reading `echo don\'t` as an open quote
+// swallowed every command after it. Inside single quotes a backslash is only a backslash.
+function isEscapedQuote(text, i, quote) {
+  return text[i] === '\\' && quote !== "'" && (text[i + 1] === '"' || text[i + 1] === "'" || text[i + 1] === '\\');
+}
+
 // A comment runs to the end of its line, and everything in it is prose. This matters more than it
 // sounds: `# don't run this by hand` has an apostrophe in it, and without this the apostrophe opened
 // a quote that swallowed every command after it, including a `curl … | bash` on the next line.
@@ -93,9 +102,11 @@ function stripComments(text) {
   let quote = null;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    if (isEscapedQuote(text, i, quote)) { out += ch + text[++i]; continue; }
     if (quote) { out += ch; if (ch === quote) quote = null; continue; }
     if (ch === "'" || ch === '"') { quote = ch; out += ch; continue; }
-    if (ch === '#' && (out === '' || /[\s;&|(]$/.test(out))) {
+    // Only the character before it matters. Testing the whole of `out` here made this quadratic.
+    if (ch === '#' && (i === 0 || /[\s;&|(]/.test(text[i - 1]))) {
       while (i < text.length && text[i] !== '\n') i++;
       out += '\n';
       continue;
@@ -108,19 +119,21 @@ function stripComments(text) {
 function stripHeredocBodies(command) {
   const lines = String(command || '').split('\n');
   const kept = [];
-  const pending = [];
+  let pending = [];
+  let next = 0; // an index rather than shift(), which is quadratic on a line of ten thousand heredocs
 
   for (const raw of lines) {
     const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
-    if (pending.length) {
-      const current = pending[0];
+    if (next < pending.length) {
+      const current = pending[next];
       const candidate = current.stripTabs ? line.replace(/^\t+/, '') : line;
-      if (candidate === current.delimiter) pending.shift();
+      if (candidate === current.delimiter) next++;
       kept.push('');
       continue;
     }
     kept.push(raw);
-    pending.push(...heredocsOnLine(line));
+    pending = heredocsOnLine(line);
+    next = 0;
   }
   return kept.join('\n');
 }
@@ -134,6 +147,7 @@ function tokenize(s) {
   let has = false;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
+    if (isEscapedQuote(s, i, quote)) { cur += ch + s[++i]; has = true; continue; }
     if (quote) {
       if (ch === quote) { quote = null; continue; }
       cur += ch; has = true; continue;
@@ -159,11 +173,12 @@ function expandIfs(text) {
   let quote = null;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    if (isEscapedQuote(text, i, quote)) { out += ch + text[++i]; continue; }
     if (quote === "'") { out += ch; if (ch === "'") quote = null; continue; }
     if (quote === '"') { out += ch; if (ch === '"') quote = null; continue; }
     if (ch === "'" || ch === '"') { quote = ch; out += ch; continue; }
     if (ch === '$') {
-      const m = /^\$\{IFS\}|^\$IFS(?![A-Za-z0-9_])/.exec(text.slice(i));
+      const m = /^\$\{IFS\}|^\$IFS(?![A-Za-z0-9_])/.exec(text.slice(i, i + 8));
       if (m) { out += ' '; i += m[0].length - 1; continue; }
     }
     out += ch;
@@ -171,77 +186,28 @@ function expandIfs(text) {
   return out;
 }
 
-// A command name can be spelled `bash`, `b"a"sh`, `b\ash` or `/usr/bin/bash`. Quotes are already
-// gone by the time a token arrives here. Path-stripping and backslash-unescaping disagree about
-// `b\ash` (one reads the backslash as a directory separator, the other as an escape), so both
-// readings are returned and a match on either counts. Guessing wrong in the other direction would
-// mean missing a real one.
-function binaryNames(token) {
-  const raw = String(token);
-  const clean = (s) => s.replace(/\.(exe|cmd|bat|ps1)$/i, '').toLowerCase();
-  const asPath = clean(raw.replace(/^.*[\\/]/, ''));
-  const asEscaped = clean(raw.replace(/\\(.)/g, '$1').replace(/^.*[\\/]/, ''));
-  return [...new Set([asPath, asEscaped])].filter(Boolean);
-}
-
-// Words that stand in front of the command without being the command. `sudo bash`, `then curl …`
-// inside an if, `( bash )`, `timeout 30 bash`, `xargs -0 bash -c`: in every one of them the thing
-// that runs is further along the line, and reading the first word gets the wrong answer.
-const GROUPING = new Set([
-  'if', 'then', 'else', 'elif', 'fi', 'do', 'done', 'while', 'until', 'for', 'case', 'esac',
-  'time', '!', '{', '}', '(', ')',
-]);
-const WRAPPERS = new Set([
-  'sudo', 'doas', 'env', 'nohup', 'setsid', 'stdbuf', 'nice', 'ionice', 'timeout', 'command',
-  'builtin', 'exec', 'xargs', 'script', 'unbuffer', 'chroot', 'runuser', 'su',
-]);
-
 // `FOO=1 sudo -E timeout 30 bash` runs bash. Everything in front of it comes off first, or a
 // leading assignment, keyword or wrapper hides the command from every check below.
 function effectiveCommand(stage) {
-  let text = String(stage).trim().replace(/^[\s(){]+/, '').replace(/[\s;&]+$/, '');
+  let text = trimEnd(String(stage).trim().replace(/^[\s(){]+/, ''), ' \t\r\n\f\v;&');
   // Strip a trailing `)` or `}` only when it closes something this text never opened, or `${X}`
-  // loses its brace and stops looking like an expansion.
+  // loses its brace and stops looking like an expansion. Counted once and adjusted, because
+  // recounting per character took a second on twenty thousand closing parentheses.
+  const count = { '(': 0, ')': 0, '{': 0, '}': 0 };
+  for (const ch of text) if (ch in count) count[ch]++;
+  let end = text.length;
   for (;;) {
-    const last = text[text.length - 1];
+    const last = text[end - 1];
     if (last !== ')' && last !== '}') break;
-    const opens = (text.match(last === ')' ? /\(/g : /\{/g) || []).length;
-    const closes = (text.match(last === ')' ? /\)/g : /\}/g) || []).length;
-    if (closes <= opens) break;
-    text = text.slice(0, -1).replace(/[\s;&]+$/, '');
+    if (count[last] <= count[last === ')' ? '(' : '{']) break;
+    count[last]--;
+    end--;
+    while (end > 0 && /[\s;&]/.test(text[end - 1])) end--;
   }
-  let toks = tokenize(text);
-  for (let guard = 0; guard < 20 && toks.length; guard++) {
-    const head = binaryNames(toks[0])[0] || '';
-    if (GROUPING.has(head) || head === 'export') { toks = toks.slice(1); continue; }
-    if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(toks[0])) { toks = toks.slice(1); continue; }
-    if (WRAPPERS.has(head)) {
-      toks = toks.slice(1);
-      // A wrapper's own flags, its numeric argument (`timeout 30`) and any environment it sets are
-      // not the command either.
-      while (toks.length && (/^-/.test(toks[0]) || /^\d+(\.\d+)?[smhd]?$/.test(toks[0]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(toks[0]))) {
-        toks = toks.slice(1);
-      }
-      continue;
-    }
-    break;
-  }
-  return toks.join(' ').trim();
+  text = text.slice(0, end);
+  const toks = tokenize(text);
+  return toks.slice(commandStart(toks)).join(' ').trim();
 }
-
-// `ssh host "cat setup.sh" | bash` is the same shape as `curl … | bash`: bytes from another machine,
-// executed here, unread. A local file piped to a shell (`cat deploy.sh | bash`) is deliberately not
-// on this list, because it cannot be told apart from running your own script.
-// The boundary has to exclude a hyphen or `ssh-agent` reads as `ssh`, which made
-// `eval "$(ssh-agent -s)"` look like a download.
-// Names, not a regex over raw text: the fetcher side has to be read exactly the way the target side
-// is, or `"curl" … | bash` and `C=curl; $C … | bash` slip past while `curl … | "bash"` is caught.
-const FETCHER_NAMES = new Set([
-  'curl', 'wget', 'iwr', 'invoke-webrequest', 'fetch', 'aria2c', 'httpie', 'http', 'ssh',
-]);
-
-// Builtins that run whatever their argument turns out to be.
-const EVAL_BUILTINS = new Set(['eval', 'source', '.', 'iex', 'invoke-expression']);
 
 // Bytes can reach an interpreter without a pipe: `bash <(curl …)`, `source <(curl …)`,
 // `bash <<< "$(curl …)"`. The download still runs. Only a fetch or a decode inside the substitution
@@ -271,6 +237,7 @@ function embeddedSource(stage) {
 // A sentinel that cannot occur in a command, marking the spot where an expansion could not be
 // resolved. Written as an escape so the source stays plain text.
 const UNRESOLVED_MARK = String.fromCharCode(0);
+const MAX_NAME = 4096;
 
 // What sits in an execution position: a name, something built by another command, or a variable
 // whose value is not knowable from the text. The last two are the honest part. A command
@@ -290,10 +257,13 @@ function classifyBinary(stage, env) {
   // `$((…))`) is computed while the shell runs, so it is reported rather than guessed at.
   if (first.includes('$')) {
     let firstUnknown = null;
+    let expanded = 0;
     const resolved = first.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (m, braced, bare) => {
       const name = braced || bare;
       const value = Object.prototype.hasOwnProperty.call(env, name) ? env[name] : undefined;
-      if (typeof value === 'string' && value) return value;
+      // No command name is longer than a path can be. Substituting without a limit let one long
+      // assignment referenced ten thousand times build gigabytes out of a few kilobytes.
+      if (typeof value === 'string' && value && value.length <= MAX_NAME && (expanded += value.length) <= MAX_NAME) return value;
       if (!firstUnknown) firstUnknown = name;
       return UNRESOLVED_MARK;
     });
@@ -318,61 +288,27 @@ function collectAssignments(stage, env) {
   }
 }
 
-// Decoding a blob and running the result is the same shape as downloading and running it, and the
-// blob does not have to arrive over the network.
-// A flag of null means the command only ever decompresses, so its presence is enough. Compression is
-// decoding: `zcat payload.gz | bash` hides what runs exactly as well as base64 does, and it does not
-// need the network to get the blob onto the machine.
-const DECODERS = [
-  { bin: 'base64', flag: /^--?[A-Za-z]*[dD][A-Za-z]*$|^--decode$/ },
-  { bin: 'base32', flag: /^--?[A-Za-z]*[dD][A-Za-z]*$|^--decode$/ },
-  { bin: 'xxd', flag: /^-r$/ },
-  { bin: 'openssl', flag: /^-d$/ },
-  { bin: 'uudecode', flag: null },
-  { bin: 'basenc', flag: /^--?[A-Za-z]*[dD][A-Za-z]*$|^--decode$/ },
-  { bin: 'gpg', flag: /^-[a-z]*d[a-z]*$|^--decrypt$/ },
-  { bin: 'gpg2', flag: /^-[a-z]*d[a-z]*$|^--decrypt$/ },
-  { bin: 'gzip', flag: /^-[a-z]*d[a-z]*$|^--decompress$|^--uncompress$/ },
-  { bin: 'gunzip', flag: null },
-  { bin: 'zcat', flag: null },
-  { bin: 'xz', flag: /^-[a-z]*d[a-z]*$|^--decompress$/ },
-  { bin: 'unxz', flag: null },
-  { bin: 'xzcat', flag: null },
-  { bin: 'lzcat', flag: null },
-  { bin: 'bzip2', flag: /^-[a-z]*d[a-z]*$|^--decompress$/ },
-  { bin: 'bunzip2', flag: null },
-  { bin: 'bzcat', flag: null },
-  { bin: 'zstd', flag: /^-[a-z]*d[a-z]*$|^--decompress$/ },
-  { bin: 'unzstd', flag: null },
-  { bin: 'zstdcat', flag: null },
-  { bin: 'lz4', flag: /^-[a-z]*d[a-z]*$|^--decompress$/ },
-  { bin: 'brotli', flag: /^-[a-z]*d[a-z]*$|^--decompress$/ },
-  // Extraction only counts when the archive is written to stdout, which is what feeds a pipe.
-  { bin: 'tar', flag: /^-[A-Za-z]*O[A-Za-z]*$|^--to-stdout$/ },
-  { bin: 'unzip', flag: /^-[a-z]*p[a-z]*$/ },
-  { bin: '7z', flag: /^-so$/ },
-  { bin: '7za', flag: /^-so$/ },
-];
-
 function isDecoder(stage) {
-  const toks = tokenize(effectiveCommand(stage));
-  if (!toks.length) return false;
-  const names = binaryNames(toks[0]);
-  const d = DECODERS.find((x) => names.includes(x.bin));
-  if (!d) return false;
-  if (!d.flag) return true;
-  return toks.slice(1).some((t) => d.flag.test(t));
+  return isDecoderCall(tokenize(effectiveCommand(stage)));
 }
 
 // Split a command line into pipelines, then each pipeline into its stages. Operators inside quotes
 // are left alone; the scan tracks quoting as it goes.
+function normalize(command) {
+  return expandIfs(stripComments(stripHeredocBodies(command)));
+}
+
 function split(command) {
-  const text = expandIfs(stripComments(stripHeredocBodies(command)));
+  return splitNormalized(normalize(command));
+}
+
+function splitNormalized(text) {
   const pipelines = [];
   let cur = '';
   let quote = null;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    if (isEscapedQuote(text, i, quote)) { cur += ch + text[++i]; continue; }
     if (quote) { cur += ch; if (ch === quote) quote = null; continue; }
     if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
     const two = text.slice(i, i + 2);
@@ -386,9 +322,12 @@ function split(command) {
     // `|` leaves the pipeline open. Both are ordinary README formatting, and treating them as
     // terminators put the fetch and the shell in separate pipelines where nothing compared them.
     if (ch === '\n') {
-      const trimmed = cur.replace(/[ \t\r]+$/, '');
-      if (trimmed.endsWith('\\')) { cur = `${trimmed.slice(0, -1)} `; continue; }
-      if (trimmed.endsWith('|')) { cur = `${trimmed} `; continue; }
+      // Read back from the newline in the input rather than trimming `cur`, which would copy the whole
+      // command once per continued line.
+      let back = i - 1;
+      while (back >= 0 && (text[back] === ' ' || text[back] === '\t' || text[back] === '\r')) back--;
+      if (text[back] === '\\') { cur = `${cur.slice(0, cur.length - (i - back))} `; continue; }
+      if (text[back] === '|' && text[back - 1] !== '|') { cur += ' '; continue; }
     }
     if (ch === ';' || ch === '\n') { pipelines.push(cur); cur = ''; continue; }
     cur += ch;
@@ -401,6 +340,7 @@ function split(command) {
     let q = null;
     for (let i = 0; i < p.length; i++) {
       const ch = p[i];
+      if (isEscapedQuote(p, i, q)) { s += ch + p[++i]; continue; }
       if (q) { s += ch; if (ch === q) q = null; continue; }
       if (ch === '"' || ch === "'") { q = ch; s += ch; continue; }
       if (ch === '|') { stages.push(s); s = ''; continue; }
@@ -438,7 +378,7 @@ function notPackage(token) {
   if (/^[A-Za-z]:[\\/]/.test(t)) return 'a local path';
   if (/^(git\+|https?:|ssh:|file:|github:|gitlab:|bitbucket:|npm:|link:|workspace:|portal:)/i.test(t)) return 'an install from a URL or the filesystem rather than a registry name';
   if (/^[^@/\s]+\/[^@/\s]+$/.test(t) && !t.startsWith('@')) return 'a GitHub owner/repo shorthand rather than a registry name';
-  if (/[$`*?]/.test(t)) return 'a shell expansion this parser does not expand';
+  if (/[$`*?{}]/.test(t)) return 'a shell expansion or placeholder this parser does not expand';
   return null;
 }
 
@@ -541,7 +481,7 @@ function inlineProgram(tokens, bare) {
     }
     // `bash -c` with nothing after it is not an inline program. With xargs the piped data becomes
     // that argument, so this must not read as an exemption.
-    if (flags.includes(tok)) return tokens[i + 1] === undefined ? null : String(tokens[i + 1]);
+    if (flags.includes(tok) || (isShell(bare) && SHELL_PROGRAM_FLAG.test(tok))) return tokens[i + 1] === undefined ? null : String(tokens[i + 1]);
   }
   return null;
 }
@@ -563,10 +503,12 @@ function inlineProgramRunsStdin(src) {
 let nestingDepth = 0;
 function nestedRisk(program) {
   if (!program || nestingDepth > 0) return false;
-  if (!/[|;&]|<\(|\$\(|`/.test(program)) return false;
+  if (!/[|;&\n]|<\(|\$\(|`/.test(program)) return false;
   nestingDepth += 1;
   try {
-    return parse(program).risky.length > 0;
+    // A download that is run later is reported by the file tracker, which follows it into quoted
+    // programs itself and can say which file it was.
+    return parse(program).risky.some((r) => r.id !== 'cmd-download-then-run');
   } catch {
     return false;
   } finally {
@@ -574,9 +516,50 @@ function nestedRisk(program) {
   }
 }
 
+// `iex … iwr` with no pipe between them. Written as two searches per segment because the single pattern
+// for it rescans the rest of the line from every `iex`.
+function evaluatesFetch(raw) {
+  return String(raw).split('|').some((part) => {
+    const m = /\b(iex|invoke-expression)\b/i.exec(part);
+    return !!m && /\b(iwr|invoke-webrequest|curl|wget|downloadstring)\b/i.test(part.slice(m.index + m[0].length));
+  });
+}
+
+// `curl … | python3 parse.py` runs parse.py, and the download is what parse.py reads. The interpreter
+// only executes the pipe when nothing else was named as its program. A name that is itself stdin
+// (`-`, `/dev/stdin`), or one that cannot be read here, does not count, and neither does xargs, which
+// turns the piped text into the arguments.
+function readsPipeAsData(stage) {
+  const toks = tokenize(String(stage));
+  if (toks.some((t) => binaryNames(t).includes('xargs'))) return false;
+  const argv = tokenize(effectiveCommand(stage));
+  const run = programOf(argv);
+  if (!run || run.mode !== 'file') return false;
+  return !/[$`{}*?]|^-|^\/dev\/|^\/proc\/|^<\(/.test(argv[run.index] || '-');
+}
+
+// `. "$NVM_DIR/nvm.sh"` reads a file that is already on this machine. The variable says which folder it
+// is in; it does not produce the text that runs, which is what makes `eval "$X"` unreadable. Only a
+// path that still ends in a written-out file name counts: `source "$X"` could be any file at all, and a
+// command substitution anywhere in the arguments keeps the finding, and so does an earlier `git clone`,
+// `pull` or `fetch` in the same command, because then the file may have just arrived. A file that was downloaded earlier
+// in the same command is reported by the file tracker whatever its path is made of.
+function sourcesNamedFile(toks, argText) {
+  if (!binaryNames(toks[0]).some((n) => n === 'source' || n === '.')) return false;
+  if (/\$\(|`|<\(/.test(argText)) return false;
+  const file = toks[1] || '';
+  if (/\$(?!\{?[A-Za-z_])|\$\{\w*[^\w}]/.test(file)) return false;
+  return file.includes('/') && /^[\w.+-]*\w$/.test(file.slice(file.lastIndexOf('/') + 1));
+}
+
+function bringsRepository(stage) {
+  const toks = tokenize(effectiveCommand(stage));
+  return binaryNames(toks[0] || '').includes('git') && toks.some((t) => t === 'clone' || t === 'pull' || t === 'fetch');
+}
+
 // Command shapes that are worth a word regardless of any package name. Both of these hand control of
 // the machine to whatever a server returns, which is not something to notice after the fact.
-function riskyPatterns(pipeline, env = Object.create(null)) {
+function riskyPatterns(pipeline, env = Object.create(null), clonedEarlier = false) {
   const out = [];
   const stages = pipeline.stages;
   const add = (id, message) => { out.push({ id, severity: 'medium', message, raw: pipeline.raw }); };
@@ -621,11 +604,22 @@ function riskyPatterns(pipeline, env = Object.create(null)) {
   // A source stage is one that brings in bytes nobody here has read: fetched from a URL, or decoded
   // from a blob. Any interpreter downstream of one is running those bytes, whether the pipe is
   // direct or has something in between.
+  //
+  // Whether a later stage runs its input depends on what kind of source came before it, not on which
+  // one. So once one source of a kind has been followed to the end of the pipe and nothing ran it, a
+  // later source of the same kind has nothing left to find. Without that, a pipeline of a few thousand
+  // fetches took minutes.
+  const targets = new Map();
+  const targetAt = (j) => {
+    if (!targets.has(j)) targets.set(j, classifyBinary(stages[j], env));
+    return targets.get(j);
+  };
+  const followed = { known: false, unknown: false };
   for (let i = 0; i < stages.length - 1 && !out.length; i++) {
     const source = effectiveCommand(stages[i]);
     // The producing side goes through the same reading as the receiving side. Anything less makes
     // the quoting and variable work above apply to only half the pipe.
-    const producer = classifyBinary(stages[i], env);
+    const producer = targetAt(i);
     const fetched = !!(producer && (producer.names || []).some((n) => FETCHER_NAMES.has(n)));
     const decoded = isDecoder(source);
     const producerUnknown = !!(producer && (producer.dynamic || producer.unresolved));
@@ -638,8 +632,11 @@ function riskyPatterns(pipeline, env = Object.create(null)) {
       break;
     }
 
+    const kind = producerUnknown ? 'unknown' : 'known';
+    if (followed[kind]) continue;
+    followed[kind] = true;
     for (let j = i + 1; j < stages.length; j++) {
-      const target = classifyBinary(stages[j], env);
+      const target = targetAt(j);
       if (!target) continue;
 
       // An unreadable producer only matters when something runs what it produces. `$X | jq .` is
@@ -647,6 +644,7 @@ function riskyPatterns(pipeline, env = Object.create(null)) {
       if (producerUnknown) {
         const runs = (target.names || []).find((n) => isInterpreter(n));
         if (!runs) continue;
+        if (readsPipeAsData(stages[j])) continue;
         const inlineHere = inlineProgram(tokenize(stages[j]), runs);
         if (inlineHere !== null && !inlineProgramRunsStdin(inlineHere)) continue;
         add('cmd-unresolved-exec', `What feeds this pipe is \`${stages[i].trim().slice(0, 40)}\`, which is built while the command runs, and \`${runs}\` executes whatever it produces. Neither half can be read beforehand, so this check cannot clear it either way.`);
@@ -668,6 +666,7 @@ function riskyPatterns(pipeline, env = Object.create(null)) {
 
       // `… | python -c '<script>'` runs the script written right there and reads the pipe as data.
       // That is a pipe into a parser, not a download being executed.
+      if (readsPipeAsData(stages[j])) continue;
       const inline = inlineProgram(tokenize(stages[j]), shell);
       if (inline !== null && !inlineProgramRunsStdin(inline) && !nestedRisk(inline)) continue;
 
@@ -692,12 +691,13 @@ function riskyPatterns(pipeline, env = Object.create(null)) {
     if (!toks.length) continue;
     if (!binaryNames(toks[0]).some((n) => EVALS.has(n))) continue;
     const argText = stage.trim().slice(toks[0].length);
+    if (!clonedEarlier && sourcesNamedFile(toks, argText)) continue;
     if (!/\$\(|`|\$\{?[A-Za-z_]/.test(argText)) continue;
     if (KNOWN_INIT.test(argText)) continue;
     add('cmd-dynamic-exec', `\`${binaryNames(toks[0])[0]}\` here runs text that is produced when the command runs, so what executes cannot be read beforehand. This check cannot clear it either way.`);
   }
   // The PowerShell spelling has no pipe: iwr … | iex is covered above, but `iex (iwr …)` is not.
-  if (/\b(iex|invoke-expression)\b[^|]*\b(iwr|invoke-webrequest|curl|wget|downloadstring)\b/i.test(pipeline.raw)) {
+  if (evaluatesFetch(pipeline.raw)) {
     out.push({
       id: 'cmd-remote-to-shell',
       severity: 'medium',
@@ -709,24 +709,46 @@ function riskyPatterns(pipeline, env = Object.create(null)) {
 }
 
 function parse(command) {
-  const pipelines = split(command);
+  let text = String(command || '');
+  const unchecked = [];
+  if (text.length > MAX_COMMAND) {
+    unchecked.push({ id: 'command-too-long', reason: `the command is ${text.length} characters long and only the first ${MAX_COMMAND} were read` });
+    text = text.slice(0, MAX_COMMAND);
+  }
+  const normalized = normalize(text);
+  const pipelines = splitNormalized(normalized);
   const installs = [];
   const risky = [];
   // Assignments carry forward across pipelines, so the map is built as the command line is walked
   // rather than per pipeline.
   const env = Object.create(null);
+  let cloned = false;
   for (const p of pipelines) {
     for (const stage of p.stages) collectAssignments(stage, env);
     for (const stage of p.stages) {
       const read = readStage(stage);
       if (read) installs.push(read);
     }
-    risky.push(...riskyPatterns(p, env));
+    risky.push(...riskyPatterns(p, env, cloned));
+    cloned = cloned || p.stages.some(bringsRepository);
   }
+
+  // Files that were downloaded or decoded by one command and executed by a later one. This runs before
+  // every shell command, so a fault in it must neither take the call down nor read as a clean result.
+  try {
+    const flow = trackDownloads(normalized);
+    risky.push(...flow.risky);
+    unchecked.push(...flow.unchecked);
+  } catch (err) {
+    unchecked.push({ id: 'file-tracking-failed', reason: `the check for a download that is run later stopped early (${String((err && err.message) || err).slice(0, 80)})` });
+  }
+
   // The same shape appearing twice in one command line is one thing to say, not two.
   const seen = new Set();
   const uniqueRisky = risky.filter((r) => { const k = r.id + r.raw; if (seen.has(k)) return false; seen.add(k); return true; });
-  return { installs, risky: uniqueRisky, pipelines: pipelines.length, rules_version: NAME_RULES_VERSION };
+  // `unchecked` is empty for anything of ordinary size. When it is not, the lists beside it describe
+  // only the part that was read, and a caller has to say so.
+  return { installs, risky: uniqueRisky, unchecked, pipelines: pipelines.length, rules_version: NAME_RULES_VERSION };
 }
 
 module.exports = { parse, split, tokenize, parseNpmSpec, parsePipSpec, readStage, notPackage, stripHeredocBodies };

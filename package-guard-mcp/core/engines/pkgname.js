@@ -16,7 +16,8 @@
 //                        removed. `crossenv` against `cross-env` is the textbook npm attack.
 //   pkg-name-confusable  one character apart from a popular name, and the swap is a visual one
 //                        (l/1, o/0, rn/m). Nobody types those by accident.
-//   pkg-name-near        one or two edits from a popular name, any edit. Heuristic, so it warns.
+//   pkg-name-near        one or two edits from a popular name, any edit, or two neighbouring
+//                        characters swapped (`lodahs`). Heuristic, so it warns.
 //   pkg-name-affix       a popular name with js, .js, node- or python- stuck on it.
 //   pkg-cached-verdict   a verdict from an earlier run that DID reach OSV and the registry, with its
 //                        age attached.
@@ -71,7 +72,7 @@ function popular(ecosystem) {
   for (const n of file.names) {
     const len = n.length;
     if (!byLength.has(len)) byLength.set(len, []);
-    byLength.get(len).push(n);
+    byLength.get(len).push({ name: n, letters: letters(n) });
     const c = collapse(n);
     if (!collapsed.has(c)) collapsed.set(c, n);
     const s = scopeOf(n);
@@ -145,6 +146,20 @@ function editOps(a, b, max) {
   return { distance: d[m][n], subs };
 }
 
+// Whether `a` is `b` with two neighbouring characters swapped: `lodahs` for `lodash`.
+//
+// This is the one case where optimal string alignment distance is 1 and Levenshtein distance is 2, so
+// checking for it separately gives the same answer as the wider distance at distance 1. It is kept out
+// of editOps on purpose. Counting a swap as one edit everywhere would also let a swap PLUS another edit
+// through on names of eight characters and up, where two edits are allowed, and that would widen what
+// counts as near for thousands of long names without a single attack to show for it.
+function isAdjacentSwap(a, b) {
+  if (a.length !== b.length || a === b) return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  return i + 1 < a.length && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+
 // Candidate popular names worth comparing against. The length filter removes almost everything
 // before any table gets built. The scope filter matters more than it looks:
 //
@@ -155,13 +170,29 @@ function editOps(a, b, max) {
 //   whatever the scope. That is the case that matters: `@babe1/core` has to reach `@babel/core` to
 //   be caught, and filtering to an exact scope match would have made a forged scope invisible.
 //   A scoped name whose scope IS known never gets here; it was exempted earlier.
+//
+// The letters filter is arithmetic, not a judgement: one edit changes at most two members of the set of
+// characters a name is made of, so names whose sets differ by more than 2 * max cannot be within max
+// edits. It drops nine tables in ten, which is what lets a hook check a long install line in time.
+function letters(name) {
+  let bits = 0;
+  for (let i = 0; i < name.length; i++) bits |= 1 << (name.charCodeAt(i) & 31);
+  return bits;
+}
+function countBits(n) {
+  let c = 0;
+  for (let x = n; x; x &= x - 1) c++;
+  return c;
+}
+
 function candidates(list, name, max) {
   const scoped = !!scopeOf(name);
+  const own = letters(name);
   const out = [];
   for (let len = name.length - max; len <= name.length + max; len++) {
     const bucket = list.byLength.get(len);
     if (!bucket) continue;
-    for (const n of bucket) if (!!scopeOf(n) === scoped) out.push(n);
+    for (const n of bucket) if (countBits(own ^ n.letters) <= 2 * max && !!scopeOf(n.name) === scoped) out.push(n.name);
   }
   return out;
 }
@@ -189,11 +220,12 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
   // 1. Characters outside ASCII. This one does not need the list, so it runs either way.
   const nonAscii = [...raw].filter((ch) => ch.codePointAt(0) > 127);
   if (nonAscii.length) {
-    const points = [...new Set(nonAscii)].map((ch) => `${ch} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`);
+    const distinct = [...new Set(nonAscii)];
+    const points = distinct.slice(0, 10).map((ch) => `${ch} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`);
     findings.push({
       id: 'pkg-name-nonascii',
       severity: 'critical',
-      message: `The name contains ${nonAscii.length} character(s) outside ASCII: ${points.join(', ')}. A name that renders like a familiar package but is built from lookalike letters is a different package.`,
+      message: `The name contains ${nonAscii.length} character(s) outside ASCII: ${points.join(', ')}${distinct.length > 10 ? ` and ${distinct.length - 10} more` : ''}. A name that renders like a familiar package but is built from lookalike letters is a different package.`,
     });
   }
   checks.ran('name-charset');
@@ -264,7 +296,12 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
       if (target === canon || target.length < MIN_LENGTH) continue;
       const r = editOps(canon, target, 2);
       if (!r || r.distance === 0) continue;
-      if (!best || r.distance < best.distance) best = { target, ...r };
+      // A swap ranks just behind a single edit. The order only decides which popular name is reported,
+      // with one consequence that matters: a lookalike character is a single edit and blocks, so a
+      // swap must never take its place.
+      const swapped = r.distance === 2 && isAdjacentSwap(canon, target);
+      const rank = swapped ? 1.5 : r.distance;
+      if (!best || rank < best.rank) best = { target, swapped, rank, ...r };
       if (best.distance === 1 && best.subs.some((s) => isConfusablePair(s.from, s.to))) break;
     }
 
@@ -277,12 +314,14 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
           resembles: best.target,
           message: `"${raw}" differs from "${best.target}" by swapping "${best.subs[0].to}" for "${best.subs[0].from}", which are hard to tell apart in a terminal.`,
         });
-      } else if (best.distance <= (canon.length >= 8 ? 2 : 1)) {
+      } else if (best.swapped || best.distance <= (canon.length >= 8 ? 2 : 1)) {
         findings.push({
           id: 'pkg-name-near',
           severity: 'medium',
           resembles: best.target,
-          message: `"${raw}" is ${best.distance} edit${best.distance === 1 ? '' : 's'} away from "${best.target}", which is one of the most downloaded ${eco} packages. It may be a different package with a similar name, or it may be meant to be mistaken for it.`,
+          message: `"${raw}" ${best.swapped
+            ? `is "${best.target}" with two neighbouring characters swapped, and "${best.target}"`
+            : `is ${best.distance} edit${best.distance === 1 ? '' : 's'} away from "${best.target}", which`} is one of the most downloaded ${eco} packages. It may be a different package with a similar name, or it may be meant to be mistaken for it.`,
         });
       }
     }
@@ -351,4 +390,4 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
   return out;
 }
 
-module.exports = { inspect, collapse, editOps, isConfusablePair, popular, MIN_LENGTH };
+module.exports = { inspect, collapse, editOps, isAdjacentSwap, isConfusablePair, popular, MIN_LENGTH };

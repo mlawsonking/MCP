@@ -113,6 +113,7 @@ async function cmdInstall(argv, flags) {
     out(`${badge('caution')} ${risk.id}: ${risk.message}`);
     if ((LEVEL.caution) > (LEVEL[worst] || 0)) worst = 'caution';
   }
+  for (const u of parsed.unchecked) out(YELLOW(`  not fully checked: ${u.reason}`));
 
   const willBlock = worst === 'danger' && !flags.force;
   record({
