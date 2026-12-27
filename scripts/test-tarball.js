@@ -55,6 +55,8 @@ try {
     'data/popular-pypi.json',
     'engines/pkgname.js',
     'engines/shellcmd.js',
+    'engines/shellflow.js',
+    'engines/shellwords.js',
     'cli/index.js',
     'bin/guard.mjs',
     'bin/agent-guards.mjs',

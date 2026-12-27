@@ -24,7 +24,9 @@ export function readInput(timeoutMs = 5000) {
       process.stdin.setEncoding('utf8');
       process.stdin.on('data', (chunk) => {
         data += chunk;
-        if (data.length > MAX_INPUT) finish(parse(data));
+        // Half an event cannot be parsed, and treating it as an empty one would be silence about
+        // something that was never looked at.
+        if (data.length > MAX_INPUT) errored('hook', `the event is larger than ${MAX_INPUT / 1048576} MB`);
       });
       process.stdin.on('end', () => finish(parse(data)));
       process.stdin.on('error', () => finish(null));
