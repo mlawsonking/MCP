@@ -48,6 +48,11 @@ jobs:
       # regressed, or an ordinary command that started getting flagged.
       - name: the corpus still measures what CORPUS.md says
         run: node scripts/corpus-report.js
+      # The same question asked of several thousand real commands and package names instead of a handful.
+      # Fails when more of them are flagged than the recorded baseline, so a rule that got noisier is seen
+      # here and not by the people who have it installed.
+      - name: ordinary commands and packages are not flagged more often
+        run: node scripts/benign-report.js --check agent-guards/corpus/benign/baseline.json
       # Publishing to the MCP registry needs an interactive PAT that expires in about an hour, so a
       # publish run is scarce. Everything that can be checked without one is checked here instead.
       # A 1.1.0 run was already lost to a description being 112 characters against a 100 limit.

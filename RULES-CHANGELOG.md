@@ -21,6 +21,58 @@ report what was actually loaded instead:
   response carries `coverage.lists_loaded` and `list_size`.
 - The disposable-domain list (Email Guard, Agent Web Tools).
 
+## name 2026.12.26
+
+Two gaps the corpus had recorded as misses, one new rule, and fewer false alarms. Verdicts change in
+both directions, so read this before upgrading if you have pinned one.
+
+| Rule | Change | Severity |
+| --- | --- | --- |
+| `cmd-download-then-run` | new: a file written by a download or a decode is run by a later command in the same input | medium |
+| `pkg-name-near` | also fires on two neighbouring characters swapped, at any length from five up | medium |
+| `cmd-dynamic-exec` | no longer fires on `source` or `.` of a named file whose folder is in a variable, unless something earlier in the same input could have written that file | medium |
+| `cmd-remote-to-shell`, `cmd-decode-to-shell`, `cmd-unresolved-exec` | no longer fire when the interpreter was given a script file and the pipe is only its input; do fire through `sudo -u name`, `sudo -i`, `su -` and `bash -lc`, and for `irm` and `Invoke-RestMethod` | medium |
+
+**Download, then run.** `curl -o x.sh … && bash x.sh` is followed through curl, wget,
+Invoke-WebRequest, redirection, tee, mv, cp, cd, variables and in-place decompression. Reading, hashing,
+extracting and `bash -n` are not running. A file that was checked against a checksum or signature in
+between is still reported, with a message that says so, because the text does not show where the expected
+value came from. The state lasts for one command: a download in one Bash tool call and the run in the
+next are not connected.
+
+**Swapped letters.** `lodahs` and `axois` are now reported. Every neighbouring swap of every name of five
+or more characters on both bundled lists is caught, 64,553 of them, except under an npm scope that
+popular packages already publish from. A swap does not count as one edit when added to another edit, so
+long names are not matched more loosely than before.
+
+**What an exemption needs.** A pipe into an interpreter is left alone only when a script is certainly named:
+redirections are taken out first, and an option this does not know may own the word after it, so it keeps
+the finding. A program given with `-c` is left alone only when it does not hand the pipe to a shell of its
+own, as `bash -c sh` and `bash -c "$(cat)"` do. A seeded test crosses every classic shape with redirections, shell options, wrappers and
+separators, and all of it has to be flagged.
+
+**Reading the command.** Text in a heredoc is data wherever the heredoc is, including inside
+`"$(cat <<'EOF' … )"`, the form agents use for commit messages. With an unquoted delimiter the shell still
+runs the substitutions in the text, so those are read. `npm -g install`, `sudo -E npm install`,
+`/usr/bin/npm`, `npm.cmd` and `npm i {a,b}` are read as the installs they are, and an expansion in a version
+no longer hides the name before it.
+
+**Messages.** Control, invisible and direction-changing characters, and backticks, are escaped in anything a
+message quotes from a command or a package name.
+
+Measured on the development set, before and after: ordinary commands flagged 14 of 2,752 and 2 of 2,752;
+npm names 37 of 2,597 and PyPI names 69 of 1,728, both unchanged. Of 238,310 names listed as malicious
+and not on the popular lists, the name rules flag 1,717, up from 1,639. Most of the rest do not imitate a
+popular name, so that is not a detection rate.
+
+Several scans were quadratic in the length of the command, and a 20,000-character pipeline took nine
+seconds. Package names are read wherever they are in a command. Risky shapes past 200,000 characters, not
+counting comments and heredoc text, are read as far as time allows. Whatever is left out is returned in
+`unchecked`. Brace lists add at most 3,000 words to a command line; past that the words are read as written.
+The plugin's hook says what was left out, and asks the user to decide when such a command installs anything.
+It reads commands over 4,000 characters in a separate process, and answers after eight seconds whether or not
+that process has finished, because a hook killed at ten seconds lets the command run unchecked.
+
 ## name 2026.07.31
 
 First release. Seven rule IDs across two engines, answering "does this look like a name chosen to be

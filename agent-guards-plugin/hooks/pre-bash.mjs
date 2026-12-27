@@ -2,8 +2,8 @@
 // PreToolUse on Bash — look at what a command is about to install, before it installs it.
 //
 // This runs in front of every shell command the agent issues, so the first thing it does is decide
-// whether it has any business being here. A command with no package manager and no pipe in it exits
-// before a single engine is loaded; that path is the whole cost of the hook for most commands.
+// whether it has any business being here. A command with no package manager, no pipe and no download in
+// it exits before a single engine is loaded; that path is the whole cost of the hook for most commands.
 //
 // The checks that do run are local. No network call happens here, ever: a hook that waits on
 // registry.npmjs.org adds that latency to every install, and the first slow day it gets uninstalled.
@@ -13,69 +13,86 @@
 // says so every time it speaks. `/guard package <name>` does the full online check.
 
 import { createRequire } from 'module';
+import { spawn } from 'child_process';
+import { fileURLToPath } from 'url';
 import { readInput, silent, emit, run, note, disabled } from './lib/hookio.mjs';
+import { worthParsing } from './lib/prefilter.mjs';
+import { analyse, MAX_LINES } from './lib/analyse.mjs';
 
 const require = createRequire(import.meta.url);
 const started = Date.now();
 
+// The hook is killed after ten seconds, and a killed hook lets the command through in silence. Two things
+// keep that from happening. The analysis watches the clock, and stops with what it has. And for a command
+// long enough to matter it runs in a process of its own with a memory limit, so that this one is free to answer
+// at STOP_MS whatever the other is doing. The second does not depend on anyone having thought of the loop.
+// It is a process and not a thread because a thread that is busy collecting garbage cannot be stopped: the
+// answer was written in time and then this process could not exit.
+const STOP_MS = 8000;
+const LONG_COMMAND = 4000;
+const MAX_MEMORY_MB = 768;
+const listed = (items) => items.slice(0, MAX_LINES).map((i) => '  ' + i.line).join('\n')
+  + (items.length > MAX_LINES ? `\n  and ${items.length - MAX_LINES} more` : '');
+
+const MENTIONS_INSTALL = /\b(npm|pnpm|yarn|bunx?|npx|pip[\d.]*|pipx|uv|poetry)\b/i;
+
+// Something was left unread and it may be installing packages. Neither a warning beside a command that runs
+// anyway nor a block on something nobody looked at is right, so the user decides.
+function ask(reason) {
+  emit({
+    hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason },
+    systemMessage: `agent-guards: ${reason.split('\n')[0]}`,
+  });
+}
+
+function analyseApart(command) {
+  return new Promise((resolve) => {
+    let child = null;
+    const gaveUp = (why) => {
+      try { if (child) child.kill('SIGKILL'); } catch { /* it is gone already */ }
+      ask(`agent-guards could not check this command: ${why}. Nothing in it was checked, so it is yours to decide.`);
+    };
+    // performance.now() counts from the start of the process, which is when the ten seconds began.
+    setTimeout(() => gaveUp(`it took longer than ${STOP_MS / 1000} seconds to read`), Math.max(0, STOP_MS - performance.now()));
+    child = spawn(process.execPath, [...process.execArgv, `--max-old-space-size=${MAX_MEMORY_MB}`, fileURLToPath(new URL('./lib/analyse.mjs', import.meta.url)), '--child'],
+      { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    let answer = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => { answer += chunk; });
+    child.on('error', (e) => gaveUp(`the check could not be started (${e.message})`));
+    child.stdin.on('error', () => { /* it ended early, which `close` reports */ });
+    child.on('close', () => {
+      let m = null;
+      try { m = JSON.parse(answer); } catch { /* cut off, or never written */ }
+      if (m && 'result' in m) resolve(m.result);
+      else gaveUp(m && m.error ? m.error : 'the check stopped before it finished');
+    });
+    child.stdin.end(JSON.stringify({ command, started }));
+  });
+}
+
 await run('install', async () => {
   if (disabled()) silent();
 
-  const input = await readInput();
-  if (!input || input.tool_name !== 'Bash') silent();
+  const input = await readInput('install', {
+    onOversize: (why) => ask(`agent-guards could not check this command: ${why}.`),
+  });
+  if (input.tool_name !== 'Bash') silent();
 
   const command = input.tool_input && input.tool_input.command;
   if (!command || typeof command !== 'string') silent();
 
-  // Cheap prefilter. Everything below this line is skipped for the ordinary `ls`, `git status`,
-  // `cd` and `npm run build` that make up most of what an agent runs.
-  //
-  // It has to wake on everything the engine can find, or a rule that works in the tests never runs
-  // here. That happened: `bash <(curl …)`, `source <(curl …)` and `eval "$(curl …)"` have no pipe
-  // and no package manager in them, so they were dropped before the parser ever saw them. A check
-  // that did not run is not a check that passed.
-  const WORTH_PARSING = [
-    /(^|[\s;&|(])(npm|pnpm|yarn|bun|bunx|npx|pip|pip3|pipx|uv|poetry|python3?)([\s;&|)]|$)/,
-    /\|/,
-    /\biex\b|\binvoke-expression\b/i,
-    /<\(/,                                   // process substitution: bash <(curl …)
-    /<<</,                                   // here-string: bash <<< "$(curl …)"
-    /(^|[\s;&(])(eval|source|\.)\s/,         // eval "$(curl …)", source <(curl …)
-    /\$\(|`/,                                // any command substitution in an execution position
-  ];
-  if (!WORTH_PARSING.some((re) => re.test(command))) silent();
+  if (!worthParsing(command)) silent();
 
-  const { parse } = require('../core/engines/shellcmd.js');
-  const parsed = parse(command);
-  if (!parsed.installs.length && !parsed.risky.length) silent();
-
-  const { inspect } = require('../core/engines/pkgname.js');
-
-  const blocking = [];
-  const warnings = [];
-  const checkedNames = [];
-  const unread = [];
-
-  for (const install of parsed.installs) {
-    for (const skip of install.skipped) unread.push(`${skip.arg} (${skip.reason})`);
-    for (const pkg of install.packages) {
-      checkedNames.push(pkg.name);
-      const result = inspect(pkg.name, install.ecosystem);
-      if (!result || !result.ok) continue;
-      for (const finding of result.findings || []) {
-        const line = `${pkg.name}: ${finding.message} [${finding.id}]`;
-        if (finding.severity === 'critical') blocking.push({ line, id: finding.id, name: pkg.name });
-        else warnings.push({ line, id: finding.id, name: pkg.name });
-      }
-    }
-  }
-  // Every line the user sees carries its rule id, package findings and command findings alike. It is
-  // how someone looks a finding up, and how they tell us which rule is wrong.
-  for (const r of parsed.risky) warnings.push({ line: `${r.message} [${r.id}]`, id: r.id, name: 'command' });
+  const { show } = require('../core/lib/show.js');
+  const result = command.length > LONG_COMMAND ? await analyseApart(command) : analyse(command, started);
+  if (!result) silent();
+  const { blocking, warnings, checked, unread, limits, installs } = result;
+  const unfinished = [...new Set(limits)].map((reason) => `Not fully checked: ${reason}.`).join('\n');
 
   // Only claim a scope for work that was actually done. A command with no package names in it — a
   // curl piped into a shell, say — gets the command-shape sentence and not the package one.
-  const scope = checkedNames.length
+  const scope = checked.count
     ? 'Checked locally: the package names only, against a bundled list of the most-downloaded packages, plus any cached result from an earlier online check. NOT checked here: whether the package exists, OSV advisories, download counts, or package contents.'
     : 'Checked locally: the shape of the command. No package name in it was checked, because none was found.';
   const ms = Date.now() - started;
@@ -83,33 +100,37 @@ await run('install', async () => {
   if (blocking.length) {
     note(require, {
       event: 'install_check', engine: 'pkgname', verdict: 'danger', action: 'blocked', source: 'hook', ms,
-      subject: blocking.map((b) => b.name).join(' '), rules: blocking.map((b) => b.id), findings: blocking.length,
+      subject: blocking.slice(0, MAX_LINES).map((b) => b.name).join(' '), rules: blocking.map((b) => b.id), findings: blocking.length,
     });
     emit({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
         permissionDecision: 'deny',
         permissionDecisionReason:
-          `agent-guards stopped this install.\n\n${blocking.map((b) => '  ' + b.line).join('\n')}\n\n` +
+          `agent-guards stopped this install.\n\n${listed(blocking)}\n\n` +
           `${scope}\n\n` +
           `If this is the package you meant, the user can run the command themselves, or set AGENT_GUARDS_DISABLE=1 to turn this plugin off for the session. Run /guard package <name> for the full online check before overriding.`,
       },
-      systemMessage: `agent-guards blocked an install: ${blocking.map((b) => b.name).join(', ')}. ${blocking[0].line}`,
+      systemMessage: `agent-guards blocked an install: ${blocking.slice(0, MAX_LINES).map((b) => show(b.name, 214)).join(', ')}. ${blocking[0].line}`,
     });
   }
 
-  if (warnings.length) {
+  if (warnings.length || unfinished) {
+    const holds = unfinished && (installs > 0 || MENTIONS_INSTALL.test(command));
     note(require, {
-      event: 'install_check', engine: 'pkgname', verdict: 'caution', action: 'warned', source: 'hook', ms,
-      subject: warnings.map((w) => w.name).join(' '), rules: warnings.map((w) => w.id), findings: warnings.length,
+      event: 'install_check', engine: 'pkgname', verdict: warnings.length ? 'caution' : 'unknown', action: holds ? 'asked' : 'warned', source: 'hook', ms,
+      subject: warnings.slice(0, MAX_LINES).map((w) => w.name).join(' '), rules: warnings.map((w) => w.id), findings: warnings.length,
+      ...(limits.length ? { skipped: limits.map((l) => `size-limit: ${l}`) } : {}),
     });
+    const said = [unfinished, warnings.length ? listed(warnings) : ''].filter(Boolean).join('\n');
+    if (holds) ask(`This command installs packages and is too large to check completely, so it is yours to decide.\n${said}\n${scope}`);
     emit({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
         additionalContext:
-          `agent-guards has something to flag about this command, and is not blocking it:\n${warnings.map((w) => '  ' + w.line).join('\n')}\n${scope}`,
+          `agent-guards has something to flag about this command, and is not blocking it:\n${said}\n${scope}`,
       },
-      systemMessage: `agent-guards: ${warnings[0].line}`,
+      systemMessage: `agent-guards: ${warnings.length ? warnings[0].line : unfinished}`,
     });
   }
 
@@ -127,7 +148,7 @@ await run('install', async () => {
   // happen on THIS run belongs here.
   note(require, {
     event: 'install_check', engine: 'pkgname', verdict: 'safe', action: 'none', source: 'hook', ms,
-    subject: checkedNames.join(' ').slice(0, 100),
+    subject: checked.subject,
     skipped: unread.map((u) => `unchecked-argument: ${u}`),
   });
   silent();

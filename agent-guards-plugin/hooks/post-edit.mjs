@@ -28,7 +28,7 @@ const MAX_FILE = 4 * 1024 * 1024;
 await run('edit', async () => {
   if (disabled()) silent();
 
-  const input = await readInput();
+  const input = await readInput('post-edit');
   if (!input) silent();
   const tool = input.tool_name;
   if (tool !== 'Edit' && tool !== 'Write') silent();

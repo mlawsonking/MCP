@@ -10,26 +10,41 @@
 // stdout is parsed as JSON by Claude Code, so nothing else may ever be written there.
 
 import { writeSync } from 'fs';
+import { createRequire } from 'module';
 
 const MAX_INPUT = 8 * 1024 * 1024;
 
-export function readInput(timeoutMs = 5000) {
+// Resolves to the event, or says that the check did not run and exits. Every way of not getting an event
+// (cut off, not JSON, not an object, too large, too slow) is the same fact to the user: nothing was looked at.
+// `onOversize` lets a hook that can hold an action hold one it could not read.
+export function readInput(hookName = 'hook', { timeoutMs = 5000, onOversize } = {}) {
   return new Promise((resolve) => {
     let data = '';
     let settled = false;
+    const unread = (why) => { if (!settled) { settled = true; errored(hookName, why); } };
     const finish = (value) => { if (!settled) { settled = true; clearTimeout(timer); resolve(value); } };
-    const timer = setTimeout(() => finish(null), timeoutMs);
+    const timer = setTimeout(() => unread(`the event did not arrive within ${timeoutMs / 1000} seconds`), timeoutMs);
 
     try {
       process.stdin.setEncoding('utf8');
       process.stdin.on('data', (chunk) => {
         data += chunk;
-        if (data.length > MAX_INPUT) finish(parse(data));
+        // Half an event cannot be parsed, and treating it as an empty one would be silence about
+        // something that was never looked at.
+        if (data.length > MAX_INPUT) {
+          const why = `the event is larger than ${MAX_INPUT / 1048576} MB`;
+          if (onOversize) onOversize(why);
+          unread(why);
+        }
       });
-      process.stdin.on('end', () => finish(parse(data)));
-      process.stdin.on('error', () => finish(null));
-    } catch {
-      finish(null);
+      process.stdin.on('end', () => {
+        const event = parse(data);
+        if (event && typeof event === 'object' && !Array.isArray(event)) finish(event);
+        else unread('the event it was given is not readable JSON');
+      });
+      process.stdin.on('error', (e) => unread(`the event could not be read: ${e.message}`));
+    } catch (e) {
+      unread(`the event could not be read: ${e.message}`);
     }
   });
 }
@@ -46,8 +61,18 @@ export function silent() {
 // fs.writeSync rather than process.stdout.write: writes to a pipe are asynchronous, and calling
 // process.exit() straight after one can cut the JSON in half. A truncated decision is read as no
 // decision, which would turn a block into a silent allow.
+//
+// Nothing invisible goes out. The engines already make what they quote from a command inert; this covers
+// every string of every hook, whoever wrote it. Line breaks stay, because the messages are built from lines.
 export function emit(payload) {
-  try { writeSync(1, JSON.stringify(payload)); } catch { /* a closed pipe is not our problem */ }
+  let clean = (s) => s;
+  try {
+    const { printable } = createRequire(import.meta.url)('../../core/lib/show.js');
+    clean = (s) => s.split('\n').map((line) => printable(line, 4000)).join('\n');
+  } catch { /* a message with odd characters is better than no message */ }
+  const walk = (v) => (typeof v === 'string' ? clean(v)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v);
+  try { writeSync(1, JSON.stringify(walk(payload))); } catch { /* a closed pipe is not our problem */ }
   process.exit(0);
 }
 
