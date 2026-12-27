@@ -6,7 +6,7 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { createRequire } from 'module';
 
@@ -103,6 +103,20 @@ const errored = (msg) => ({ content: [{ type: 'text', text: 'Error: ' + msg }], 
 // declared maximum, and declaring one would change the published schemas, so the SDK counts instead.
 const MAX_INPUT_ELEMENTS = 100000;
 
+// Longest error text sent back. Below that ceiling every bad element still gets its own few lines, so
+// 99,000 wrong-type items came to a 5 MB answer, all of it into an agent's context. The longest error
+// an ordinary mistake produces is a few hundred characters, and those are not touched.
+const MAX_ERROR_CHARS = 10000;
+function capError(result) {
+  if (!result || !result.isError) return result;
+  return {
+    ...result,
+    content: result.content.map((c) => (c.type === 'text' && c.text.length > MAX_ERROR_CHARS
+      ? { ...c, text: `${c.text.slice(0, MAX_ERROR_CHARS)}\n... cut here: the full error is ${c.text.length} characters.` }
+      : c)),
+  };
+}
+
 // Build a server from a list of tool declarations.
 //
 //   tools     the declarations to register
@@ -111,6 +125,11 @@ const MAX_INPUT_ELEMENTS = 100000;
 //   ctx       { offline, disabled: Set<string> } passed to every handler
 export function createServer({ tools, name, version, ctx }) {
   const server = new McpServer({ name, version }, { maxToolInputElements: MAX_INPUT_ELEMENTS });
+  // The SDK validates arguments and writes the error inside its own tools/call handler, which it sets
+  // when the first tool is registered. So the limit goes around that handler as it is set.
+  const setRequestHandler = server.server.setRequestHandler.bind(server.server);
+  server.server.setRequestHandler = (schema, handler) => setRequestHandler(schema,
+    schema === CallToolRequestSchema ? async (...args) => capError(await handler(...args)) : handler);
   const registered = [];
   const listed = [];
 

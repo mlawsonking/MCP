@@ -132,7 +132,7 @@ async function record(client, tool) {
 
 const got = { core: {}, facades: {} };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-let coreOnline; let coreOffline; let oversized;
+let coreOnline; let coreOffline; let oversized; let manyBad; let someBad;
 
 try {
   // The core, in both modes: --offline changes the descriptions.
@@ -159,6 +159,8 @@ try {
     got.core.nonObjectArguments[JSON.stringify(args)] = r;
   }
   oversized = await coreOffline.client.callTool({ name: 'audit_deps', arguments: { packages: new Array(200000).fill(1) } });
+  manyBad = await coreOffline.client.callTool({ name: 'audit_deps', arguments: { packages: new Array(99000).fill(1) } });
+  someBad = await coreOffline.client.callTool({ name: 'audit_deps', arguments: { packages: new Array(50).fill(1) } });
   await coreOffline.client.close();
 
   section('the six facades answer exactly as the unified server does');
@@ -229,6 +231,11 @@ for (const folder of Object.keys(want.facades)) ck(`${folder}: name, capabilitie
 section('what the snapshot is there to protect');
 // Not in the snapshot, because before the zod 4 upgrade this answered with one error per element.
 ck('an oversized argument is refused without an error for every element', oversized.isError === true && oversized.content[0].text.length < 300, `${oversized.content[0].text.length} characters`);
+ck('and says why, in exactly these words', oversized.content[0].text === 'MCP error -32602: Invalid arguments for tool audit_deps: arguments contain more than the maximum of 100000 elements', oversized.content[0].text.slice(0, 200));
+// Under that ceiling the error is as it always was, up to 10,000 characters.
+ck('99,000 wrong-type items do not come back as megabytes', manyBad.isError === true && manyBad.content[0].text.length < 10100
+  && /^MCP error -32602: Input validation error/.test(manyBad.content[0].text) && /\n\.\.\. cut here: the full error is \d{7} characters\.$/.test(manyBad.content[0].text), `${manyBad.content[0].text.length} characters, ends ${JSON.stringify(manyBad.content[0].text.slice(-80))}`);
+ck('50 wrong-type items are all still reported', someBad.isError === true && (someBad.content[0].text.match(/Expected string, received number/g) || []).length === 50 && !/cut here/.test(someBad.content[0].text), `${someBad.content[0].text.length} characters`);
 {
   const calls = Object.entries(want.core.calls);
   const isRefusal = (r) => r && (r.isError || r.threw !== undefined);
