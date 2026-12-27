@@ -24,6 +24,8 @@
 //   THE STATE LASTS ONE CALL. A download in one Bash tool call and the run in the next are two separate
 //   parse() calls, and nothing is carried between them. That is deliberate: a guard that kept a list of
 //   every file an agent downloaded would be a persistent record of what people do.
+//   The Claude Code plugin's hook runs on the Bash tool only. A command given to the PowerShell tool is not
+//   read at all, whatever is in it.
 //   Archives (`tar xzf x.tgz && ./x/install.sh`), functions called with the file as an argument, heredoc
 //   bodies fed to a shell, and downloads made by a script's own code are not followed.
 //
@@ -33,9 +35,10 @@
 // and it cannot tell that a failed check stops the run. It is a warning and never blocks.
 
 const {
-  binaryNames, commandStart, isInterpreter, isShell, isDecoderCall,
+  binaryNames, commandStart, impliedShell, isInterpreter, isShell, isDecoderCall,
   EVAL_BUILTINS, SHELL_PROGRAM_FLAG,
 } = require('./shellwords');
+const { show } = require('../lib/show');
 
 // Bounds on the work, not on what is suspicious. Hitting one is reported as unchecked.
 const MAX_NESTING = 8;        // $( … ), sh -c "…" inside each other
@@ -108,6 +111,17 @@ function readExpansion(text, i) {
   return null;
 }
 
+function ansiString(s) {
+  const named = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', v: '\v' };
+  return s.replace(/\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,6}|[0-7]{1,3}|[\s\S])/g, (m, e) => {
+    let code = null;
+    if (/^[xuU]./.test(e)) code = parseInt(e.slice(1), 16);
+    else if (/^[0-7]/.test(e)) code = parseInt(e, 8);
+    if (code !== null) return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    return named[e] || e;
+  });
+}
+
 const OPERATORS = ['&&', '||', '|&', ';', '&', '|', '\n', '(', ')'];
 
 // Text -> operators, words and redirections, in order. Unlike the tokenizer in shellcmd.js this keeps
@@ -162,6 +176,16 @@ function lex(text) {
       i++;
       continue;
     }
+    // $'x.sh' is a quoted string with escapes in it, and $"x.sh" is an ordinary one.
+    if (ch === '$' && text[i + 1] === "'") {
+      open(i);
+      word.quoted = true;
+      const end = closeUnescaped(text, i + 2, "'");
+      lit(ansiString(text.slice(i + 2, end)));
+      i = end + 1;
+      continue;
+    }
+    if (ch === '$' && text[i + 1] === '"') { i++; continue; }
     if (ch === '$' || ch === '`') {
       const e = readExpansion(text, i);
       if (e) { open(i); word.parts.push(e.part); i = e.next; continue; }
@@ -206,6 +230,25 @@ function lex(text) {
   }
   close(text.length);
   return out;
+}
+
+// The words of one simple command with every redirection taken out: `bash 2>&1 > log -x` is `bash -x`.
+// Expansions stay as they were written, so a caller can see that a word is not fixed text. Reading
+// redirections as arguments made `| bash 2>&1` look like bash running a script called `2>&1`.
+function wordsOf(text) {
+  const out = [];
+  const tokens = lex(text);
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].t === 'word') out.push(written(tokens[i]));
+    else if (tokens[i].t === 'redir' && tokens[i + 1] && tokens[i + 1].t === 'word') i++;
+  }
+  return out;
+}
+function written(word) {
+  return word.parts.map((p) => (p.k === 'lit' ? p.v
+    : p.k === 'esc' ? (/[\s'"$`\\]/.test(p.v) ? p.v : `\\${p.v}`)
+      : p.k === 'var' ? `$${p.name}` : p.k === 'brace' ? `\${${p.text}}`
+        : p.k === 'proc' ? `${p.dir}(${p.text})` : `$(${p.text})`)).join('');
 }
 
 // ---------------------------------------------------------------- values and paths
@@ -292,6 +335,8 @@ class Flow {
     let s = String(p).replace(/\\/g, '/');
     this.spend(1 + ((s.length + this.cwd.length) >> 5));
     if (s === '~' || s.startsWith('~/')) s = this.home + s.slice(1);
+    // Git Bash writes C:/tmp as /c/tmp. They are the same folder.
+    s = s.replace(/^([A-Za-z]):(?=\/|$)/, (m, d) => `/${d.toLowerCase()}`);
     if (!/^(\/|[A-Za-z]:)/.test(s) && s[0] !== NUL) s = `${this.cwd}/${s}`;
     const parts = [];
     for (const seg of s.split('/')) {
@@ -364,13 +409,26 @@ const SCRIPT_VALUE_FLAGS = {
   shell: ['-o', '+o', '-O', '+O'],
   python: ['-W', '-X', '--check-hash-based-pycs'],
   node: ['-C', '--conditions', '--env-file', '--inspect-port', '--title', '--loader', '--experimental-loader', '-r', '--require', '--import'],
-  perl: [], ruby: ['-I', '-r', '-E', '-C'], php: ['-d', '-c', '-t'],
+  perl: ['-I'], ruby: ['-I', '-r', '-E', '-C'], php: ['-d', '-c', '-t'],
   deno: ['-c', '--config', '--import-map', '--lock'], bun: ['-c', '--config', '--cwd', '--env-file', '-r', '--preload'],
   powershell: ['-executionpolicy', '-ep', '-ex', '-exec', '-version', '-windowstyle', '-w', '-inputformat', '-outputformat', '-workingdirectory', '-wd', '-configurationname'],
   java: ['-cp', '-classpath', '--class-path', '-p', '--module-path'],
+  other: ['-l', '-L'], opener: ['-argumentlist', '-args', '-workingdirectory', '-wd', '-verb', '-windowstyle'],
   uv: ['--with', '--python', '-p', '--project', '--extra', '--group', '--directory', '--env-file', '--with-requirements'],
 };
-const OTHER_RUNNERS = /^(lua|luajit|tclsh|wish|expect|rscript|osascript|julia|groovy|escript|elixir|tsx|ts-node|pypy|nu|xonsh|mono|wine|wine64|dotnet|scala|swift|start|start-process|saps|invoke-item|ii)[\d.]*$/;
+// Flags known to take no value, so that the word after them really is the script. Anything else might
+// swallow it: `node --max-old-space-size 8` names no script at all, and still executes its input.
+const PLAIN_FLAGS = {
+  shell: /^[-+][euxvfhklmptC]+$|^--(norc|noprofile|posix|login|verbose|restricted)$/,
+  python: /^-[bBdEIOPqRsSuvx]+$/, node: /^--(no-warnings|no-deprecation|trace-warnings|trace-uncaught|enable-source-maps|inspect|inspect-brk|watch|experimental-strip-types)$|^--[\w-]+=/,
+  perl: /^-[wtTuUWX]+$/, ruby: /^-[wvW]\d?$/, php: /^-[qn]$/, deno: /^-[Aqr]$|^--(allow-[\w-]+|quiet|no-check|reload)(=.*)?$/, bun: /^--(hot|watch|smol|bun|silent)$/,
+};
+const OTHER_RUNNERS = /^(lua|luajit|tclsh|wish|expect|rscript|osascript|julia|groovy|escript|elixir|tsx|ts-node|pypy|nu|xonsh|mono|wine|wine64|dotnet|scala|swift)[\d.]*$/;
+
+// These open a file with whatever handles its type, which runs it only when it is a program. A report or a
+// picture that was just downloaded is being looked at.
+const OPENERS = new Set(['start', 'start-process', 'saps', 'invoke-item', 'ii']);
+const RUNNABLE = /\.(exe|msi|msix|bat|cmd|com|scr|ps1|psm1|vbs|vbe|js|jse|wsf|hta|jar|sh|py|pyw|lnk|cpl|reg|appx)$|(^|[\\/])[^.\\/]+$/i;
 
 function family(name) {
   const n = name.replace(/[\d.]+$/, '');
@@ -378,6 +436,7 @@ function family(name) {
   if (n === 'pwsh' || n === 'powershell') return 'powershell';
   if (['python', 'node', 'perl', 'ruby', 'php', 'deno', 'bun', 'java', 'uv', 'go', 'make', 'cmd'].includes(n)) return n;
   if (n === 'pypy') return 'python';
+  if (OPENERS.has(name)) return 'opener';
   return OTHER_RUNNERS.test(name) ? 'other' : null;
 }
 
@@ -386,74 +445,93 @@ function family(name) {
 //   program  the word at `index` is the program text itself
 //   module   python -m, with the module name at `index`
 //   stdin    nothing was named, so it executes standard input
+// `sure` is false when a flag that is not known here came first, so the script could be another word, or
+// there could be none and it reads standard input. `maybe` then lists the words that flag might have taken.
 //   none     it only checks syntax, or does not run anything
 // null when the word is not an interpreter this knows.
 function programOf(argv) {
+  const found = findProgram(argv);
+  if (!found) return null;
+  // Every word an unknown flag might have swallowed was passed over. With nothing left, one of them may
+  // have been the script after all.
+  if (found.mode === 'stdin' && found.maybe.length) found.sure = false;
+  return found;
+}
+
+function findProgram(argv) {
   const names = binaryNames(argv[0] || '');
   const kind = names.map(family).find(Boolean);
   if (!kind) return null;
+  const maybe = [];
+  let sure = true;
   const also = [];
+  const answer = (mode, extra) => ({ mode, also, maybe, sure, ...extra });
   const values = SCRIPT_VALUE_FLAGS[kind] || [];
   let i = 1;
 
   if (kind === 'cmd') {
-    const at = argv.findIndex((t, n) => n > 0 && /^\/[ck]$/i.test(t));
-    return at === -1 || at + 1 >= argv.length ? { mode: 'none', also } : { mode: 'program', index: at + 1, rest: true, also };
+    const at = argv.findIndex((t, n) => n > 0 && /^\/{1,2}[ck]$/i.test(t));
+    return at === -1 || at + 1 >= argv.length ? answer('none') : answer('program', { index: at + 1, rest: true });
   }
   if (kind === 'make') {
     const at = argv.findIndex((t, n) => n > 0 && (t === '-f' || t === '--file' || t === '--makefile'));
-    return at === -1 || at + 1 >= argv.length ? { mode: 'none', also } : { mode: 'file', index: at + 1, also };
+    return at === -1 || at + 1 >= argv.length ? answer('none') : answer('file', { index: at + 1 });
   }
-  if ((kind === 'go' || kind === 'uv') && argv[1] !== 'run') return { mode: 'none', also };
+  if ((kind === 'go' || kind === 'uv') && argv[1] !== 'run') return answer('none');
   if (kind === 'go' || kind === 'uv') i = 2;
   if (kind === 'deno' || kind === 'bun') {
-    if (kind === 'deno' && argv[1] === 'eval') return argv.length > 2 ? { mode: 'program', index: argv.length - 1, also } : { mode: 'none', also };
+    if (kind === 'deno' && argv[1] === 'eval') return argv.length > 2 ? answer('program', { index: argv.length - 1 }) : answer('none');
     if (['run', 'test', 'bench', 'serve', 'x'].includes(argv[1])) i = 2;
   }
 
   for (; i < argv.length; i++) {
     const t = argv[i];
     const next = i + 1 < argv.length;
-    if (t === '-') return { mode: 'stdin', also };
-    if (t === '--') { return next ? { mode: 'file', index: i + 1, also } : { mode: 'stdin', also }; }
-    if (t[0] !== '-' && !(kind === 'shell' && t[0] === '+')) return { mode: 'file', index: i, also };
+    if (t === '-') return answer('stdin');
+    if (t === '--') { return next ? answer('file', { index: i + 1 }) : answer('stdin'); }
+    if (t[0] !== '-' && !(kind === 'shell' && t[0] === '+')) return answer('file', { index: i });
     if (kind === 'shell') {
       if (t === '--rcfile' || t === '--init-file') { if (next) also.push(i + 1); i++; continue; }
       if (SHELL_PROGRAM_FLAG.test(t)) {
         // The program is the first word after the flags: `bash -c -e 'cmd'` is legal.
         let p = i + 1;
         while (p < argv.length && /^[-+]./.test(argv[p])) p++;
-        return p < argv.length ? { mode: 'program', index: p, also } : { mode: 'none', also };
+        return p < argv.length ? answer('program', { index: p }) : answer('none');
       }
-      if (/^-[a-zA-Z]*n[a-zA-Z]*$/.test(t)) return { mode: 'none', also }; // bash -n reads, never runs
-      if (/^-[a-zA-Z]*s[a-zA-Z]*$/.test(t)) return { mode: 'stdin', also };
+      if (/^-[a-zA-Z]*n[a-zA-Z]*$/.test(t)) return answer('none'); // bash -n reads, never runs
+      if (/^-[a-zA-Z]*s[a-zA-Z]*$/.test(t)) return answer('stdin');
     } else if (kind === 'python') {
-      if (/^-[A-Za-z]*c$/.test(t)) return next ? { mode: 'program', index: i + 1, also } : { mode: 'none', also };
-      if (/^-[A-Za-z]*m$/.test(t)) return next ? { mode: 'module', index: i + 1, also } : { mode: 'none', also };
+      if (/^-[A-Za-z]*c$/.test(t)) return next ? answer('program', { index: i + 1 }) : answer('none');
+      if (/^-[A-Za-z]*m$/.test(t)) return next ? answer('module', { index: i + 1 }) : answer('none');
     } else if (kind === 'node') {
-      if (['-e', '-p', '-pe', '--eval', '--print'].includes(t)) return next ? { mode: 'program', index: i + 1, also } : { mode: 'none', also };
-      if (t === '-c' || t === '--check') return { mode: 'none', also };
+      if (['-e', '-p', '-pe', '--eval', '--print'].includes(t)) return next ? answer('program', { index: i + 1 }) : answer('none');
+      if (t === '-c' || t === '--check') return answer('none');
       if (['-r', '--require', '--import', '--loader', '--experimental-loader'].includes(t) && next) also.push(i + 1);
     } else if (kind === 'perl' || kind === 'ruby') {
-      if (/^-[A-Za-z]*[eE]$/.test(t)) return next ? { mode: 'program', index: i + 1, also } : { mode: 'none', also };
-      if (/^-w?c$/.test(t)) return { mode: 'none', also };
+      if (/^-[A-Za-z]*[eE]$/.test(t)) return next ? answer('program', { index: i + 1 }) : answer('none');
+      if (/^-w?c$/.test(t)) return answer('none');
       if (kind === 'ruby' && t === '-r' && next) also.push(i + 1);
     } else if (kind === 'php') {
-      if (t === '-r') return next ? { mode: 'program', index: i + 1, also } : { mode: 'none', also };
-      if (t === '-l') return { mode: 'none', also };
-      if (t === '-f') return next ? { mode: 'file', index: i + 1, also } : { mode: 'none', also };
+      if (t === '-r') return next ? answer('program', { index: i + 1 }) : answer('none');
+      if (t === '-l') return answer('none');
+      if (t === '-f') return next ? answer('file', { index: i + 1 }) : answer('none');
     } else if (kind === 'powershell') {
-      if (/^-f(i(le?)?)?$/i.test(t)) return next ? { mode: 'file', index: i + 1, also } : { mode: 'none', also };
-      if (/^-c(o(m(m(a(nd?)?)?)?)?)?$/i.test(t)) return next ? { mode: 'program', index: i + 1, rest: true, also } : { mode: 'none', also };
+      if (/^-f(i(le?)?)?$/i.test(t)) return next ? answer('file', { index: i + 1 }) : answer('none');
+      if (/^-c(o(m(m(a(nd?)?)?)?)?)?$/i.test(t)) return next ? answer('program', { index: i + 1, rest: true }) : answer('none');
     } else if (kind === 'java') {
-      if (t === '-jar') return next ? { mode: 'file', index: i + 1, also } : { mode: 'none', also };
-    } else if (kind === 'other') {
-      if (t === '-e') return next ? { mode: 'program', index: i + 1, also } : { mode: 'none', also };
-      if (/^-filepath$/i.test(t)) return next ? { mode: 'file', index: i + 1, also } : { mode: 'none', also };
+      if (t === '-jar') return next ? answer('file', { index: i + 1 }) : answer('none');
+    } else if (kind === 'other' || kind === 'opener') {
+      if (t === '-e') return next ? answer('program', { index: i + 1 }) : answer('none');
+      if (/^-filepath$/i.test(t)) return next ? answer('file', { index: i + 1 }) : answer('none');
     }
-    if (values.includes(t) || values.includes(t.toLowerCase())) i++;
+    if (values.includes(t) || values.includes(t.toLowerCase())) { i++; continue; }
+    // `bash -euo pipefail x.sh`: a bundle ending in o or O takes the next word.
+    if (kind === 'shell' && /^[-+][a-zA-Z]*[oO]$/.test(t)) { i++; continue; }
+    if (PLAIN_FLAGS[kind] && PLAIN_FLAGS[kind].test(t)) continue;
+    sure = false;
+    if (next && argv[i + 1][0] !== '-' && i + 2 < argv.length) maybe.push(++i);
   }
-  return { mode: kind === 'other' || kind === 'java' || kind === 'uv' || kind === 'go' ? 'none' : 'stdin', also };
+  return answer(['other', 'opener', 'java', 'uv', 'go'].includes(kind) && !/^(lua|tclsh|wish|rscript|osascript|pypy)/.test(names[0]) ? 'none' : 'stdin');
 }
 
 // ---------------------------------------------------------------- what each command does to files
@@ -588,10 +666,35 @@ function isVerification(name, args) {
 const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'fi', 'do', 'done', 'while', 'until', 'time', '!', '{', '}', 'esac', 'for', 'select', 'case', 'function']);
 const DECLARE = new Set(['export', 'local', 'declare', 'typeset', 'readonly']);
 
+// Whether the text of an inline program (`python -c`, `node -e`) executes the file it names. Loading it as
+// code counts, and so does starting it as a command. Being an argument to some other command does not:
+// `subprocess.run(['wc', 'data.csv'])` runs wc.
+const LOADS_CODE = /\b(exec|eval|execfile|compile|run_path|require|import|do|load|instance_eval)\b/i;
+const STARTS_COMMAND = /\b(system|popen|run|call|check_call|check_output|spawn|spawnSync|exec|execSync|execFile|execFileSync|execv\w*|Popen)\s*\(?\s*([^;\n]*)$/;
+const DATA_FILE = /\.(json|csv|tsv|txt|ya?ml|toml|xml|html?|md|png|jpe?g|gif|svg|pdf|lock|log)$/i;
+function programRuns(text, name) {
+  if (!name || name.length < 3) return false;
+  let budget = 50;
+  for (let at = text.indexOf(name); at !== -1 && budget-- > 0; at = text.indexOf(name, at + name.length)) {
+    if (/[\w-]/.test(text[at - 1] || '') || /[\w-]/.test(text[at + name.length] || '')) continue;
+    const before = text.slice(Math.max(0, at - 200), at).split(/[;\n]/).pop();
+    const start = STARTS_COMMAND.exec(before);
+    if (start && !/\b(open|read\w*|slurp)\s*\(/i.test(start[2])) {
+      const words = start[2].split(/[\s'"`[\](),]+/).map((w) => w.replace(/^\.\/$/, '')).filter(Boolean);
+      if (!words.length || binaryNames(words[0]).some(isInterpreter)) return true;
+      continue;
+    }
+    if (LOADS_CODE.test(before) && !DATA_FILE.test(name)) return true;
+  }
+  return false;
+}
+
 class Walker {
   constructor(flow) {
     this.flow = flow;
     this.nesting = 0;
+    this.said = null;            // the words an echo just printed, for an xargs after the pipe
+    this.piped = null;
   }
 
   // The value of a word: one string, plus a second reading where a backslash is a folder separator
@@ -642,6 +745,11 @@ class Walker {
     if (base) {
       const words = lex(base[1]);
       if (words.length === 1 && words[0].t === 'word') return flow.baseName(this.value(words[0]).v);
+    }
+    const real = /^\s*(?:realpath|readlink\s+-f)\s+(?:--\s+)?([^\s;|&]+)\s*$/.exec(text);
+    if (real) {
+      const words = lex(real[1]);
+      if (words.length === 1 && words[0].t === 'word') return flow.resolve(this.value(words[0]).v);
     }
     const out = this.nested(text, null);
     const mark = flow.unknown();
@@ -710,10 +818,15 @@ class Walker {
 
     const flush = (piped) => {
       if (words.length || redirs.length) {
+        const said = this.said;
+        this.said = null;
+        this.piped = said;
         const out = this.command(words, redirs, pipe, {
           clear: join === '||' ? null : join === '&&' ? list : top(),
           write: list || top(),
         }, forIn);
+        this.piped = null;
+        if (!piped) this.said = null;
         pipe = piped ? out : null;
         if (!piped && out) printed = printed || out;
       } else if (!piped) pipe = null;
@@ -828,7 +941,7 @@ class Walker {
           flow.skip('too-many-files', `more than ${MAX_FILES} downloaded files; the ones after that were not followed`);
           return;
         }
-        flow.files.set(key, { kind: taint.kind, label: this.show(shown), ctx: ctx.write, clearedIn: [], order });
+        flow.files.set(key, { kind: taint.kind, label: this.show(shown), name: shown.split(NUL).length > 1 ? '' : flow.baseName(shown), ctx: ctx.write, clearedIn: [], order });
       }
     }
   }
@@ -863,7 +976,7 @@ class Walker {
   }
 
   show(s) {
-    return String(s).split(NUL).map((part, i) => (i % 2 ? '…' : part)).join('').replace(/\s+/g, ' ').slice(0, 60);
+    return show(String(s).slice(0, 2000).split(NUL).map((part, i) => (i % 2 ? '…' : part)).join(''), 60);
   }
 
   report(taint, how) {
@@ -926,7 +1039,7 @@ class Walker {
         const value = vals[i].v.slice(m[0].length);
         flow.assign(m[1], m[2] ? flow.unknown() : value);
         const held = this.outputOf({ v: value });
-        if (held && !held.label) flow.markTaint.set(ONE_MARK.exec(value.trim())[1], { ...held, label: `$${m[1]}`, order: ++flow.order });
+        if (held && !held.label) flow.markTaint.set(ONE_MARK.exec(value.trim())[1], { ...held, label: `$${show(m[1], 60)}`, order: ++flow.order });
       }
       return this.redirect(redirs, null, ctx);
     }
@@ -945,6 +1058,12 @@ class Walker {
       if (at !== -1 && vals[at + 1]) return this.program(vals[at + 1], ctx, how);
     }
     let argv = vals.slice(start);
+    // `echo x.sh | xargs bash`: the words that were printed are the arguments.
+    if (this.piped && texts.slice(0, start).some((t) => binaryNames(t)[0] === 'xargs')) {
+      const slot = argv.findIndex((x) => x.v === '{}');
+      if (slot === -1) argv.push(...this.piped); else argv.splice(slot, 1, ...this.piped);
+    }
+    if (impliedShell(texts)) { this.report(input, how); return this.redirect(redirs, null, ctx); }
     if (!argv.length) return this.redirect(redirs, null, ctx);
 
     // `poetry run python x.py`, `npx tsx x.ts`: the command is further along.
@@ -1031,7 +1150,8 @@ class Walker {
 
     // Running the file itself. A bare name is never looked up in the current folder, only in PATH.
     if (/[\\/]/.test(head.v) || head.p !== null || head.v.includes(NUL)) {
-      const f = this.tainted(head, ctx);
+      // Windows finds x.exe when asked for ./x.
+      const f = this.tainted(head, ctx) || (/\.\w+$/.test(head.v) ? null : this.tainted(`${head.v}.exe`, ctx));
       if (f && (/[\\/]/.test(head.v) || head.p !== null || head.v[0] === NUL)) { this.report(f, how); return; }
     } else if (flow.files.size) {
       for (const dir of [...flow.pathDirs, ...BIN_DIRS]) {
@@ -1058,12 +1178,15 @@ class Walker {
       if (input && names.some(isInterpreter)) this.report(input, how);
       return;
     }
-    for (const i of run.also) this.report(this.tainted(argv[i], ctx), how);
+    for (const i of [...run.also, ...run.maybe]) this.report(this.tainted(argv[i], ctx), how);
     if (run.mode === 'stdin') { this.report(input, how); return; }
+    // An unknown flag may have taken the only word there was, leaving standard input as the program.
+    if (!run.sure) this.report(input, how);
     const x = run.index === undefined ? null : argv[run.index];
     if (!x) return;
     if (run.mode === 'file') {
       if (/^\/dev\/(stdin|fd\/0)$|^\/proc\/self\/fd\/0$/.test(x.v)) { this.report(input, how); return; }
+      if (names.some((n) => family(n) === 'opener') && !RUNNABLE.test(x.v)) return;
       this.report(this.tainted(x, ctx) || this.stored(x), how);
       if (names.some((n) => family(n) === 'powershell')) this.program({ v: argv.slice(run.index).map((a) => a.v).join(' ') }, ctx, how);
     } else if (run.mode === 'module') {
@@ -1074,9 +1197,8 @@ class Walker {
       const shellLike = names.some((n) => ['shell', 'powershell', 'cmd'].includes(family(n)));
       if (shellLike) this.program(run.rest ? { v: argv.slice(run.index).map((a) => a.v).join(' ') } : x, ctx, how);
       else if (this.stored(x)) this.report(this.stored(x), how);
-      else if (flow.files.size && /\b(exec|execfile|eval|system|subprocess|popen|spawn|spawnSync|execSync|runpy|require|do)\b/i.test(x.v)) {
-        // `python -c "exec(open('x.py').read())"`: the program names the file and executes text.
-        for (const f of flow.files.values()) if (f.label.length > 3 && x.v.includes(f.label)) this.report(f, how);
+      else if (flow.files.size) {
+        for (const f of flow.files.values()) if (programRuns(x.v, f.name)) this.report(f, how);
       }
     }
   }
@@ -1127,6 +1249,7 @@ class Walker {
       // Only when the download is the whole of what is printed. `echo "V=$V" > env.sh` with a version
       // number looked up from an API is not a downloaded script.
       const said = argv.slice(1).filter((x) => x.v[0] !== '-' && !/^%s(\\n)?$/.test(x.v));
+      this.said = said.slice(0, 50);
       return said.length === 1 ? this.outputOf(said[0]) : null;
     }
 
@@ -1212,4 +1335,45 @@ function trackDownloads(text) {
   return { risky: flow.findings, unchecked: [...flow.unchecked.values()] };
 }
 
-module.exports = { trackDownloads, programOf, lex };
+// ---------------------------------------------------------------- could a file have been written?
+
+// Commands that leave no file behind that a later `source` could pick up. A list of what is harmless
+// rather than of what writes: anything missing from it only costs a warning that used to be there anyway.
+const WRITES_NOTHING = new Set([
+  '[', '[[', 'test', 'echo', 'printf', 'cd', 'pushd', 'popd', 'export', 'set', 'unset', 'shopt', 'setopt', 'local', 'declare', 'typeset', 'readonly', 'read',
+  'trap', 'true', 'false', ':', 'pwd', 'ls', 'cat', 'grep', 'head', 'tail', 'wc', 'which', 'type', 'command', 'uname', 'id', 'whoami', 'date', 'dirname', 'basename',
+  'realpath', 'readlink', 'mkdir', 'chmod', 'sleep', 'exit', 'return', 'umask', 'alias', 'hash', 'cut', 'tr', 'source', '.', 'nvm', 'node', 'fi', 'done', 'esac', 'virtualenv',
+]);
+function mayWriteFiles(text, depth = 0) {
+  if (depth > 4) return true;
+  const tokens = lex(text);
+  let words = [];
+  const writes = () => {
+    if (!words.length) return false;
+    const texts = words.map(written);
+    const argv = texts.slice(commandStart(texts));
+    words = [];
+    if (!argv.length) return false;
+    const name = binaryNames(argv[0])[0];
+    // `bash -c '…'` writes what its program writes.
+    const run = isShell(name) ? programOf(argv) : null;
+    if (run && run.mode === 'program') return mayWriteFiles(argv[run.index], depth + 1);
+    if (WRITES_NOTHING.has(name) || KEYWORDS.has(argv[0])) return name === 'node' && argv.length > 1 && !/^(-v|--version)$/.test(argv[1]);
+    // Creating a virtual environment writes activate scripts, but python itself writes them.
+    return !((/^python[\d.]*$/.test(name) && argv[1] === '-m' && /^(venv|virtualenv)$/.test(argv[2] || '')) || (name === 'uv' && argv.includes('venv')));
+  };
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (tok.t === 'op') { if (writes()) return true; continue; }
+    if (tok.t === 'redir') {
+      const target = tokens[i + 1] && tokens[i + 1].t === 'word' ? written(tokens[++i]) : '';
+      if (tok.op.includes('>') && !/^\/dev\/(null|stderr|stdout|tty)$|^\d$|^-$/.test(target)) return true;
+      continue;
+    }
+    for (const p of tok.parts) if ((p.k === 'sub' || p.k === 'proc') && mayWriteFiles(p.text, depth + 1)) return true;
+    words.push(tok);
+  }
+  return writes();
+}
+
+module.exports = { trackDownloads, programOf, lex, wordsOf, mayWriteFiles };
