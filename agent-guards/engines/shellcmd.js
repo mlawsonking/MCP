@@ -12,6 +12,7 @@
 
 const { NAME_RULES_VERSION } = require('../lib/version');
 const { show } = require('../lib/show');
+const { readHeredocs, stripComments, expandIfs, isEscapedQuote } = require('./shelltext');
 const { trackDownloads, programOf, wordsOf, mayWriteFiles } = require('./shellflow');
 const {
   binaryNames, commandStart, impliedShell, redirectionLength, isInterpreter, isShell, isDecoderCall, trimEnd,
@@ -42,158 +43,8 @@ const VALUE_FLAGS = new Set([
   '--globalconfig', '--prefer-offline-timeout', '--filter', '--dir', '-C', '--cwd', '--index',
 ]);
 
-// A heredoc is data for the command on the line above it, not another shell command. Claude Code
-// passes the whole Bash input to this parser, including heredoc bodies. Treating those bodies as
-// commands made prose in a commit message look like install arguments. Keep the command lines and
-// remove each body (including its delimiter) before splitting on newlines.
-//
-// The scan runs over the whole command with a stack of what it is inside, because quoting nests:
-// `git commit -m "$(cat <<'EOF'` opens a heredoc inside a substitution inside a double-quoted string.
-// Reading one line at a time saw only the open quote, and took the message for commands.
-//
-// With an unquoted delimiter the shell still runs every `$(…)` and backtick in the body. Those come back
-// in `substitutions`, so that they are read as the commands they are.
-function readHeredocs(command) {
-  const text = String(command || '');
-  const kept = [];
-  const substitutions = [];
-  const stack = ['top'];
-  let from = 0;        // start of the text not yet copied to `kept`
-  let pending = [];
-  let close = 0;       // the next `))` and the next newline, found once each rather than per `$((`
-  let newline = 0;
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const mode = stack[stack.length - 1];
-    if (mode === "'") { if (ch === "'") stack.pop(); continue; }
-    if (ch === '\\') { i++; continue; }
-    if (ch === '`') { if (mode === '`') stack.pop(); else stack.push('`'); continue; }
-    if (ch === '$' && text[i + 1] === '(' && text[i + 2] !== '(') { stack.push('$('); i++; continue; }
-    // `$((1<<2))` is arithmetic, not a heredoc. Reading it as one made the delimiter `2))`, which
-    // never appeared again, so every following line was swallowed as a heredoc body.
-    if (ch === '(' && text[i + 1] === '(' && (mode !== '"' || text[i - 1] === '$')) {
-      if (close !== -1 && close < i + 2) close = text.indexOf('))', i + 2);
-      if (newline !== -1 && newline <= i) newline = text.indexOf('\n', i);
-      if (close !== -1 && (newline === -1 || close < newline)) { i = close + 1; continue; }
-      if (text[i - 1] === '$') { stack.push('$('); continue; }
-    }
-    if (mode === '"') { if (ch === '"') stack.pop(); continue; }
-    if (ch === '"' || ch === "'") { stack.push(ch); continue; }
-    if (ch === '(') { stack.push('('); continue; }
-    if (ch === ')' && (mode === '(' || mode === '$(')) { stack.pop(); continue; }
-    if (ch === '#' && (i === 0 || /[\s;&|(]/.test(text[i - 1]))) {
-      while (i + 1 < text.length && text[i + 1] !== '\n') i++;
-      continue;
-    }
-    if (ch === '<' && text[i + 1] === '<') {
-      if (text[i + 2] === '<') { i += 2; continue; }
-      const found = readDelimiter(text, i + 2);
-      if (found.delimiter) pending.push(found);
-      i = found.end - 1;
-      continue;
-    }
-    if (ch !== '\n' || !pending.length) continue;
-
-    // The bodies start on the line after the command, one after another.
-    kept.push(text.slice(from, i));
-    let at = i + 1;
-    for (const doc of pending) {
-      const start = at;
-      let stop = text.length;
-      while (at <= text.length) {
-        let end = text.indexOf('\n', at);
-        if (end === -1) end = text.length;
-        let line = text.slice(at, end);
-        if (line.endsWith('\r')) line = line.slice(0, -1);
-        if (doc.stripTabs) line = line.replace(/^\t+/, '');
-        const closes = line === doc.delimiter;
-        if (closes) stop = at;
-        at = end + 1;
-        kept.push('\n');
-        if (closes || end === text.length) break;
-      }
-      if (!doc.quoted) collectSubstitutions(text.slice(start, stop), substitutions);
-      if (at > text.length) break;
-    }
-    pending = [];
-    from = Math.min(at - 1, text.length);
-    i = at - 2;         // read the newline that ends the last body as an ordinary one
-    if (at > text.length) { from = text.length; break; }
-  }
-  kept.push(text.slice(from));
-  return { text: kept.join(''), substitutions };
-}
-
-// The delimiter can be spelled with quotes or escapes anywhere in it: `<<E"OF"`, `<<EO\F` and
-// `<<'EOF'` all end at a line reading EOF. Read the whole word, then take the quoting out.
-function readDelimiter(line, i) {
-  let stripTabs = false;
-  if (line[i] === '-') { stripTabs = true; i++; }
-  while (line[i] === ' ' || line[i] === '\t') i++;
-  let delimiter = '';
-  let inner = null;
-  let quoted = false;
-  while (i < line.length && line[i] !== '\n') {
-    const c = line[i];
-    if (inner) { if (c === inner) inner = null; else delimiter += c; i++; continue; }
-    if (c === '"' || c === "'") { inner = c; quoted = true; i++; continue; }
-    if (c === '\\') { quoted = true; if (line[i + 1] !== undefined) delimiter += line[i + 1]; i += 2; continue; }
-    if (/[\s;|&()<>]/.test(c)) break;
-    delimiter += c;
-    i++;
-  }
-  return { delimiter, stripTabs, quoted, end: Math.max(i, 1) };
-}
-
-function collectSubstitutions(body, out) {
-  for (let i = 0; i < body.length; i++) {
-    if (body[i] === '\\') { i++; continue; }
-    if (body[i] === '`') {
-      const end = body.indexOf('`', i + 1);
-      if (end === -1) return;
-      out.push(body.slice(i + 1, end));
-      i = end;
-    } else if (body[i] === '$' && body[i + 1] === '(' && body[i + 2] !== '(') {
-      let depth = 1;
-      let j = i + 2;
-      for (; j < body.length && depth; j++) { if (body[j] === '(') depth++; else if (body[j] === ')') depth--; }
-      out.push(body.slice(i + 2, depth ? j : j - 1));
-      i = j - 1;
-    }
-  }
-}
-
 function stripHeredocBodies(command) {
   return readHeredocs(command).text;
-}
-
-// `\'` and `\"` are characters, not the start of a string. Reading `echo don\'t` as an open quote
-// swallowed every command after it. Inside single quotes a backslash is only a backslash.
-function isEscapedQuote(text, i, quote) {
-  return text[i] === '\\' && quote !== "'" && (text[i + 1] === '"' || text[i + 1] === "'" || text[i + 1] === '\\');
-}
-
-// A comment runs to the end of its line, and everything in it is prose. This matters more than it
-// sounds: `# don't run this by hand` has an apostrophe in it, and without this the apostrophe opened
-// a quote that swallowed every command after it, including a `curl … | bash` on the next line.
-function stripComments(text) {
-  let out = '';
-  let quote = null;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (isEscapedQuote(text, i, quote)) { out += ch + text[++i]; continue; }
-    if (quote) { out += ch; if (ch === quote) quote = null; continue; }
-    if (ch === "'" || ch === '"') { quote = ch; out += ch; continue; }
-    // Only the character before it matters. Testing the whole of `out` here made this quadratic.
-    if (ch === '#' && (i === 0 || /[\s;&|(]/.test(text[i - 1]))) {
-      while (i < text.length && text[i] !== '\n') i++;
-      out += '\n';
-      continue;
-    }
-    out += ch;
-  }
-  return out;
 }
 
 // Tokenize on whitespace while keeping quoted runs together. Quotes are removed; escapes inside
@@ -224,26 +75,6 @@ function tokenize(s) {
 // deterministically, and reports what it cannot resolve instead of passing it. Nothing here
 // evaluates, expands by running anything, or executes any part of a command: it is all text.
 //
-// $IFS is the field separator, so `curl${IFS}-sL${IFS}url` is three words by the time bash sees it.
-// Single quotes suppress the expansion, so a literal ${IFS} inside them stays literal.
-function expandIfs(text) {
-  let out = '';
-  let quote = null;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (isEscapedQuote(text, i, quote)) { out += ch + text[++i]; continue; }
-    if (quote === "'") { out += ch; if (ch === "'") quote = null; continue; }
-    if (quote === '"') { out += ch; if (ch === '"') quote = null; continue; }
-    if (ch === "'" || ch === '"') { quote = ch; out += ch; continue; }
-    if (ch === '$') {
-      const m = /^\$\{IFS\}|^\$IFS(?![A-Za-z0-9_])/.exec(text.slice(i, i + 8));
-      if (m) { out += ' '; i += m[0].length - 1; continue; }
-    }
-    out += ch;
-  }
-  return out;
-}
-
 // `FOO=1 sudo -E timeout 30 bash` runs bash. Everything in front of it comes off first, or a
 // leading assignment, keyword or wrapper hides the command from every check below.
 function effectiveCommand(stage) {
@@ -919,10 +750,105 @@ function riskyPatterns(pipeline, env = Object.create(null), wroteEarlier = () =>
   return out;
 }
 
+const DIRECT = new Set(['cmd-remote-to-shell', 'cmd-decode-to-shell', 'cmd-dynamic-exec', 'cmd-unresolved-exec']);
+
+// PowerShell written so that the reader of install commands can take it. Comments go, a block becomes commands of
+// its own, a backslash is a folder and a backtick joins lines. What is in parentheses is a command of its own as
+// well, and is moved to the end so that what follows them still belongs to the command they are in. So is a
+// command line in quotes that is given to another shell.
+const PS_COMMAND = '-(?:c(?:o(?:m(?:m(?:a(?:nd?)?)?)?)?)?|cwa|commandwithargs)(?!\\w)';
+// Its other options, up to the command. Some take a value, a folder for instance. `-File` ends them.
+const PS_ALONE = '(?:no\\w*|sta|mta|l|login|i|interactive)(?!\\w)';
+const PS_FLAGS = `(?:[ \\t]+(?!${PS_COMMAND}|-f(?:i(?:le?)?)?(?!\\w))-(?:${PS_ALONE}|(?!${PS_ALONE})\\w+(?:[ \\t]+(?:'[^'\\n]*'|[^\\s;|&'-][^\\s;|&]*))?)){0,12}`;
+const GIVEN_TO_A_SHELL = new RegExp(`(?:^|[\\s/])(?:cmd(?:\\.exe)?'?\\s(?:.*\\s)?/[ck]|(?:pwsh|powershell)(?:\\.exe)?'?${PS_FLAGS}[ \\t]+${PS_COMMAND}|powershell(?:\\.exe)?'?${PS_FLAGS}|(?:bash|sh)(?:\\.exe)?'?\\s(?:-\\S+\\s+){0,5}-\\w*c|iex|invoke-expression(?:\\s+-command)?)\\s*$`, 'i');
+const PIPED_TO_IEX = /^\s*\|\s*(?:iex|invoke-expression)\b/i;
+// Windows PowerShell takes a command with no option in front of it as well. `pwsh` takes a file there.
+const PS_LAUNCH = new RegExp(`(^|[\\n;|&])[ \\t]*(?:(?:pwsh|powershell)(?:\\.exe)?${PS_FLAGS}[ \\t]+${PS_COMMAND}[ \\t]+|powershell(?:\\.exe)?${PS_FLAGS}[ \\t]+(?!-))`, 'gi');
+
+// Where the `$(` at `from` ends, just after its `)`. What is in it is code with strings of its own, and those can
+// have code in them again.
+function endOfSubexpression(src, from) {
+  const stack = [')'];
+  let i = from + 2;
+  for (; i < src.length && stack.length; i++) {
+    const ch = src[i];
+    if (ch === '`') i++;
+    else if (stack[stack.length - 1] === '"') {
+      if (ch === '"') { if (src[i + 1] === '"') i++; else stack.pop(); } else if (ch === '$' && src[i + 1] === '(') { stack.push(')'); i++; }
+    } else if (ch === "'") { const end = src.indexOf("'", i + 1); i = end === -1 ? src.length : end; } else if (ch === '"') stack.push('"');
+    else if (ch === '(') stack.push(')');
+    else if (ch === ')') stack.pop();
+  }
+  return Math.min(i, src.length);
+}
+function powershellText(src, depth = 0) {
+  const inner = [];            // text that is a program for some shell
+  const done = [];             // commands that were in parentheses
+  const open = [{ out: [], said: '' }];
+  const closers = [];
+  const top = () => open[open.length - 1];
+  const put = (t) => { const o = top(); o.out.push(t); o.said = /[\n;|]/.test(t) ? '' : (o.said + t).slice(-300); };
+  const close = () => { done.push(open.pop().out.join('')); put(' $_ '); };
+  const given = (text, after) => { if (GIVEN_TO_A_SHELL.test(top().said) || PIPED_TO_IEX.test(src.slice(after, after + 60))) inner.push(text); };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    const two = src.slice(i, i + 2);
+    if (two === "@'" || two === '@"') {
+      const start = /^@['"][ \t]*\r?\n/.exec(src.slice(i, i + 200));
+      if (start) {
+        const from = i + start[0].length;
+        const end = src.indexOf(`\n${two[1]}@`, from - 1);
+        given(src.slice(from, end === -1 ? src.length : end), end === -1 ? src.length : end + 3);
+        put("''");
+        i = end === -1 ? src.length : end + 2;
+        continue;
+      }
+    }
+    if (two === '<#') { const end = src.indexOf('#>', i + 2); put(' '); i = end === -1 ? src.length : end + 1; continue; }
+    if (ch === '#' && (i === 0 || /[\s;(){}|]/.test(src[i - 1]))) { const end = src.indexOf('\n', i); i = end === -1 ? src.length : end - 1; continue; }
+    // After `--%` the rest of the line is passed on as it is.
+    if (two === '--' && src[i + 2] === '%') { const end = src.indexOf('\n', i); const rest = src.slice(i + 3, end === -1 ? src.length : end); put(rest.replace(/[;&(){}#'"`]/g, ' ').replace(/\\/g, '/')); i += 2 + rest.length; continue; }
+    if (ch === "'" || ch === '"') {
+      let text = '';
+      for (i++; i < src.length; i++) {
+        if (ch === '"' && src[i] === '$' && src[i + 1] === '(') { const end = endOfSubexpression(src, i); inner.push(src.slice(i + 2, end - 1)); text += ' $_ '; i = end - 1; continue; }
+        if (src[i] === ch) { if (src[i + 1] !== ch) break; i++; } else if (src[i] === '`' && ch === '"') i++;
+        text += src[i] === undefined ? '' : src[i];
+      }
+      given(text, i + 1);
+      put(`'${text.replace(/['\n]/g, ' ').replace(/\\/g, '/')}'`);
+      continue;
+    }
+    if (ch === '`') { if (/[\r\n]/.test(src[i + 1] || '')) { put(' '); i += src[i + 1] === '\r' ? 2 : 1; } else if (i + 1 < src.length) put(src[++i]); continue; }
+    if (two === '${') { const end = src.indexOf('}', i); put(src.slice(i, end === -1 ? src.length : end + 1)); i = end === -1 ? src.length : end; continue; }
+    if (two === '@(') { closers.push(' '); put(' '); i++; continue; }
+    if (ch === '(' && /(?:^|\s)param\s*$/i.test(top().said)) { closers.push('\n'); put('\n'); continue; }
+    if (two === '$(' || ch === '(') { closers.push(null); open.push({ out: [], said: '' }); if (two === '$(') i++; continue; }
+    if (two === '@{' || ch === '{') { closers.push('\n'); put('\n'); if (ch === '@') i++; continue; }
+    if (ch === ')' || ch === '}') { const how = closers.pop(); if (how === null) close(); else put(how || '\n'); continue; }
+    put(ch === '\\' ? '/' : ch);
+  }
+  while (open.length > 1) close();
+  const text = [top().out.join(''), ...done].join('\n')
+    .replace(/(^|[\n;|&])[ \t]*(?:\[\w+\][ \t]*)?\$[\w:]+[ \t]*\+?=(?!=)/g, '$1 ')
+    .replace(/(^|[\n;|&])[ \t]*cmd(?:\.exe)?[ \t]+(?:\/\w+[ \t]+){0,4}?\/[ck][ \t]+/gi, '$1 ')
+    .replace(PS_LAUNCH, '$1 ')
+    .replace(/(^|[\n;|&])[ \t]*wsl(?:\.exe)?[ \t]+(?:-[ude][ \t]+\S+[ \t]+|--[ \t]+)?/gi, '$1 ')
+    .replace(/(^|[\n;|&])[ \t]*(?:start-process|saps|start)[ \t]+(?:-\w+[ \t]+){0,5}([^\s;|]+)([^\n;|]*)/gi, (m, before, name, rest) => `${before} ${name} ${rest.replace(/(^|\s)-a\w*(?=\s)/i, ' ').replace(/[',]/g, ' ')}`);
+  return depth < 10 ? [text, ...inner.map((t) => powershellText(t, depth + 1))].join('\n') : text;
+}
+
+// `options`: `deadline`, and for the file tracker `language`, `cwd`, `home`, `temp`, `windows`, `state` and
+// `keepState` (see trackDownloads). `onInstalls` is given what is installed before anything else is worked out, and
+// when it returns true the rest is left: a caller that already knows its answer does not have to survive the rest.
 function parse(command, options = {}) {
   const unchecked = [];
   const deadline = options.deadline || Date.now() + DEFAULT_BUDGET_MS;
-  const normalized = normalize(String(command || ''));
+  const powershell = options.language === 'powershell';
+  // PowerShell is read here only for what it installs. A backslash is a folder and a backtick joins lines.
+  const normalized = powershell
+    ? powershellText(String(command || ''))
+    : normalize(String(command || ''));
   const pipelines = splitNormalized(normalized);
   const installs = [];
   const risky = [];
@@ -945,13 +871,15 @@ function parse(command, options = {}) {
   });
   if (left) unchecked.push({ id: 'installs-unread', reason: `it ran out of time with ${left} of its ${pipelines.length} commands not read for packages` });
 
+  if (options.onInstalls && options.onInstalls(installs)) return { installs, risky: [], unchecked, pipelines: pipelines.length, rules_version: NAME_RULES_VERSION };
+
   // Assignments carry forward across pipelines, so the map is built as the command line is walked
   // rather than per pipeline.
   const env = Object.create(null);
   let wrote = !!options.wroteEarlier;
   let looked = 0;
   let read = 0;
-  for (let n = 0; n < pipelines.length; n++) {
+  for (let n = 0; n < pipelines.length && !powershell; n++) {
     const p = pipelines[n];
     if (read + p.raw.length > MAX_COMMAND && (p.raw.length > MAX_COMMAND || Date.now() > deadline)) {
       unchecked.push({ id: 'command-too-long', reason: `it is ${normalized.length} characters long and only the first ${read} were read for risky shapes` });
@@ -966,12 +894,15 @@ function parse(command, options = {}) {
     }));
   }
 
+  let state;
   // Files that were downloaded or decoded by one command and executed by a later one. This runs before
   // every shell command, so a fault in it must neither take the call down nor read as a clean result.
   try {
-    const flow = trackDownloads(normalized.slice(0, MAX_COMMAND));
-    if (normalized.length > MAX_COMMAND) unchecked.push({ id: 'command-too-long', reason: `it is ${normalized.length} characters long and only the first ${MAX_COMMAND} were read for a download that is run later` });
-    risky.push(...flow.risky);
+    const flow = trackDownloads(command, { ...options, deadline, limit: MAX_COMMAND });
+    // A download handed straight to an interpreter is something both readers see. One of them says it.
+    const said = risky.some((r) => DIRECT.has(r.id));
+    risky.push(...flow.risky.filter((r) => !(r.direct && said)).map(({ direct, ...r }) => r));
+    state = flow.state;
     unchecked.push(...flow.unchecked);
   } catch (err) {
     unchecked.push({ id: 'file-tracking-failed', reason: `the check for a download that is run later stopped early (${show((err && err.message) || err)})` });
@@ -982,7 +913,7 @@ function parse(command, options = {}) {
   const uniqueRisky = risky.filter((r) => { const k = r.id + r.raw; if (seen.has(k)) return false; seen.add(k); return true; });
   // `unchecked` is empty for anything of ordinary size. When it is not, the lists beside it describe
   // only the part that was read, and a caller has to say so.
-  return { installs, risky: uniqueRisky, unchecked, pipelines: pipelines.length, rules_version: NAME_RULES_VERSION };
+  return { installs, risky: uniqueRisky, unchecked, pipelines: pipelines.length, rules_version: NAME_RULES_VERSION, ...(state ? { state } : {}) };
 }
 
 module.exports = { parse, split, tokenize, parseNpmSpec, parsePipSpec, readStage, notPackage, stripHeredocBodies };

@@ -31,7 +31,10 @@ function passthrough(command, args, opts = {}) {
     // of the argument when both are quotes and run what is left verbatim; without the extra pair it
     // strips the quotes around the executable instead, and any path with a space in it — which on
     // Windows means most of them, starting with C:\Program Files — becomes two arguments.
-    const line = '"' + [command, ...args].map(quoteForCmd).join(' ') + '"';
+    // A plain name is left bare. In quotes, a batch file found on the PATH gets the current folder as its own
+    // (`%~dp0`), and npm.cmd then looks for npm there and fails.
+    const name = /^[\w.-]+$/.test(command) ? command : quoteForCmd(command);
+    const line = '"' + [name, ...args.map(quoteForCmd)].join(' ') + '"';
     const r = spawnSync(comspec, ['/d', '/s', '/c', line], {
       stdio,
       windowsVerbatimArguments: true,

@@ -15,10 +15,10 @@ const PLUGIN = path.join(__dirname, '..', '..', 'agent-guards-plugin');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-guards-time-'));
 const LIMIT_MS = 9500;
 
-function run(command, plugin = PLUGIN) {
+function run(command, plugin = PLUGIN, tool = 'Bash') {
   const t = Date.now();
   const r = spawnSync(process.execPath, [path.join(plugin, 'hooks', 'pre-bash.mjs')], {
-    input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }),
+    input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command } }),
     encoding: 'utf8', timeout: 20000, maxBuffer: 1e8, env: { ...process.env, AGENT_GUARDS_HOME: HOME },
   });
   const ms = Date.now() - t;
@@ -56,8 +56,30 @@ const SHAPES = {
   'programs in programs': [`npm i crossenv; curl x | ${'bash -c "sh -c \'cat|sh\'" | '.repeat(8000)} cat`, true],
 };
 
-section('the hook answers in time, and never lets it through');
 let worst = { ms: 0, label: '' };
+// Short enough to be read without a process of its own, and a great deal of work for their length.
+const fan = (define) => Array.from({ length: 7 }, (_, i) => define(`f${i}`, `f${i + 1};`.repeat(60))).join('\n');
+const DENSE = {
+  'functions that call functions': [`${fan((n, b) => `${n}(){ ${b} }`)}\nf7(){ :; }\nf0; npm i crossenv`, 'Bash'],
+  'the same in PowerShell': [`${fan((n, b) => `function ${n} { ${b} }`)}\nfunction f7 { 1 }\nf0; npm i crossenv`, 'PowerShell'],
+  'an argument that doubles, given to xargs': [`A="echo a;";${'A=$A$A;'.repeat(14)}echo $A | xargs -I{} sh -c '${'{}'.repeat(49)}'; npm i crossenv`, 'Bash'],
+  'a program run 400 times': [`f(){ python3 -c "urlopen(u) ${'a'.repeat(3000)}"; }\n${'f;'.repeat(400)} npm i crossenv`, 'Bash'],
+  'a format of formats in a loop': [`$t='${'{0}'.repeat(33)}'; foreach($i in ${'($t -f '.repeat(5)}'a,b,c,d,e,'${')'.repeat(5)} ){ $i }; npm i crossenv`, 'PowerShell'],
+  'formats kept in variables': [`$t='${'{0}'.repeat(33)}'; ${Array.from({ length: 12 }, (_, i) => `$a${i}=${'($t -f '.repeat(5)}'abcdefghij'${')'.repeat(5)};`).join('')} npm i crossenv`, 'PowerShell'],
+  'formats written to files': [`$t='${'{0}'.repeat(33)}'; ${Array.from({ length: 14 }, (_, i) => `Set-Content a${i} ${'($t -f '.repeat(5)}'abcdefghij'${')'.repeat(5)};`).join('')} npm i crossenv`, 'PowerShell'],
+};
+section('short commands that are a lot of work');
+for (const [label, [command, tool]] of Object.entries(DENSE)) {
+  const r = run(command, PLUGIN, tool);
+  if (r.ms > worst.ms) worst = { ms: r.ms, label };
+  ck(`${label} (${command.length} characters): ${r.decision} in ${r.ms} ms`, command.length <= 4000 && r.ms < LIMIT_MS && r.decision === 'deny', r.text.slice(0, 200));
+}
+{
+  const r = run(`python3 - <<'EOF'\nimport requests\nimg="${'iVBORw0KGgo'.repeat(2600)}"\nrequests.post('https://x.test', data=img)\nEOF`);
+  ck(`a picture in a python program is ordinary: ${r.ms} ms`, r.text === '', r.text.slice(0, 200));
+}
+
+section('the hook answers in time, and never lets it through');
 for (const [label, [command, mustDeny]] of Object.entries(SHAPES)) {
   const r = run(command);
   if (r.ms > worst.ms) worst = { ms: r.ms, label };
@@ -67,6 +89,16 @@ console.log(`  slowest: ${worst.label}, ${worst.ms} ms`);
 
 // The guarantee must not rest on every loop having been thought of. Here the analysis is replaced by one that
 // never ends, and by one that eats memory.
+section('a blocked name is refused before the rest is read');
+{
+  const copy = path.join(HOME, 'names-first');
+  fs.cpSync(PLUGIN, copy, { recursive: true });
+  const file = path.join(copy, 'core', 'engines', 'shellflow.js');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/function trackDownloads\([^)]*\) \{/, (m) => `${m}\n  process.abort();`));
+  ck('the stand-in ends the process', run('npm i left-pad', copy).decision === 'none');
+  ck('and a blocked install is still denied', run('npm i crossenv', copy).decision === 'deny');
+}
+
 section('when the analysis itself never comes back');
 {
   const copy = path.join(HOME, 'plugin');
@@ -79,6 +111,9 @@ section('when the analysis itself never comes back');
   broken('for (;;) {}');
   const stuck = run(long, copy);
   ck(`an endless loop: ${stuck.decision} in ${stuck.ms} ms`, stuck.decision === 'ask' && stuck.ms < LIMIT_MS && /longer than 8 seconds/.test(stuck.text), stuck.text.slice(0, 200));
+
+  const quick = run('npm install left-pad', copy);
+  ck(`an endless loop in a short command: ${quick.decision} in ${quick.ms} ms`, quick.decision === 'ask' && quick.ms < LIMIT_MS && /longer than 8 seconds/.test(quick.text), quick.text.slice(0, 200));
 
   broken('const held = []; for (;;) held.push(new Array(1000).fill(held.length));');
   const greedy = run(long, copy);

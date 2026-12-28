@@ -36,17 +36,30 @@ A hidden set was [fixed by hash](agent-guards/corpus/HOLDOUT.sha256) before the 
 | a file downloaded, then run later in the same command | 0/51 | 51/51 |
 | reworded prompt injection | 0/30 | 0/30 |
 
-An AI model wrote those attacks for this test. They are the straightforward forms, not the work of someone trying to get past these rules, so read 100% as "the ordinary shape is covered" and not as "nothing gets through".
+A second hidden set was [fixed the same way](agent-guards/corpus/HOLDOUT-2026-12b.sha256) before the next round of work, on following a download further. [Its files, and everything it missed](agent-guards/corpus/holdout-2026-12b/):
+
+| hidden attacks, second set | before | after |
+| --- | --- | --- |
+| downloaded in one command, run in a later one | 0/25 | 23/25 |
+| the same things in PowerShell, in one command or two | 0/45 | 44/45 |
+| inside a downloaded archive | 2/23 | 22/23 |
+| inside a container | 0/23 | 15/23 |
+| in a program given as a heredoc | 1/22 | 19/22 |
+| piped into `bash -c` or `xargs … sh -c` | 22/24 | 23/24 |
+
+An AI model wrote those attacks for this test. They are mostly the straightforward forms, not the work of someone trying to get past these rules, so read a high number as "the ordinary shape is covered" and not as "nothing gets through".
 
 ### False alarms
 
 | ordinary input, hidden set | flagged | 95% interval | would block |
 | --- | --- | --- | --- |
 | shell commands from docs and CI | 7 of 1,859 (0.4%) | 0.2% to 0.8% | 0 |
+| PowerShell commands from docs and CI, second set | 0 of 555 (0.0%) | 0.0% to 0.7% | 0 |
+| sessions of several shell commands from CI, second set | 6 of 171 (3.5%) | 1.6% to 7.4% | 0 |
 | npm package names | 31 of 1,700 (1.8%) | 1.3% to 2.6% | 1 |
 | PyPI package names | 40 of 1,136 (3.5%) | 2.6% to 4.8% | 0 |
 
-Nearly all of these are warnings that let the command continue. The package samples are mostly real packages from below the bundled top-3,000 list, the hardest case; a package on that list is never flagged for its name. The December work did not lower any of these three rates on the hidden set. Of 30 harmless texts that mention prompts or credentials, 2 were flagged. Sources, method and the development set are in [corpus/benign](agent-guards/corpus/benign/SOURCES.md).
+Nearly all of these are warnings that let the command continue. The package samples are mostly real packages from below the bundled top-3,000 list, the hardest case; a package on that list is never flagged for its name. The December work did not lower any of the rates for shell commands and package names. All six flagged sessions contain the same generated workflow step, flagged before this work as well. Of 30 harmless texts that mention prompts or credentials, 2 were flagged. Sources, method and the development set are in [corpus/benign](agent-guards/corpus/benign/SOURCES.md).
 
 Every claim on this page maps to a case in [the corpus](agent-guards/corpus/index.js). If a sentence here cannot be reproduced by running it, it should not be here.
 

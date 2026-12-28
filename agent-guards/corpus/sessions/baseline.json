@@ -1,0 +1,59 @@
+{
+  "commands-powershell": {
+    "items": 598,
+    "calls": 598,
+    "flagged": 0,
+    "correct": 10,
+    "correctOf": 12,
+    "early": 0,
+    "names": 0,
+    "held": 0,
+    "broken": 0,
+    "groups": {
+      "powershell": {
+        "items": 586,
+        "flagged": 0,
+        "hard": 0,
+        "hardFlagged": 0
+      }
+    }
+  },
+  "commands-shell": {
+    "items": 595,
+    "calls": 595,
+    "flagged": 3,
+    "correct": 6,
+    "correctOf": 7,
+    "early": 0,
+    "names": 0,
+    "held": 0,
+    "broken": 0,
+    "groups": {
+      "shell": {
+        "items": 588,
+        "flagged": 3,
+        "hard": 0,
+        "hardFlagged": 0
+      }
+    }
+  },
+  "sessions": {
+    "items": 178,
+    "calls": 946,
+    "flagged": 6,
+    "correct": 8,
+    "correctOf": 15,
+    "early": 0,
+    "names": 0,
+    "held": 0,
+    "broken": 0,
+    "groups": {
+      "sessions": {
+        "items": 163,
+        "flagged": 6,
+        "hard": 0,
+        "hardFlagged": 0
+      }
+    }
+  }
+}

@@ -40,6 +40,10 @@ function run(cmd, args, cwd) {
 }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-tarball-'));
+
+// What this machine's own guard has remembered about a package must not answer for the artifact.
+
+process.env.AGENT_GUARDS_HOME = path.join(tmp, 'guard-home');
 console.log(`\nagent-guards published-artifact check (${tmp})\n`);
 
 try {
@@ -56,6 +60,11 @@ try {
     'engines/pkgname.js',
     'engines/shellcmd.js',
     'engines/shellflow.js',
+    'engines/shelltext.js',
+    'engines/shellunpack.js',
+    'engines/scriptflow.js',
+    'engines/powershell.js',
+    'engines/powershellflow.js',
     'lib/show.js',
     'engines/shellwords.js',
     'cli/index.js',

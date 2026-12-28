@@ -53,6 +53,10 @@ jobs:
       # here and not by the people who have it installed.
       - name: ordinary commands and packages are not flagged more often
         run: node scripts/benign-report.js --check agent-guards/corpus/benign/baseline.json
+      # Whole sessions through the real hook, call by call, with one session id each: the PowerShell tool and
+      # what is carried from one command to the next can only be measured there.
+      - name: whole sessions are not flagged more often
+        run: node scripts/session-report.js --check agent-guards/corpus/sessions/baseline.json
       # Publishing to the MCP registry needs an interactive PAT that expires in about an hour, so a
       # publish run is scarce. Everything that can be checked without one is checked here instead.
       # A 1.1.0 run was already lost to a description being 112 characters against a 100 limit.

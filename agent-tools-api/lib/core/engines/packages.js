@@ -93,6 +93,20 @@ async function meta(kind, name, opts = {}) {
   };
 }
 
+// GitHub files malware as an ordinary advisory with CWE-506, embedded malicious code: `crossenv` is GHSA-c2m4-w5hm-vqjw
+// and has no MAL- id. A package that was compromised once, like eslint-scope 3.7.2, has the same mark, so without a
+// version only an advisory that covers every version says something about the package. With a version, OSV has
+// already chosen the advisories that apply to it.
+function isMalware(v, name, version) {
+  if (!((v.database_specific && v.database_specific.cwe_ids) || []).includes('CWE-506')) return false;
+  const mine = (v.affected || []).filter((a) => a.package && String(a.package.name).toLowerCase() === String(name).toLowerCase());
+  if (version) return mine.length > 0;
+  return mine.some((a) => (a.ranges || []).some((r) => {
+    const events = r.events || [];
+    return events.some((e) => e.introduced === '0') && !events.some((e) => e.fixed);
+  }));
+}
+
 // OSV vulnerabilities (incl. malware "MAL-" advisories). Returns [] if none.
 async function vulns(osvEcosystem, name, version) {
   const pkg = { name, ecosystem: osvEcosystem };
@@ -103,7 +117,7 @@ async function vulns(osvEcosystem, name, version) {
     id: v.id,
     summary: v.summary || (v.details ? String(v.details).slice(0, 160) : undefined),
     aliases: v.aliases,
-    malicious: /^MAL-/i.test(v.id || '') || (v.id || '').toUpperCase().includes('MALWARE'),
+    malicious: /^MAL-/i.test(v.id || '') || (v.id || '').toUpperCase().includes('MALWARE') || isMalware(v, name, version),
     severity: (v.severity && v.severity[0] && v.severity[0].score) || undefined,
     fixed: (((v.affected || [])[0] || {}).ranges || []).flatMap((rg) => (rg.events || []).filter((e) => e.fixed).map((e) => e.fixed))[0],
   }));

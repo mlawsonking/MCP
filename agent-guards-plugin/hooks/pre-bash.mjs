@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// PreToolUse on Bash — look at what a command is about to install, before it installs it.
+// PreToolUse on Bash and PowerShell: look at what a command is about to install, before it installs it.
 //
 // This runs in front of every shell command the agent issues, so the first thing it does is decide
 // whether it has any business being here. A command with no package manager, no pipe and no download in
 // it exits before a single engine is loaded; that path is the whole cost of the hook for most commands.
+// Once a session has downloaded something, every later command is read, because any of them could run it.
 //
 // The checks that do run are local. No network call happens here, ever: a hook that waits on
 // registry.npmjs.org adds that latency to every install, and the first slow day it gets uninstalled.
@@ -13,20 +14,23 @@
 // says so every time it speaks. `/guard package <name>` does the full online check.
 
 import { createRequire } from 'module';
+import { homedir, tmpdir } from 'os';
 import { spawn } from 'child_process';
+import { runInThisContext } from 'vm';
 import { fileURLToPath } from 'url';
 import { readInput, silent, emit, run, note, disabled } from './lib/hookio.mjs';
 import { worthParsing } from './lib/prefilter.mjs';
 import { analyse, MAX_LINES } from './lib/analyse.mjs';
+import { openSession } from './lib/session.mjs';
 
 const require = createRequire(import.meta.url);
 const started = Date.now();
 
 // The hook is killed after ten seconds, and a killed hook lets the command through in silence. Two things
-// keep that from happening. The analysis watches the clock, and stops with what it has. And for a command
-// long enough to matter it runs in a process of its own with a memory limit, so that this one is free to answer
-// at STOP_MS whatever the other is doing. The second does not depend on anyone having thought of the loop.
-// It is a process and not a thread because a thread that is busy collecting garbage cannot be stopped: the
+// keep that from happening. The analysis watches the clock, and stops with what it has. And whatever it is
+// doing, it is stopped from outside at STOP_MS, which does not depend on anyone having thought of the loop. For
+// a short command node's own time limit on a script does that, at no cost. A long one can also fill the memory,
+// so it runs in a process of its own with a limit, and this one stays free to answer. It is a process and not a thread because a thread that is busy collecting garbage cannot be stopped: the
 // answer was written in time and then this process could not exit.
 const STOP_MS = 8000;
 const LONG_COMMAND = 4000;
@@ -45,7 +49,7 @@ function ask(reason) {
   });
 }
 
-function analyseApart(command) {
+function analyseApart(command, context) {
   return new Promise((resolve) => {
     let child = null;
     const gaveUp = (why) => {
@@ -70,11 +74,22 @@ function analyseApart(command) {
     child.on('close', () => {
       let m = null;
       try { m = JSON.parse(answer); } catch { /* cut off, or never written */ }
-      if (m && 'result' in m) resolve(m.result);
+      if (m && 'result' in m) resolve(m);
       else gaveUp(m && m.error ? m.error : 'the check stopped before it finished');
     });
-    child.stdin.end(JSON.stringify({ command, started }));
+    child.stdin.end(JSON.stringify({ command, started, context }));
   });
+}
+
+// Undefined when it had to be stopped.
+function analyseHere(command, context) {
+  globalThis.agentGuardsAnalyse = () => analyse(command, started, context);
+  try {
+    return runInThisContext('agentGuardsAnalyse()', { timeout: Math.max(1, Math.round(STOP_MS - performance.now())) });
+  } catch (e) {
+    if (e && e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return undefined;
+    throw e;
+  }
 }
 
 await run('install', async () => {
@@ -83,15 +98,28 @@ await run('install', async () => {
   const input = await readInput('install', {
     onOversize: (why) => ask(`agent-guards could not check this command: ${why}.`),
   });
-  if (input.tool_name !== 'Bash') silent();
+  if (input.tool_name !== 'Bash' && input.tool_name !== 'PowerShell') silent();
 
   const command = input.tool_input && input.tool_input.command;
   if (!command || typeof command !== 'string') silent();
 
-  if (!worthParsing(command)) silent();
+  const session = openSession(input.session_id);
+  if (!session.state && !worthParsing(command)) silent();
 
   const { show } = require('../core/lib/show.js');
-  const result = command.length > LONG_COMMAND ? await analyseApart(command) : analyse(command, started);
+  const context = {
+    language: input.tool_name === 'PowerShell' ? 'powershell' : 'sh',
+    cwd: typeof input.cwd === 'string' ? input.cwd : undefined,
+    home: process.env.HOME || process.env.USERPROFILE || homedir(),
+    temp: tmpdir(),
+    windows: process.platform === 'win32',
+    state: session.state,
+    keepState: session.on,
+  };
+  const answer = command.length > LONG_COMMAND ? await analyseApart(command, context) : analyseHere(command, context);
+  if (!answer) ask(`agent-guards could not check this command: it took longer than ${STOP_MS / 1000} seconds to read. Nothing in it was checked, so it is yours to decide.`);
+  const { result, state } = answer;
+  session.save(state);
   if (!result) silent();
   const { blocking, warnings, checked, unread, limits, installs } = result;
   const unfinished = [...new Set(limits)].map((reason) => `Not fully checked: ${reason}.`).join('\n');

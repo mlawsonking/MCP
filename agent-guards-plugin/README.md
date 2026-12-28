@@ -13,7 +13,7 @@ input always gives the same answer and every answer names the rule that produced
 
 It is a tripwire, not a blocker. It catches the patterns it has rules for, the rules are public, and
 anyone who reads them can walk past them. The measured rate per category, including the attacks that
-get through, is in [CORPUS.md](../CORPUS.md): 79% across 63 recorded attacks. On 30 newly reworded
+get through, is in [CORPUS.md](../CORPUS.md): 87% across 67 recorded attacks. On 30 newly reworded
 injections it caught none, because a reworded injection matches nothing. That number is produced by running the
 corpus, not asserted, and it drops whenever someone finds a new miss.
 
@@ -29,7 +29,7 @@ configure, no account, and no API key.
 
 ## What each hook does
 
-**Before a Bash command runs.** The command is parsed. If it installs packages (npm, pnpm, yarn,
+**Before a Bash or PowerShell command runs.** The command is parsed. If it installs packages (npm, pnpm, yarn,
 bun, npx, pip, pipx, uv, poetry) each name is checked against a bundled list of the 3,000 most
 downloaded packages on npm and on PyPI:
 
@@ -42,7 +42,7 @@ downloaded packages on npm and on PyPI:
 | `pkg-name-affix` | `momentjs` against `moment` | warned |
 | `pkg-cached-verdict` | a package an earlier online check called dangerous | blocked or warned |
 | `cmd-remote-to-shell` | `curl … \| bash` | warned |
-| `cmd-download-then-run` | `curl -o x.sh … && bash x.sh` | warned |
+| `cmd-download-then-run` | `curl -o x.sh … && bash x.sh`, in one command or in two | warned |
 
 A command too large to read within eight seconds is not waved through. If it installs anything, you are
 asked to decide.
@@ -93,8 +93,11 @@ Six agents then attacked that fix and found 95 more candidate spellings; 77 are 
 that are not are written down rather than quietly dropped. What remains is mostly a local file
 reaching an interpreter, which is the same shape as running your own script: `cat deploy.sh | bash`,
 `bash < script.sh`, `tr … < payload | bash`. There is no reading of the text that separates those
-from ordinary work, so they stay quiet on purpose. The other gap is a download in one tool call that is
-run in a later one: each command is read alone. Commands sent through the PowerShell tool are not read.
+from ordinary work, so they stay quiet on purpose. So does cloning a repository and running what is in it.
+
+A downloaded file is followed into archives, containers, ssh and later commands of the same session, by its
+path. It is lost when the path is not in the text: a temporary name that changes every time, a name set by
+your CI, or a script of your own that does the downloading.
 
 It is still a filter, not a boundary. It runs before the command does, on the command as written. It
 cannot see what a script fetches once it is running, and anyone deliberately working around it will.
@@ -120,6 +123,18 @@ Documented installers that really do download and run something (`curl … | sh`
 because flagging them is correct: 11 of 14 in the hidden set. The sources, the method and the command that
 reproduces this are in [corpus/benign](../agent-guards/corpus/benign/SOURCES.md).
 
+Version 1.6.0 was measured on a second hidden set, which also has PowerShell and whole sessions:
+
+| Ordinary input | Flagged | Would block |
+| --- | --- | --- |
+| PowerShell commands from docs and CI | 0 of 555 | 0 |
+| Shell commands from docs, READMEs and CI | 1 of 559 | 0 |
+| Sessions of several commands from CI | 6 of 171 (3.5%) | 0 |
+| Harmless commands written to look like attacks | 1 of 163 | 0 |
+
+It caught 146 of 162 attacks written for that set, where 1.5.0 caught 25. Containers are the weak part, at 15 of
+23. [Every miss is listed](../agent-guards/corpus/holdout-2026-12b/).
+
 ## Speed
 
 Measured on Windows 11 and Node 22, two runs of 20 calls each, timed around the whole child process:
@@ -134,7 +149,9 @@ Measured on Windows 11 and Node 22, two runs of 20 calls each, timed around the 
 | a bare `node -e "process.exit(0)"` for comparison | 48 ms |
 
 That table is from version 1.4.0. In 1.5.0, on a different run, commands with nothing to check cost the
-same as before, an install about 10 ms more, and a download followed by a run about 90 ms in total.
+same as before, an install about 10 ms more, and a download followed by a run about 90 ms in total. In 1.6.0,
+alternated with 1.5.0 on a busy machine, most commands cost 5 to 35 ms more. Once a session has downloaded
+something, each later command in it costs about 60 to 100 ms more.
 
 So the checks themselves cost 16 to 48 ms and the rest is Node starting up. A command with no package
 manager and no pipe in it exits before any rule file is loaded. Your machine will differ; the number
@@ -152,7 +169,9 @@ Fail-open, and it says so. If a hook throws, times out, or cannot read its input
 ahead and you get a line saying the check did not run. This applies to the blocking hook too. A
 security tool that bricks your shell because of its own bug is a worse outcome than a check that
 did not happen, but a check that quietly did not happen is the worst outcome of the three, so it is
-never silent about it.
+never silent about it. There is one exception: if the Node process itself is killed, by running out of memory for
+example, nothing is left to print that line. Package names are decided before the rest of a command is read, so
+that cannot let a blocked install through.
 
 Every hook sets a 10 second timeout. The Claude Code default is 10 minutes, which would be
 indistinguishable from a hang.
@@ -171,6 +190,18 @@ indistinguishable from a hang.
 run `guard diff` or `guard scan src/` directly, and use it in a pre-commit hook or a CI step. It
 exits 0 when nothing reaches the failure threshold, 1 when something does, and 2 when it could not
 run at all. `--fail-on caution` lowers the bar, `--json` gives you machine-readable output.
+
+## What it remembers during a session
+
+To notice a download in one command and the run in a later one, the hook keeps one small file per session in
+`~/.agent-guards/sessions/`. It holds the paths that downloads were written to, a shortened name to show you,
+and a few words from the address of an archive. It holds no command, no full address and nothing from inside a
+file. Only your user account can read it on macOS and Linux; on Windows it has your home folder's permissions.
+It is deleted when the session ends, and one left behind by a crash stops being used after a day and is deleted
+when a later session first needs one. `AGENT_GUARDS_SESSION=0` turns this off, and then each command is read alone.
+
+Once a session has downloaded something, every later command in it is read in full, which costs about what an
+install check does. Each file is warned about once.
 
 ## The ledger
 

@@ -19,7 +19,9 @@
 import { createRequire } from 'module';
 import { readFileSync } from 'fs';
 import { basename } from 'path';
+import { homedir, tmpdir } from 'os';
 import { readInput, silent, emit, run, note, disabled } from './lib/hookio.mjs';
+import { openSession } from './lib/session.mjs';
 
 const require = createRequire(import.meta.url);
 const started = Date.now();
@@ -37,7 +39,19 @@ await run('edit', async () => {
   const filePath = args.file_path || args.filePath;
   // Write carries the whole new file; Edit carries only the replacement text.
   const added = tool === 'Write' ? args.content : args.new_string;
-  if (typeof added !== 'string' || !added.trim()) silent();
+  if (typeof added !== 'string') silent();
+
+  // A file written from beginning to end is no longer the download that used to be there.
+  if (tool === 'Write' && typeof filePath === 'string') {
+    const session = openSession(input.session_id);
+    if (session.state) {
+      const { forgetFile } = require('../core/engines/shellflow.js');
+      session.save(forgetFile(session.state, filePath, {
+        cwd: typeof input.cwd === 'string' ? input.cwd : undefined, home: process.env.HOME || process.env.USERPROFILE || homedir(), temp: tmpdir(), windows: process.platform === 'win32',
+      }));
+    }
+  }
+  if (!added.trim()) silent();
 
   const { scan: scanSecrets } = require('../core/engines/secrets.js');
   const { scanCode } = require('../core/engines/code.js');

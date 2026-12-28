@@ -20,6 +20,6 @@ const CODE_RULES_VERSION = '2026.07.30';
 // bumping a shared version that did not change, or shipping new rules under an old version. Both
 // leave a caller unable to tell which ruleset produced a verdict, which is the whole point of the
 // field.
-const NAME_RULES_VERSION = '2026.12.26';
+const NAME_RULES_VERSION = '2026.12.27';
 
 module.exports = { RULES_VERSION, CODE_RULES_VERSION, NAME_RULES_VERSION };
