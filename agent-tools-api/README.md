@@ -17,16 +17,20 @@ All hardened: http/https only · SSRF guard (DNS-resolved) · 7s timeout · size
 
 ## Limits
 - **`extract` gives the selectors of one request 5 seconds together** (it was 10) and answers 500 with
-  `the selectors took too long on this page`. Ordinary pages take milliseconds. It runs on its own
-  threads, up to 3 at once and 768 MB each, so a slow request no longer holds up the others.
+  `the selectors took too long on this page`. Ordinary pages take milliseconds. It runs on its own threads:
+  three with 256 MB each for pages up to 400,000 characters, and one with 1 GB for larger ones. While all the
+  threads for a page's size are taken by slow requests, others of that size wait.
 - `extract` returns at most 5 million characters, and answers 500 beyond that. Vercel would refuse to send it.
-- **`read` stops after 15 seconds, or 768 MB, per page** and answers 500. It runs on its own thread, one
-  page at a time.
-- **Deep nesting in `read`:** pages up to 512 levels deep are converted as they are. Deeper ones are first
-  made shallower, by splitting `<div>`, `<font>` and the like around what is nested in them, which keeps all
-  the text in order. A page more than 10,000 levels deep, or still more than 1,100 deep because of elements
-  that cannot be split (lists, quotes, hidden or comment blocks), gets a 500 with
-  `the page is nested too deeply to convert`.
+- **`read` stops after 15 seconds, or 768 MB, per page** and answers 500. It runs on one thread of its own,
+  one page at a time, so a slow page holds up the others.
+- **Waiting is limited.** A request that has waited 5 seconds for a thread, or finds 10 already waiting, gets
+  a 503 with `Retry-After`.
+- **Deep nesting in `read`:** the time grows with the square of the depth. A page more than 512 levels deep is
+  first tried as a shallower copy, which takes about a second. That answer is used only if it has all the
+  text of the page. Otherwise the page is converted as it is, with a new 15 seconds: up to 2,000 or 3,000
+  levels finish. Pages more than 6,000 levels deep whose copy will not do, and all more than 10,000 deep, get
+  a 500 with `the page is nested too deeply to convert`.
+- Known limit: 600 or more unclosed `<font>` tags with differing attributes can still run out of time in `read`.
 - `read` returns what Readability takes for the main text, not every word. Text written directly in `<div>`s
   nested inside each other, up to 512 levels, can lose most of its lines that way, with no sign of it.
 - `read` never runs a page's scripts or loads anything the page refers to.
