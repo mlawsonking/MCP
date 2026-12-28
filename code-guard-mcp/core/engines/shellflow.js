@@ -1870,7 +1870,7 @@ class Walker {
     if ((name === 'at' || name === 'batch') && input) { this.names = ['sh']; this.report(input); return null; }
     // The repository's own version of a file replaces the download.
     if (name === 'git' && /^(checkout|restore)$/.test(args[0] || '')) {
-      if (!args.some((a) => /^(-[bBS]|--staged|--orphan|--detach)$/.test(a))) this.clear(argv.slice(2).filter((x) => x.v[0] !== '-' && !/(^|\/)\.{0,2}\/?$/.test(x.v)), ctx);
+      if (!args.some((a) => /^(-[bBSt]|--track(=.*)?|--staged|--orphan|--detach)$/.test(a))) this.clear(argv.slice(2).filter((x) => x.v[0] !== '-' && !/(^|\/)\.{0,2}\/?$/.test(x.v)), ctx);
       return null;
     }
     if (name === 'echo' || name === 'printf' || name === 'write-output') {

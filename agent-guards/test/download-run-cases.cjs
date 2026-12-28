@@ -223,6 +223,7 @@ const ORDINARY = [
   `bash <<'EOF'\nnpm test\nEOF`,
   `f() { bash "$1"; }; curl -o a.sh ${U}; f b.sh`,
   // Flagged until a reviewer tried them.
+  `python3 - <<'EOF'\nimport subprocess, requests\nfrom app import run\ndata = requests.get('${U}').json()\nrun(data, 1)\nEOF`,
   `python3 - <<'EOF'\nimport subprocess, requests\ndef run(d):\n  print(d)\nd = requests.get('${U}').json()\nrun(d)\nEOF`,
   `node -e "fetch('http://localhost:3000').then(r=>r.text()).then(h=>{const $=cheerio.load(h);console.log($('a').length)})"`,
   `node -e "fetch('${U}').then(r=>r.text()).then(t=>{const m=/a(.*)b/.exec(t);console.log(m)})"`,

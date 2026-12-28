@@ -34,6 +34,11 @@ that block an install in Bash now also block it in the PowerShell tool.
 | all `cmd-` and `pkg-` rules | read commands given to the PowerShell tool | as before |
 | `cmd-download-then-run` | no longer fires after `wget --spider` or `curl --head`, which save nothing, or on a value compared inside `[[ … ]]` | medium |
 
+**The online package check**, which is not part of a ruleset, now treats a GitHub advisory for embedded malicious code
+(CWE-506) that covers every version as malware. `crossenv` is one, and was reported as `caution`. In the `guard`
+command, only a clean online answer now lifts a block on the name. `audit_dependencies` still sees advisory ids only,
+so there such a package is `caution`.
+
 **Archives.** What is unpacked into a folder of its own counts as downloaded. In a folder other things live in,
 such as the project or `/tmp`, only a path that shares a name with the archive does. Building the unpacked
 source with `make` counts as running it.

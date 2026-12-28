@@ -18,7 +18,7 @@ function startsIn(src) {
   for (const m of src.matchAll(/(?<![\w$])(?:subprocess|os|runpy)\s+as\s+(\w{1,60})|\*\s+as\s+([\w$]{1,60})\s+from\s+['"](?:node:)?child_process/g)) names.push(m[1] || m[2]);
   const owned = new RegExp(`(?:(?<![\\w$.])(?:${names.slice(0, 40).map((n) => n.replace(/\$/g, '\\$&')).join('|')})|child_process['"]\\s*\\))\\s*\\.\\s*(?:${PROCESS_CALLS})\\s*[ (]`, 'g');
   // A program can have a `run` of its own.
-  return /\bsubprocess\b/.test(src) && !/\bdef\s+(?:run|call)\s*\(/.test(src) ? [owned, BARE, BARE_SUBPROCESS] : [owned, BARE];
+  return /\bsubprocess\b/.test(src) && !/\bdef\s+(?:run|call)\s*\(|\bfrom\s+(?!subprocess\b)[\w.]+\s+import\s[^\n;]*\b(?:run|call)\b/.test(src) ? [owned, BARE, BARE_SUBPROCESS] : [owned, BARE];
 }
 const STRING = /^\s*[rbuf]{0,2}(['"`])((?:(?!\1)[^\\]|\\.)*)\1/;
 const SHELL_LIST = /^\s*(?:\[\s*)?(['"])(?:\/\S*\/)?(?:ba|z|da)?sh\1\s*,\s*\[?\s*(['"])-\w*c\2\s*,\s*/;

@@ -759,11 +759,31 @@ const DIRECT = new Set(['cmd-remote-to-shell', 'cmd-decode-to-shell', 'cmd-dynam
 // its own, a backslash is a folder and a backtick joins lines. What is in parentheses is a command of its own as
 // well, and is moved to the end so that what follows them still belongs to the command they are in. So is a
 // command line in quotes that is given to another shell.
-const PS_FLAGS = '(?:[ \\t]+-(?!f|c)\\w+(?:[ \\t]+\\w+)?){0,8}';
-const PS_COMMAND = '-c(?:o(?:m(?:m(?:a(?:nd?)?)?)?)?)?';
-const GIVEN_TO_A_SHELL = new RegExp(`(?:^|[\\s/])(?:cmd(?:\\.exe)?'?\\s(?:.*\\s)?/[ck]|(?:pwsh|powershell)(?:\\.exe)?'?${PS_FLAGS}[ \\t]+${PS_COMMAND}|(?:bash|sh)(?:\\.exe)?'?\\s(?:-\\S+\\s+){0,5}-\\w*c|iex|invoke-expression(?:\\s+-command)?)\\s*$`, 'i');
+const PS_COMMAND = '-(?:c(?:o(?:m(?:m(?:a(?:nd?)?)?)?)?)?|cwa|commandwithargs)(?!\\w)';
+// Its other options, up to the command. Some take a value, a folder for instance. `-File` ends them.
+const PS_ALONE = '(?:no\\w*|sta|mta|l|login|i|interactive)(?!\\w)';
+const PS_FLAGS = `(?:[ \\t]+(?!${PS_COMMAND}|-f(?:i(?:le?)?)?(?!\\w))-(?:${PS_ALONE}|(?!${PS_ALONE})\\w+(?:[ \\t]+(?:'[^'\\n]*'|[^\\s;|&'-][^\\s;|&]*))?)){0,12}`;
+const GIVEN_TO_A_SHELL = new RegExp(`(?:^|[\\s/])(?:cmd(?:\\.exe)?'?\\s(?:.*\\s)?/[ck]|(?:pwsh|powershell)(?:\\.exe)?'?${PS_FLAGS}[ \\t]+${PS_COMMAND}|powershell(?:\\.exe)?'?${PS_FLAGS}|(?:bash|sh)(?:\\.exe)?'?\\s(?:-\\S+\\s+){0,5}-\\w*c|iex|invoke-expression(?:\\s+-command)?)\\s*$`, 'i');
 const PIPED_TO_IEX = /^\s*\|\s*(?:iex|invoke-expression)\b/i;
-const PS_LAUNCH = new RegExp(`(^|[\\n;|&])[ \\t]*(?:pwsh|powershell)(?:\\.exe)?${PS_FLAGS}[ \\t]+${PS_COMMAND}[ \\t]+`, 'gi');
+// Windows PowerShell takes a command with no option in front of it as well. `pwsh` takes a file there.
+const PS_LAUNCH = new RegExp(`(^|[\\n;|&])[ \\t]*(?:(?:pwsh|powershell)(?:\\.exe)?${PS_FLAGS}[ \\t]+${PS_COMMAND}[ \\t]+|powershell(?:\\.exe)?${PS_FLAGS}[ \\t]+(?!-))`, 'gi');
+
+// Where the `$(` at `from` ends, just after its `)`. What is in it is code with strings of its own, and those can
+// have code in them again.
+function endOfSubexpression(src, from) {
+  const stack = [')'];
+  let i = from + 2;
+  for (; i < src.length && stack.length; i++) {
+    const ch = src[i];
+    if (ch === '`') i++;
+    else if (stack[stack.length - 1] === '"') {
+      if (ch === '"') { if (src[i + 1] === '"') i++; else stack.pop(); } else if (ch === '$' && src[i + 1] === '(') { stack.push(')'); i++; }
+    } else if (ch === "'") { const end = src.indexOf("'", i + 1); i = end === -1 ? src.length : end; } else if (ch === '"') stack.push('"');
+    else if (ch === '(') stack.push(')');
+    else if (ch === ')') stack.pop();
+  }
+  return Math.min(i, src.length);
+}
 function powershellText(src, depth = 0) {
   const inner = [];            // text that is a program for some shell
   const done = [];             // commands that were in parentheses
@@ -794,6 +814,7 @@ function powershellText(src, depth = 0) {
     if (ch === "'" || ch === '"') {
       let text = '';
       for (i++; i < src.length; i++) {
+        if (ch === '"' && src[i] === '$' && src[i + 1] === '(') { const end = endOfSubexpression(src, i); inner.push(src.slice(i + 2, end - 1)); text += ' $_ '; i = end - 1; continue; }
         if (src[i] === ch) { if (src[i + 1] !== ch) break; i++; } else if (src[i] === '`' && ch === '"') i++;
         text += src[i] === undefined ? '' : src[i];
       }
@@ -804,6 +825,7 @@ function powershellText(src, depth = 0) {
     if (ch === '`') { if (/[\r\n]/.test(src[i + 1] || '')) { put(' '); i += src[i + 1] === '\r' ? 2 : 1; } else if (i + 1 < src.length) put(src[++i]); continue; }
     if (two === '${') { const end = src.indexOf('}', i); put(src.slice(i, end === -1 ? src.length : end + 1)); i = end === -1 ? src.length : end; continue; }
     if (two === '@(') { closers.push(' '); put(' '); i++; continue; }
+    if (ch === '(' && /(?:^|\s)param\s*$/i.test(top().said)) { closers.push('\n'); put('\n'); continue; }
     if (two === '$(' || ch === '(') { closers.push(null); open.push({ out: [], said: '' }); if (two === '$(') i++; continue; }
     if (two === '@{' || ch === '{') { closers.push('\n'); put('\n'); if (ch === '@') i++; continue; }
     if (ch === ')' || ch === '}') { const how = closers.pop(); if (how === null) close(); else put(how || '\n'); continue; }
@@ -816,7 +838,7 @@ function powershellText(src, depth = 0) {
     .replace(PS_LAUNCH, '$1 ')
     .replace(/(^|[\n;|&])[ \t]*wsl(?:\.exe)?[ \t]+(?:-[ude][ \t]+\S+[ \t]+|--[ \t]+)?/gi, '$1 ')
     .replace(/(^|[\n;|&])[ \t]*(?:start-process|saps|start)[ \t]+(?:-\w+[ \t]+){0,5}([^\s;|]+)([^\n;|]*)/gi, (m, before, name, rest) => `${before} ${name} ${rest.replace(/(^|\s)-a\w*(?=\s)/i, ' ').replace(/[',]/g, ' ')}`);
-  return depth < 3 ? [text, ...inner.slice(0, 50).map((t) => powershellText(t, depth + 1))].join('\n') : text;
+  return depth < 10 ? [text, ...inner.map((t) => powershellText(t, depth + 1))].join('\n') : text;
 }
 
 // `options`: `deadline`, and for the file tracker `language`, `cwd`, `home`, `temp`, `windows`, `state` and

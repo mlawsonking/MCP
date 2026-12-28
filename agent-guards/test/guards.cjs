@@ -491,6 +491,55 @@ section('guard CLI — the install passthrough actually runs the command');
   ck('a missing binary reports an error rather than a clean exit', r.code === null || r.code !== 0, JSON.stringify(r));
 }
 
-try { fs.rmSync(HOME, { recursive: true, force: true }); } catch { /* best effort */ }
+{
+  const { parseArgs } = require('../cli/index.js');
+  const same = (argv) => JSON.stringify(parseArgs(argv).rest) === JSON.stringify(argv);
+  ck('npm keeps its own options', same(['npm', 'install', '--ignore-scripts', '-D', '--registry=https://x.test', 'left-pad']));
+  ck('pip keeps -r', same(['pip', 'install', '-r', 'requirements.txt']));
+  ck('and everything around --', same(['npm', 'exec', '--', 'tool', '--force']));
+  const p = parseArgs(['--force', '--offline', 'npm', 'install', '--force', 'x']);
+  ck('options before the name are for guard', p.flags.force === true && p.flags.offline === true && p.rest.join(' ') === 'npm install --force x');
+  ck('--force for npm does not force guard', !parseArgs(['npm', 'install', '--force', 'x']).flags.force);
+  ck('other commands take options anywhere', parseArgs(['package', 'x', '--offline']).flags.offline === true);
+  const r = guard(['--offline', 'npm', 'install', '--force', 'crossenv']);
+  ck('a refused install says how to go on', r.status === 1 && /guard --force npm install --force crossenv/.test(r.stderr), r.stderr);
+}
+{
+  // npm on Windows is a batch file that finds itself through its own folder.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guard tool '));
+  if (process.platform === 'win32') fs.writeFileSync(path.join(dir, 'guardtool.cmd'), '@echo off\r\necho at %~dp0\r\necho got %1\r\n');
+  else fs.writeFileSync(path.join(dir, 'guardtool'), '#!/bin/sh\necho "at $(dirname "$0")"\necho "got $1"\n', { mode: 0o755 });
+  const { passthrough } = require('../cli/exec');
+  const key = Object.keys(process.env).find((k) => k.toLowerCase() === 'path');
+  const r = passthrough('guardtool', ['a^b'], { stdio: 'pipe', cwd: os.tmpdir(), env: { ...process.env, [key]: dir + path.delimiter + process.env[key] } });
+  ck('a tool on the PATH still knows its own folder', String(r.stdout).includes(`at ${dir}`), JSON.stringify(r));
+  ck('and gets its argument whole', /got "?a\^b/.test(String(r.stdout)), String(r.stdout));
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 
-done('guards');
+(async () => {
+  section('the online check: malware that is not filed as MAL-');
+  const real = global.fetch;
+  const advisory = (name, events, cwe = 'CWE-506') => ({ id: 'GHSA-test', summary: 'x', database_specific: { cwe_ids: [cwe] }, affected: [{ package: { name, ecosystem: 'npm' }, ranges: [{ type: 'SEMVER', events }] }] });
+  let answer = [];
+  global.fetch = async () => new Response(JSON.stringify({ vulns: answer }), { status: 200, headers: { 'content-type': 'application/json' } });
+  try {
+    const { vulns } = require('../engines/packages');
+    const flagged = async (list, name, version) => { answer = list; return (await vulns('npm', name, version)).list.some((v) => v.malicious); };
+    ck('every version affected is malware', await flagged([advisory('crossenv', [{ introduced: '0' }, { last_affected: '1.0.1' }])], 'crossenv'));
+    ck('one bad version does not condemn the package', !(await flagged([advisory('eslint-scope', [{ introduced: '3.7.2' }, { fixed: '3.7.3' }])], 'eslint-scope')));
+    ck('but that version is malware', await flagged([advisory('eslint-scope', [{ introduced: '3.7.2' }, { fixed: '3.7.3' }])], 'eslint-scope', '3.7.2'));
+    ck('an advisory about another package is not about this one', !(await flagged([advisory('flatmap-stream', [{ introduced: '0' }])], 'event-stream')));
+    ck('an ordinary vulnerability is not malware', !(await flagged([advisory('lodash', [{ introduced: '0' }], 'CWE-400')], 'lodash')));
+  } finally { global.fetch = real; }
+
+  section('guard CLI — a name block is lifted only by a clean online answer');
+  const { verdictOf } = require('../cli/index.js');
+  ck('caution does not lift it', verdictOf({ local: { verdict: 'danger' }, full: { verdict: 'caution' } }) === 'danger');
+  ck('safe does', verdictOf({ local: { verdict: 'danger' }, full: { verdict: 'safe' } }) === 'safe');
+  ck('danger online is danger', verdictOf({ local: { verdict: 'safe' }, full: { verdict: 'danger' } }) === 'danger');
+  ck('no online answer leaves the name check', verdictOf({ local: { verdict: 'danger' }, full: { ok: false } }) === 'danger');
+
+  try { fs.rmSync(HOME, { recursive: true, force: true }); } catch { /* best effort */ }
+  done('guards');
+})();

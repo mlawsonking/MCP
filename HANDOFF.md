@@ -65,6 +65,11 @@ After any change under `agent-guards-plugin/`, bump its version in `plugin.json`
 - zod is on 4.x because the advisory covers all of 3.x. `test/interface.mjs` holds the MCP interface to its
   earlier bytes.
 - cheerio was replaced because no release of it allows the fixed parsers.
+- `/api/read` uses its shallower copy of a deep page only when no text is missing from it. Readability is pinned to
+  0.6.0; run `test/readability.cjs` before upgrading.
+- The queues of `/api/read` and `/api/extract` are bounded by waiting time and text size, not by a count: a count
+  refused ordinary bursts. Keep the 16 MB new-object limit on the threads. Without it, one thread running out of
+  memory can end the process.
 - `agent-tools-api` is pinned to Node 24, or Vercel would pick 26.
 
 ## Known gaps
@@ -79,11 +84,23 @@ After any change under `agent-guards-plugin/`, bump its version in `plugin.json`
 - False alarms: `wget --method=HEAD URL` and then a local file of the same name, `git stash` after a download, and
   one generated GitHub workflow that `cmd-dynamic-exec` flags (6 of 171 hidden sessions).
 - A live Claude Code session has not been tried with the PowerShell matcher or the session file.
-<!-- api -->
+- `audit_dependencies` gets only advisory ids from OSV, so malware filed under a `GHSA-` id, like `crossenv`, is
+  `caution` there and not `danger`.
+- `check_vulnerabilities` and `audit_dependencies` without a version call a package malicious when any single version
+  ever had a `MAL-` advisory. `axios` is one. `verify_package` asks about the latest version and does not.
+- `/api/read` can time out above about 3,000 nested levels, or with 600 unclosed `<font>` tags with differing
+  attributes. Above 6,000 levels it can refuse, above 10,000 it always does.
+- Readability can drop text written directly in nested `<div>`s, with no sign of it. One page in an early comparison
+  was 11% shorter and was never identified.
+- Pages cut at 5 MB (`/api/read`) or 3 MB (`/api/extract`) are not marked as cut.
+- `/api/extract`: 80 KB of reopened `<font>` tags can need over 1 GB and get a 500. Pages over 400,000 characters run
+  one at a time.
 - On Node 18, npm installs an `@hono/node-server` with a moderate advisory (GHSA-rmxm-3fg6-px4f). It has no Node
   18 fix and affects a file-serving feature these stdio servers do not use.
 
 ## Owner steps
+
+The exact commands are in [RELEASE.md](RELEASE.md).
 
 1. Merge in this order: `js-sha3-0.16`, `guards-gaps-2026-12`, `api-limits-2026-12`. Close pull request 2.
 2. Turn on private vulnerability reporting in the repository settings. `SECURITY.md` depends on it.

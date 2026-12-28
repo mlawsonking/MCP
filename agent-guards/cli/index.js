@@ -30,11 +30,15 @@ const SCANNABLE = /\.(js|mjs|cjs|jsx|ts|tsx|py|rb|go|java|php|sh|bash|zsh|ps1|ym
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_FILES = 2000;
 
+// `guard npm install --ignore-scripts x`: what follows the name of a package manager is that manager's, to the letter.
+// Taking an option out of it would run a different command from the one that was typed. The options of guard itself
+// go before the name: `guard --force npm install x`.
 function parseArgs(argv) {
   const flags = {};
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    if (!rest.length && MANAGERS.has(a)) { rest.push(...argv.slice(i)); break; }
     if (a === '--') { rest.push(...argv.slice(i + 1)); break; }
     if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split('=');
@@ -58,6 +62,14 @@ function threshold(flags) {
 
 function exitFor(verdict, flags) {
   return (LEVEL[verdict] || 0) >= threshold(flags) ? 1 : 0;
+}
+
+// The online check knows more than the name does, so a clean answer from it clears a suspicious name. Anything less
+// than clean does not: "caution" about a package whose name is a known trick is no reason to install it.
+function verdictOf({ local, full }) {
+  if (!full || !full.verdict) return local.verdict;
+  if (full.verdict !== 'safe' && (LEVEL[local.verdict] || 0) > (LEVEL[full.verdict] || 0)) return local.verdict;
+  return full.verdict;
 }
 
 function record(entry, flags) {
@@ -100,7 +112,7 @@ async function cmdInstall(argv, flags) {
 
   let worst = 'safe';
   for (const r of results) {
-    const v = r.full && r.full.verdict ? r.full.verdict : r.local.verdict;
+    const v = verdictOf(r);
     if ((LEVEL[v] || 0) > (LEVEL[worst] || 0)) worst = v;
   }
 
@@ -124,7 +136,7 @@ async function cmdInstall(argv, flags) {
 
   if (willBlock) {
     err('');
-    err(RED('guard: not running this install.') + ' Re-run with --force to do it anyway, after reading the reasons above.');
+    err(RED('guard: not running this install.') + ' To do it anyway, after reading the reasons above, put --force first: guard --force ' + show(commandLine, 200));
     return 1;
   }
   if (worst === 'danger' && flags.force) {
@@ -160,7 +172,7 @@ async function fullPackageCheck(name, ecosystem, version) {
 
 function printPackage({ pkg, install, local, full }, flags) {
   if (flags.json) return;
-  const verdict = full && full.verdict ? full.verdict : local.verdict;
+  const verdict = verdictOf({ local, full });
   const { show } = require('../lib/show');
   const label = `${show(pkg.name, 214)}${pkg.version ? '@' + show(pkg.version) : ''} (${install.ecosystem})`;
   out(`${badge(verdict)} ${BOLD(label)}`);
@@ -352,7 +364,7 @@ async function cmdPackage(argv, flags) {
   const local = inspect(name, ecosystem);
   const full = flags.offline ? null : await fullPackageCheck(name, ecosystem, flags.version);
 
-  const verdict = full && full.verdict ? full.verdict : local.verdict;
+  const verdict = verdictOf({ local, full });
   if (flags.json) {
     out(JSON.stringify({ name, ecosystem, verdict, local, online: full }, null, 2));
   } else {
@@ -573,4 +585,4 @@ async function main(argv) {
   }
 }
 
-module.exports = { main, parseArgs, scanText, HELP, LEVEL };
+module.exports = { main, parseArgs, scanText, verdictOf, HELP, LEVEL };

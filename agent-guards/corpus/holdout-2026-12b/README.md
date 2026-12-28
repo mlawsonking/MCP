@@ -3,7 +3,11 @@
 These files were fixed on 2026-12-27, before any work on name rules 2026.12.27, and kept away from the people
 and agents writing and reviewing those rules. `../HOLDOUT-2026-12b.sha256` was committed first. They were run
 once against the finished rules, at commit `eb8828e`, and once against the plugin as it was before (1.5.0),
-through the plugin's real hook, call by call. No rule was changed afterwards.
+through the plugin's real hook, call by call. None of the misses below was fixed afterwards.
+
+The rules did change once more after that run. A reviewer, asked to leave these misses aside, reported seven defects, mostly
+in how PowerShell text is read, and those were fixed. The numbers here are from the run at `eb8828e`. Running the
+set again on the fixed rules is a check for damage, not a second measurement.
 
     node scripts/session-report.js --set agent-guards/corpus/holdout-2026-12b --show
 

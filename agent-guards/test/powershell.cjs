@@ -27,10 +27,14 @@ section('what it installs');
     'if ($true) { npm i express }', 'if($true){npm i express}', 'try { npm i express } catch {}', '& { npm i express }', '1..2 | % { npm i express }',
     'foreach ($i in 1) { npm i express }', 'Start-Job { npm i express }', '$null = npm i express', '$x = npm i express', '(npm i express)', 'npm i @("express")',
     'cmd /c npm i express', 'cmd /c "npm i express"', 'pwsh -c "npm i express"', 'powershell -NoProfile -Command "npm i express"', 'iex "npm i express"',
+    'pwsh -WorkingDirectory C:\\a -Command "npm i express"', 'pwsh -wd ./web -c "npm i express"', "pwsh -WorkingDirectory 'C:\\my files' -NoProfile -c npm i express", 'pwsh -cwa "npm i express"',
+    `$j = "$($x.Replace("'", ''))"; npm i express`, 'Write-Host "done $(npm i express)"', `${"iex 'ls'; ".repeat(300)}iex 'npm i express'`, 'param($x) npm i express',
+    'iex "$(iex "$(iex "$(iex "$(npm i express)")")")"',
+    'powershell npm i express', 'powershell "npm i express"', 'powershell -NoProfile npm i express',
     'powershell -c npm i express', '"npm i express" | iex', "iex @'\nnpm i express\n'@", 'npm i (Get-Date) express', 'npm --% i express', 'Start-Process -Wait npm "i express"',
     'bash -c "npm i express"', 'wsl npm i express', 'Start-Process npm -ArgumentList "install","express"', 'Start-Process npm -ArgumentList "install express" -Wait',
   ]) ck(name(command), names(command).join() === 'express', names(command).join());
-  for (const command of ['git commit -m "npm i expres"', 'Write-Host "npm i expres"', "Set-Content a.md @'\nnpm i expres\n'@", '# npm i expres', 'pwsh -File a.ps1 -Cmd "npm i expres"', 'powershell .\\log.ps1 -Comment "npm i expres"',
+  for (const command of ['git commit -m "npm i expres"', 'Write-Host "npm i expres"', "Set-Content a.md @'\nnpm i expres\n'@", '# npm i expres', 'pwsh -File a.ps1 -Cmd "npm i expres"', 'powershell -NoProfile -File a.ps1 -Cmd "npm i expres"', 'Write-Host "$($a.Replace("x", "npm i expres"))"', 'powershell .\\log.ps1 -Comment "npm i expres"',
     'Write-Host (Get-Date) npm i expres', 'Write-Host $(Get-Date) npm i expres', 'Write-Host --% ; npm i expres', '<# npm i expres #> Get-Date']) ck(`text: ${name(command)}`, names(command).length === 0, names(command).join());
   ck('an install inside a here-string is text', names("$t = @'\nnpm install expres\n'@").length === 0);
 }
