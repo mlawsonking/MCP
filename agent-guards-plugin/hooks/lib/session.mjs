@@ -47,15 +47,32 @@ function locked(file, body) {
   try { body(); } finally { if (mine || Date.now() > until) try { rmdirSync(lock); } catch { /* gone */ } }
 }
 
-// Add what another command wrote down since `before` was read.
+// What this command changed since `before` was read, applied to what is there now. Another command may have
+// added or removed something in the meantime.
 function merge(mine, now, before) {
   if (!now || (before && now.rev === before.rev)) return mine;
-  const out = { files: [...mine.files], trees: [...mine.trees] };
+  // The order is counted afresh each time, so on its own it is not a change.
+  const same = (x) => JSON.stringify({ ...x, order: 0 });
+  const out = {};
   for (const [list, key] of [['files', 'path'], ['trees', 'dir']]) {
-    const known = new Set([...mine[list], ...(before ? before[list] : [])].map((x) => x[key]));
-    for (const x of now[list]) if (x && !known.has(x[key])) out[list].push(x);
+    const was = new Map((before ? before[list] : []).filter(Boolean).map((x) => [x[key], same(x)]));
+    const have = new Map(mine[list].map((x) => [x[key], x]));
+    const changed = mine[list].filter((x) => was.get(x[key]) !== same(x));
+    const names = new Set(changed.map((x) => x[key]));
+    out[list] = [...now[list].filter((x) => x && !names.has(x[key]) && !(was.has(x[key]) && !have.has(x[key]))), ...changed];
   }
   return out;
+}
+
+// The oldest go first when there is too much to keep. A file over the limit would not be read at all.
+function fitting(rev, state) {
+  let { files, trees } = state;
+  for (;;) {
+    const text = JSON.stringify({ rev, files, trees });
+    if (Buffer.byteLength(text) <= MAX_BYTES || files.length + trees.length < 2) return text;
+    files = files.slice(files.length >> 1);
+    trees = trees.slice(trees.length >> 1);
+  }
 }
 
 export function openSession(id) {
@@ -73,9 +90,9 @@ export function openSession(id) {
         mkdirSync(folder(), { recursive: true });
         if (!state) prune();
         locked(file, () => {
-          const { files, trees } = merge(next, load(file), state);
+          const text = fitting(randomBytes(6).toString('hex'), merge(next, load(file), state));
           const temporary = `${file}.${randomBytes(4).toString('hex')}`;
-          writeFileSync(temporary, JSON.stringify({ rev: randomBytes(6).toString('hex'), files, trees }), { mode: 0o600 });
+          writeFileSync(temporary, text, { mode: 0o600 });
           try { renameSync(temporary, file); } catch (e) { unlinkSync(temporary); throw e; }
         });
       } catch { /* the next command is read without it */ }

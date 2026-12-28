@@ -294,7 +294,7 @@ section('a download in one call and the run in a later one');
   for (const f of files()) writeFileSync(path.join(folder, f), '{"files":[{"path":7}],"trees":"x"');
   ck('a damaged file is the same as none', s.sh('bash h.sh') === '');
   for (const f of files()) writeFileSync(path.join(folder, f), '{"files":[{"path":7},null,{"path":"/a","label":{}}],"trees":[4]}');
-  ck('and so is one with the wrong things in it', !/did not run/.test(s.sh('bash h.sh')));
+  ck('and so is one with the wrong things in it', !/did not run|stopped early/.test(s.sh('bash h.sh')));
 }
 {
   // Whatever a command quotes reaches the agent's context as inert text.

@@ -752,6 +752,50 @@ function riskyPatterns(pipeline, env = Object.create(null), wroteEarlier = () =>
 
 const DIRECT = new Set(['cmd-remote-to-shell', 'cmd-decode-to-shell', 'cmd-dynamic-exec', 'cmd-unresolved-exec']);
 
+// PowerShell written so that the reader of install commands can take it. Comments go, a block or a pair of
+// parentheses becomes commands of its own, a backslash is a folder, a backtick joins lines, and a command line
+// in quotes given to another shell is added at the end.
+function powershellText(src, depth = 0) {
+  const out = [];
+  const inner = [];
+  const closers = [];
+  let statement = '';          // the last few words, to know who a quoted string is given to
+  const put = (t) => { out.push(t); statement = /[\n;|]/.test(t) ? '' : (statement + t).slice(-300); };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    const two = src.slice(i, i + 2);
+    if (two === "@'" || two === '@"') {
+      const open = /^@['"][ \t]*\r?\n/.exec(src.slice(i, i + 200));
+      if (open) { const end = src.indexOf(`\n${two[1]}@`, i + open[0].length - 1); put("''"); i = end === -1 ? src.length : end + 2; continue; }
+    }
+    if (two === '<#') { const end = src.indexOf('#>', i + 2); put(' '); i = end === -1 ? src.length : end + 1; continue; }
+    if (ch === '#' && (i === 0 || /[\s;(){}|]/.test(src[i - 1]))) { const end = src.indexOf('\n', i); i = end === -1 ? src.length : end - 1; continue; }
+    if (ch === "'" || ch === '"') {
+      let text = '';
+      for (i++; i < src.length; i++) {
+        if (src[i] === ch) { if (src[i + 1] !== ch) break; i++; } else if (src[i] === '`' && ch === '"') i++;
+        text += src[i] === undefined ? '' : src[i];
+      }
+      if (/(?:^|[\s/\\])(?:cmd(?:\.exe)?['"]?\s(?:.*\s)?\/[ck]|(?:pwsh|powershell)(?:\.exe)?['"]?\s(?:.*\s)?-c\w*|(?:bash|sh)(?:\.exe)?['"]?\s(?:.*\s)?-\w*c|iex|invoke-expression(?:\s+-command)?)\s*$/i.test(statement)) inner.push(text);
+      put(`'${text.replace(/['\n]/g, ' ').replace(/\\/g, '/')}'`);
+      continue;
+    }
+    if (ch === '`') { if (/[\r\n]/.test(src[i + 1] || '')) { put(' '); i += src[i + 1] === '\r' ? 2 : 1; } else if (i + 1 < src.length) put(src[++i]); continue; }
+    if (ch === '{' && src[i - 1] === '$') { const end = src.indexOf('}', i); put(src.slice(i, end === -1 ? src.length : end + 1)); i = end === -1 ? src.length : end; continue; }
+    if (two === '@(') { closers.push(' '); put(' '); i++; continue; }
+    if (two === '$(' || two === '@{') { closers.push('\n'); put('\n'); i++; continue; }
+    if (ch === '(' || ch === '{') { closers.push('\n'); put('\n'); continue; }
+    if (ch === ')' || ch === '}') { put(closers.pop() || '\n'); continue; }
+    put(ch === '\\' ? '/' : ch);
+  }
+  const text = out.join('')
+    .replace(/(^|[\n;|&])[ \t]*(?:\[\w+\][ \t]*)?\$[\w:]+[ \t]*\+?=(?!=)/g, '$1 ')
+    .replace(/(^|[\n;|&])[ \t]*cmd(?:\.exe)?[ \t]+(?:\/\w+[ \t]+){0,4}?\/[ck][ \t]+/gi, '$1 ')
+    .replace(/(^|[\n;|&])[ \t]*wsl(?:\.exe)?[ \t]+(?:-[ude][ \t]+\S+[ \t]+|--[ \t]+)?/gi, '$1 ')
+    .replace(/(^|[\n;|&])[ \t]*(?:start-process|saps|start)[ \t]+(?:-filepath[ \t]+)?([^\s;|]+)([^\n;|]*)/gi, (m, before, name, rest) => `${before} ${name} ${rest.replace(/(^|\s)-a\w*(?=\s)/i, ' ').replace(/[',]/g, ' ')}`);
+  return depth < 3 ? [text, ...inner.slice(0, 50).map((t) => powershellText(t, depth + 1))].join('\n') : text;
+}
+
 // `options`: `deadline`, and for the file tracker `language`, `cwd`, `home`, `temp`, `windows`, `state` and
 // `keepState` (see trackDownloads).
 function parse(command, options = {}) {
@@ -760,7 +804,7 @@ function parse(command, options = {}) {
   const powershell = options.language === 'powershell';
   // PowerShell is read here only for what it installs. A backslash is a folder and a backtick joins lines.
   const normalized = powershell
-    ? String(command || '').replace(/@(['"])[ \t]*\r?\n[\s\S]*?\n\1@/g, "''").replace(/<#[\s\S]*?#>/g, ' ').replace(/`[ \t]*\r?\n/g, ' ').replace(/(^|\s)#[^\n]*/g, '$1').replace(/\\/g, '/')
+    ? powershellText(String(command || ''))
     : normalize(String(command || ''));
   const pipelines = splitNormalized(normalized);
   const installs = [];
@@ -809,7 +853,7 @@ function parse(command, options = {}) {
   // Files that were downloaded or decoded by one command and executed by a later one. This runs before
   // every shell command, so a fault in it must neither take the call down nor read as a clean result.
   try {
-    const flow = trackDownloads(command, { ...options, limit: MAX_COMMAND });
+    const flow = trackDownloads(command, { ...options, deadline, limit: MAX_COMMAND });
     // A download handed straight to an interpreter is something both readers see. One of them says it.
     const said = risky.some((r) => DIRECT.has(r.id));
     risky.push(...flow.risky.filter((r) => !(r.direct && said)).map(({ direct, ...r }) => r));

@@ -14,6 +14,16 @@
 const { lex, callArguments, tableEntries } = require('./powershell');
 const { binaryNames } = require('./shellwords');
 
+// `param(...)` at the start of a function, and what follows it, which can be on the same line.
+function splitParams(text) {
+  const at = /^(?:\s|\[CmdletBinding\([^)]*\)\])*param\s*\(/i.exec(text);
+  if (!at) return { params: '', rest: text };
+  let depth = 1;
+  let i = at[0].length;
+  for (; i < text.length && depth; i++) { if (text[i] === '(') depth++; else if (text[i] === ')') depth--; }
+  return { params: text.slice(at[0].length, i - 1).replace(/\[[^\]]*\]/g, ''), rest: text.slice(i) };
+}
+
 const CONTROL = new Set(['if', 'elseif', 'else', 'while', 'until', 'for', 'foreach', 'switch', 'try', 'catch', 'finally', 'do', 'trap', 'begin', 'process', 'end', 'param', 'return', 'throw', 'exit', 'in', 'filter', 'class', 'break', 'continue']);
 // Cmdlets that run the script blocks they are given.
 const RUNS_BLOCKS = new Set(['foreach-object', '%', 'foreach', 'where-object', '?', 'where', 'measure-command', 'invoke-command', 'icm', 'start-job', 'sajb', 'start-threadjob', 'powershell', 'pwsh', 'invoke-expression', 'iex', 'register-scheduledjob', 'trace-command']);
@@ -331,7 +341,7 @@ module.exports = {
     if (branch) this.ctx = { parent: ctx, depth: ctx.depth + 1 };
     if (this.nesting >= 8) return this.nested(text, input, 'powershell');
     this.nesting++;
-    this.flow.spend(1 + (text.length >> 4));
+    this.flow.spendText(text.length);
     const kept = this.keep();
     this.lang = 'powershell';
     try { return this.runPowerShell(text, input); } finally { Object.assign(this, kept); this.nesting--; this.item = outer; this.ctx = ctx; }
@@ -359,8 +369,8 @@ module.exports = {
       const block = words.find((w) => w.parts[0].k === 'block');
       const name = words[1] && words[1].parts[0].k === 'lit' ? words[1].parts[0].v.toLowerCase().replace(/^(global|script):/, '') : null;
       if (block && name) {
-        const body = block.parts[0].text;
-        const params = words[1].parts[1] && words[1].parts[1].k === 'sub' ? words[1].parts[1].text : (words[2] && words[2].parts[0].k === 'sub' ? words[2].parts[0].text : (/\bparam\s*\(([\s\S]*?)\)\s*(?:\n|;|$)/i.exec(body) || [])[1] || '');
+        const { params: written, rest: body } = splitParams(block.parts[0].text);
+        const params = words[1].parts[1] && words[1].parts[1].k === 'sub' ? words[1].parts[1].text : (words[2] && words[2].parts[0].k === 'sub' ? words[2].parts[0].text : written);
         const fn = { body, lang: 'powershell', called: false, active: false, params: [...params.replace(/=[^,]*/g, '').matchAll(/\$(\w+)/g)].map((m) => m[1].toLowerCase()).slice(0, 20) };
         flow.functions.set(name, fn);
         defined.push(fn);

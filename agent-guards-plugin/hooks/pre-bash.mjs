@@ -16,6 +16,7 @@
 import { createRequire } from 'module';
 import { homedir, tmpdir } from 'os';
 import { spawn } from 'child_process';
+import { runInThisContext } from 'vm';
 import { fileURLToPath } from 'url';
 import { readInput, silent, emit, run, note, disabled } from './lib/hookio.mjs';
 import { worthParsing } from './lib/prefilter.mjs';
@@ -26,10 +27,10 @@ const require = createRequire(import.meta.url);
 const started = Date.now();
 
 // The hook is killed after ten seconds, and a killed hook lets the command through in silence. Two things
-// keep that from happening. The analysis watches the clock, and stops with what it has. And for a command
-// long enough to matter it runs in a process of its own with a memory limit, so that this one is free to answer
-// at STOP_MS whatever the other is doing. The second does not depend on anyone having thought of the loop.
-// It is a process and not a thread because a thread that is busy collecting garbage cannot be stopped: the
+// keep that from happening. The analysis watches the clock, and stops with what it has. And whatever it is
+// doing, it is stopped from outside at STOP_MS, which does not depend on anyone having thought of the loop. For
+// a short command node's own time limit on a script does that, at no cost. A long one can also fill the memory,
+// so it runs in a process of its own with a limit, and this one stays free to answer. It is a process and not a thread because a thread that is busy collecting garbage cannot be stopped: the
 // answer was written in time and then this process could not exit.
 const STOP_MS = 8000;
 const LONG_COMMAND = 4000;
@@ -80,6 +81,17 @@ function analyseApart(command, context) {
   });
 }
 
+// Undefined when it had to be stopped.
+function analyseHere(command, context) {
+  globalThis.agentGuardsAnalyse = () => analyse(command, started, context);
+  try {
+    return runInThisContext('agentGuardsAnalyse()', { timeout: Math.max(1, Math.round(STOP_MS - performance.now())) });
+  } catch (e) {
+    if (e && e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return undefined;
+    throw e;
+  }
+}
+
 await run('install', async () => {
   if (disabled()) silent();
 
@@ -104,7 +116,9 @@ await run('install', async () => {
     state: session.state,
     keepState: session.on,
   };
-  const { result, state } = command.length > LONG_COMMAND ? await analyseApart(command, context) : analyse(command, started, context);
+  const answer = command.length > LONG_COMMAND ? await analyseApart(command, context) : analyseHere(command, context);
+  if (!answer) ask(`agent-guards could not check this command: it took longer than ${STOP_MS / 1000} seconds to read. Nothing in it was checked, so it is yours to decide.`);
+  const { result, state } = answer;
   session.save(state);
   if (!result) silent();
   const { blocking, warnings, checked, unread, limits, installs } = result;

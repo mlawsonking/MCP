@@ -274,6 +274,9 @@ const ONE_MARK = new RegExp(`^${NUL}(\\d+)${NUL}$`);
 // Folders that many unrelated things share. An archive unpacked into one of them does not own what is there.
 const SHARED = new Set(['', '/', '/tmp', '/var/tmp', '/usr', '/usr/local', '/opt', '/etc', '/home', '/root', '/app', '/src', '/work', '/workspace', '/usr/local/src', '/usr/src', '/usr/share', '/usr/local/lib', '/usr/lib', '/c', '/d']);
 
+// Folders a project fills with files of its own.
+const PROJECT = new Set('assets build dist docs data fixtures out public resources scripts src static target test tests www'.split(' '));
+
 // The words in a name that could say which archive a file came from. Version numbers, platforms and words every
 // download has in it do not.
 const GENERIC = new Set(('releases release download downloads latest main master archive refs heads tags raw blob dist bin lib src file files get com org net www io github githubusercontent '
@@ -315,6 +318,8 @@ class Flow {
     this.pathDirs = [];
     this.expansion = 0;
     this.work = 0;
+    this.looked = 0;
+    this.deadline = options.deadline || Infinity;
     this.findings = [];
     this.unchecked = new Map();
     this.reported = new Set();
@@ -343,11 +348,19 @@ class Flow {
   // The number of a value that is one unknown and nothing else, or null.
   numberOf(value) { const m = ONE_MARK.exec(String(value).trim()); return m ? m[1] : null; }
 
-  // Every path that is looked at is paid for here, so no arrangement of commands can make this slow.
+  // Every path that is looked at and every text that is read again is paid for here, so no arrangement of
+  // commands can make this slow. The clock is the second limit, for a machine slower than the prices assume.
   spend(units) {
     this.work += units;
     if (this.work > MAX_WORK) throw new OutOfWork();
+    if (this.work - this.looked > 2000) {
+      this.looked = this.work;
+      if (Date.now() > this.deadline) throw new OutOfWork();
+    }
   }
+
+  // Reading a program costs far more per character than looking at a path.
+  spendText(length) { this.spend(20 + length * 2); }
 
   skip(id, reason) { if (!this.unchecked.has(id)) this.unchecked.set(id, { id, reason }); }
 
@@ -406,6 +419,8 @@ class Flow {
       parts.push(seg);
     }
     let out = (s[0] === '/' ? '/' : '') + parts.join('/');
+    // On macOS these are the same folders under two names.
+    if (!this.root) out = out.replace(/^\/private(?=\/(tmp|var|etc)(\/|$))/, '');
     if (this.root && out.startsWith(`${this.root}/`)) {
       const inside = out.slice(this.root.length);
       let best = null;
@@ -676,7 +691,7 @@ function fetchOutputs(name, sub, args, flow) {
     return to.length ? { files: to, stdout: false } : { files: [], stdout: true };
   }
   if (name === 'ssh' || name === 'get' || name === 'lynx') return { files: [], stdout: true };
-  if (name === 'gh' && sub === 'api') return { files: [], stdout: true };
+  if (name === 'gh' && (sub === 'api' || (sub === 'gist' && args[1] === 'view'))) return { files: [], stdout: true };
   if (name === 'gh' && sub === 'release' && args[1] === 'download') {
     const o = options(args.slice(2), 'OpDARo', { '--output': 'O', '--pattern': 'p', '--dir': 'D', '--repo': 'R' });
     const to = o.all('O')[0];
@@ -766,7 +781,9 @@ function programRuns(text, name) {
       if (!words.length || binaryNames(words[0]).some(isInterpreter)) return true;
       continue;
     }
-    if (LOADS_CODE.test(before) && !DATA_FILE.test(name)) return true;
+    // `require('fs').readFileSync('x.js')` reads it. Only a call that is still open can be the one loading it.
+    const open = before.replace(/[\w$]*\s*\([^()]*\)/g, ' ').replace(/[\w$]*\s*\([^()]*\)/g, ' ');
+    if (LOADS_CODE.test(open) && !DATA_FILE.test(name)) return true;
   }
   return false;
 }
@@ -873,7 +890,7 @@ class Walker {
       this.flow.skip('nested-too-deep', `commands nested more than ${MAX_NESTING} levels deep were not followed`);
       return null;
     }
-    this.flow.spend(1 + (text.length >> 4));
+    this.flow.spendText(text.length);
     this.nesting++;
     const saved = this.flow.enter();
     const outer = this.keep();
@@ -899,7 +916,7 @@ class Walker {
     fn.called = true;
     fn.active = true;
     this.nesting++;
-    this.flow.spend(1 + (fn.body.length >> 4));
+    this.flow.spendText(fn.body.length);
     const outer = this.keep();
     const was = [];
     for (let i = 1; i <= 9; i++) was.push(this.flow.vars.get(String(i)));
@@ -1164,7 +1181,7 @@ class Walker {
     }
     flow.files.set(key, {
       kind: taint.kind, label: this.show(shown), name: shown.split(NUL).length > 1 ? '' : flow.baseName(shown), ctx: ctx.write, clearedIn: [], order,
-      words: taint.words || [], text: taint.text, from: taint.from, earlier: taint.earlier,
+      words: taint.words || [], text: taint.text, from: taint.from, earlier: taint.earlier, local: !!taint.local,
     });
     return true;
   }
@@ -1178,7 +1195,9 @@ class Walker {
   }
 
   // What an archive that was downloaded unpacks into a folder.
-  plant(dir, taint, ctx, loose = null) {
+  // `common` is a folder that the project's own files are likely to be in as well. Right after the unpacking
+  // everything there counts. In a later command only what shares a name with the archive does.
+  plant(dir, taint, ctx, loose = null, common = false) {
     const flow = this.flow;
     if (flow.trees.length >= MAX_TREES) {
       flow.skip('too-many-archives', `more than ${MAX_TREES} unpacked archives; the ones after that were not followed`);
@@ -1187,6 +1206,7 @@ class Walker {
     flow.trees.push({
       dir, loose: loose === null ? flow.shared(dir) : loose, words: [...new Set([...(taint.words || []), ...wordsIn(taint.name || ''), ...(taint.name ? [stemOf(taint.name).slice(0, 80)] : [])])], kind: 'archive', label: taint.label || null, from: taint.from || taint.kind,
       name: taint.name, order: ++flow.order, ctx: ctx.write, clearedIn: [], clean: new Set(), earlier: taint.earlier,
+      common: common || (PROJECT.has(flowBase(dir)) && dir.startsWith(`${flow.start}/`)),
     });
   }
 
@@ -1312,10 +1332,15 @@ class Walker {
   inline(text) {
     const flow = this.flow;
     const ctx = this.now;
-    flow.spend(1 + (Math.min(text.length, 100000) >> 3));
+    flow.spendText(Math.min(text.length, 100000));
     const found = inlineProgram(text);
     if (found.runs) this.report({ kind: 'fetch' });
+    // A file it writes something else into is no longer the download, unless what it writes came from another one.
+    const others = found.rewrites.length ? [...flow.files.values()].filter((f) => !found.rewrites.some((r) => flow.baseName(r) === f.name)) : [];
+    if (!others.some((f) => f.name && text.includes(f.name))) this.clear(found.rewrites, ctx);
     this.write(found.files, { kind: 'fetch' }, ctx);
+    // `os.system('curl … | sh')` is a shell command in quotes.
+    for (const command of found.commands) this.program({ v: command }, ctx, this.how, null, 'sh');
     if (!found.files.length) for (const f of flow.files.values()) if (programRuns(text, f.name)) this.report(f);
   }
 
@@ -1492,7 +1517,14 @@ class Walker {
     }
     if (!given.length) return argv;
     const all = given.map((x) => x.v).join(' ');
-    return argv.flatMap((x) => (x.v === slot ? given : x.v.includes(slot) && x.v.length < 20000 ? [{ v: x.v.split(slot).slice(0, 50).join(all), p: null }] : [x]));
+    return argv.flatMap((x) => {
+      if (x.v === slot) return given;
+      if (!x.v.includes(slot) || x.v.length >= 20000) return [x];
+      const parts = x.v.split(slot).slice(0, 50);
+      this.flow.expansion += x.v.length + all.length * parts.length;
+      if (this.flow.expansion > MAX_EXPANSION) { this.flow.skip('expansion-too-large', 'the arguments in this command expand to more text than this check will follow'); return [x]; }
+      return [{ v: parts.join(all), p: null }];
+    });
   }
 
   // `find . -name x.sh -exec bash {} \;` with the downloads it would find.
@@ -1599,7 +1631,8 @@ class Walker {
   overSsh(argv, input, ctx, how) {
     const at = this.afterFlags(argv, 1, [...'bcDEeFIiJLlmOopQRSWw'].map((l) => `-${l}`));
     if (at >= argv.length) return null;
-    const rest = argv.slice(at + 1);
+    // Its options can also come after the host.
+    const rest = argv.slice(this.afterFlags(argv, at + 1, [...'bcDEeFIiJLlmOopQRSWw'].map((l) => `-${l}`)));
     // What another machine prints is as unread as what a web server sends.
     const out = { kind: 'fetch', words: [] };
     this.inside(this.machine(argv[at].v), [], null, () => {
@@ -1826,6 +1859,15 @@ class Walker {
       if (source) this.write([to.slice(3)], source, ctx); else this.clear([to.slice(3)], ctx);
       return null;
     }
+    if (name === 'trap' && argv[1] && argv[1].v[0] !== '-') return this.program(argv[1], ctx, this.how, null);
+    if (name === 'tmux' && /^(new|new-session|neww|new-window|split-window|splitw)$/.test(args[0] || '')) {
+      const at = this.afterFlags(argv, 2, ['-s', '-n', '-t', '-c', '-x', '-y', '-e', '-F']);
+      if (at < argv.length) this.program({ v: argv.slice(at).map((x) => x.v).join(' ') }, ctx, this.how, null);
+      return null;
+    }
+    if ((name === 'at' || name === 'batch') && input) { this.names = ['sh']; this.report(input); return null; }
+    // The repository's own version of a file replaces the download.
+    if (name === 'git' && /^(checkout|restore)$/.test(args[0] || '')) { this.clear(argv.slice(2).filter((x) => x.v[0] !== '-'), ctx); return null; }
     if (name === 'echo' || name === 'printf' || name === 'write-output') {
       // Only when the download is the whole of what is printed. `echo "V=$V" > env.sh` with a version
       // number looked up from an API is not a downloaded script.
@@ -1844,6 +1886,8 @@ class Walker {
 
     // Everything else that reads a download and prints passes it on.
     let source = input;
+    // `echo y | cat a.sh`: given a file, these do not look at what is piped in.
+    if (source && /^(cat|tac|head|tail|bat|gc|get-content|type)$/.test(name) && !args.includes('-')) for (const x of argv.slice(1)) { const f = this.tainted(x, ctx); if (f) { source = f; break; } }
     if (!source && this.flow.files.size && READERS.has(name)) {
       for (const x of argv.slice(1)) { source = this.tainted(x, ctx) || (this.outputOf(x) && this.outputOf(x).file ? this.outputOf(x) : null); if (source) break; }
     }
@@ -1853,7 +1897,7 @@ class Walker {
     if (source && source === input && this.inherited && !READERS.has(name)) return null;
     if (isDecoderCall([name, ...args])) {
       const files = decodeOutputs(name, args);
-      const kind = source && source.kind !== 'text' ? source : { kind: 'decode' };
+      const kind = source && source.kind !== 'text' ? source : { kind: 'decode', local: !source && /^(gunzip|zcat|gzip|unxz|xz|xzcat|bunzip2|bzip2|bzcat|unzstd|zstd|zstdcat|lz4|brotli|gpg2?|age|sops)$/.test(name) };
       if (files.length) { this.write(files, kind, ctx); return null; }
       return kind;
     }
@@ -1912,7 +1956,8 @@ class Walker {
       if (t) {
         this.write(spots, t.kind === 'archive' ? { ...t, kind: t.from } : t, ctx);
         // Something out of an archive can be a folder with more in it.
-        if (t.kind === 'archive') for (const s of spots) for (const dir of this.readings(/\*/.test(base) ? into.v : s)) this.plant(dir, t, ctx);
+        // `*.ttf` brings only those, and `*` adds to what the folder already had.
+        if (t.kind === 'archive' && !(/\*\.\w+$/.test(base) && !/\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|rb|pl|exe|run|bin)$/i.test(base))) for (const s of spots) for (const dir of this.readings(/\*/.test(base) ? into.v : s)) this.plant(dir, t, ctx, null, /\*/.test(base) || s === into.v || s === into.p);
         if (moves) clearing.push(...this.readings(f));
       } else {
         this.clear(spots, ctx);
@@ -1951,7 +1996,7 @@ function trackDownloads(text, options = {}) {
   const flow = new Flow(options);
   const powershell = options.language === 'powershell';
   let clean = String(text || '').split(NUL).join('').split(ROOT).join('').split(BODY_MARK).join('');
-  if (!powershell) clean = prepare(clean, flow.bodies);
+  if (options.language !== 'inline' && !powershell) clean = prepare(clean, flow.bodies);
   if (options.limit && clean.length > options.limit) {
     flow.skip('command-too-long', `it is ${clean.length} characters long and only the first ${options.limit} were read for a download that is run later`);
     clean = clean.slice(0, options.limit);
@@ -1962,7 +2007,7 @@ function trackDownloads(text, options = {}) {
   walker.lang = powershell ? 'powershell' : 'sh';
   if (options.state) restore(flow, options.state);
   try {
-    if (powershell) walker.runPowerShell(clean, null); else walker.run(clean, null);
+    if (powershell) walker.runPowerShell(clean, null); else if (options.language === 'inline') walker.inline(clean); else walker.run(clean, null);
   } catch (err) {
     if (!(err instanceof OutOfWork)) throw err;
     flow.skip('too-much-work', 'the command names more files and folders than this check will follow, so the rest of it was not checked for a download that is run later');
@@ -1977,6 +2022,8 @@ function trackDownloads(text, options = {}) {
 // Only paths whose meaning lasts are kept: ones written out in full, and ones under a variable the command
 // never set, which has the same value next time. A `$(mktemp)` or a process number does not come back.
 const MAX_KEPT = 200;
+const ARCHIVE_NAME = /\.(tar|t[gxb]z2?|tzst|zip|7z|rar|gz|xz|bz2|zst|jar|whl|nupkg)$/i;
+const PROGRAM_FILE = /\.(py|js|mjs|cjs|ts|rb|pl|php)$/i;
 function lasting(flow) {
   const names = new Map();
   for (const [what, n] of flow.marks) { const m = /^var:([\w:]+):$/.exec(what); if (m && !/^[\d@*#?$!-]$/.test(m[1])) names.set(String(n), m[1]); }
@@ -1993,21 +2040,23 @@ function remember(flow, options) {
   for (const [key, f] of flow.files) {
     const path = keep(key);
     if (path === null || path.length > 2000) continue;
+    // Unpacking or decrypting a file that was already here is ordinary once the command is over.
+    if (f.kind === 'decode' && f.local) continue;
     let kind = f.kind;
     if (kind === 'text') {
       // Text is never kept. What is kept of a script is that it downloads something and runs it.
       if (f.text.length > 50000 || !/https?:|curl|wget|iwr|irm|invoke-|base64|:\/\//i.test(f.text)) continue;
-      const lang = /\.ps1$/i.test(key) ? 'powershell' : 'sh';
+      const lang = /\.ps1$/i.test(key) ? 'powershell' : PROGRAM_FILE.test(key) || /^#!.*\b(python[\d.]*|node|ruby|perl|php)\b/.test(f.text) ? 'inline' : 'sh';
       if (/\.(json|ya?ml|md|txt|html?|csv|toml)$/i.test(key) || !trackDownloads(f.text, { ...options, language: lang, state: null, keepState: false }).risky.length) continue;
       kind = 'script';
     }
-    files.push({ path, kind, label: f.label, name: f.name.split(NUL).length > 1 ? '' : f.name, words: f.words.slice(0, 30), order: f.order, said: !!f.said });
+    files.push({ path, kind, label: f.label, name: f.name.split(NUL).length > 1 ? '' : f.name, words: ARCHIVE_NAME.test(key) ? f.words.slice(0, 30) : [], order: f.order, said: !!f.said });
   }
   const trees = [];
   for (const t of flow.trees) {
     const dir = keep(t.dir);
     if (dir === null || dir.length > 2000) continue;
-    trees.push({ dir, loose: t.loose, words: t.words.slice(0, 30), label: t.label, from: t.from, order: t.order, said: !!t.said, clean: [...t.clean].map(keep).filter(Boolean).slice(0, 50) });
+    trees.push({ dir, loose: t.loose || t.common, words: t.words.slice(0, 30), label: t.label, from: t.from, order: t.order, said: !!t.said, clean: [...t.clean].map(keep).filter(Boolean).slice(0, 50) });
   }
   const last = (list) => list.sort((a, b) => a.order - b.order).slice(-MAX_KEPT);
   return { files: last(files), trees: last(trees).slice(-MAX_TREES / 2) };
@@ -2018,8 +2067,9 @@ function restore(flow, state) {
   const strings = (list) => (Array.isArray(list) ? list.filter((w) => typeof w === 'string').slice(0, 50) : []);
   const all = [...(state.files || []).map((f) => ['file', f]), ...(state.trees || []).map((t) => ['tree', t])].filter(([, x]) => x && typeof x === 'object').sort((a, b) => a[1].order - b[1].order);
   for (const [what, x] of all.slice(-MAX_KEPT * 2)) {
+    if (typeof (what === 'file' ? x.path : x.dir) !== 'string') continue;
     const shared = { label: typeof x.label === 'string' ? show(x.label, 60) : null, words: strings(x.words), order: ++flow.order, ctx: flow.base, clearedIn: [], said: !!x.said, earlier: true };
-    if (what === 'file') flow.files.set(back(x.path), { ...shared, kind: ['fetch', 'decode', 'script'].includes(x.kind) ? x.kind : 'fetch', name: String(x.name || '') });
+    if (what === 'file') flow.files.set(back(x.path), { ...shared, kind: ['fetch', 'decode', 'script'].includes(x.kind) ? x.kind : 'fetch', name: typeof x.name === 'string' ? x.name : '' });
     else flow.trees.push({ ...shared, dir: back(x.dir), loose: !!x.loose, kind: 'archive', from: x.from === 'decode' ? 'decode' : 'fetch', clean: new Set(strings(x.clean).map(back)) });
   }
 }

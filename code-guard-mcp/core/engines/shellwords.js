@@ -61,7 +61,7 @@ const WRAPPERS = new Map(Object.entries({
   stdbuf: { values: 'ioe' }, nice: { values: 'n' }, ionice: { values: 'cnp' }, timeout: { values: 'ks' },
   command: {}, builtin: {}, exec: { values: 'a' }, xargs: { values: 'ILnPdaEs' }, script: {}, unbuffer: {},
   chroot: { args: 1 }, runuser: { values: 'ug' }, su: {}, strace: { values: 'eopsu' }, watch: { values: 'n' },
-  'systemd-run': {}, caffeinate: { values: 't' }, winpty: {}, fakeroot: {}, flock: { args: 1, values: 'wE' },
+  'systemd-run': {}, caffeinate: { values: 't' }, winpty: {}, fakeroot: {}, unshare: {}, screen: { values: 'Schpstx' }, flock: { args: 1, values: 'wE' },
 }));
 
 // The long spellings, for all of them together: none means one thing to one wrapper and another to the next.

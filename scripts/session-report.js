@@ -106,6 +106,10 @@ function runHook(call, session, state) {
     const worker = new Worker(`
       const fs = require('fs');
       const { parentPort, workerData } = require('worker_threads');
+      // The hook counts its time limit from the start of its process. Here that is the start of this thread.
+      const clock = performance.now.bind(performance);
+      const began = clock();
+      Object.defineProperty(performance, 'now', { value: () => clock() - began, configurable: true });
       const write = fs.writeSync;
       fs.writeSync = (fd, ...rest) => { if (fd !== 1) return write(fd, ...rest); parentPort.postMessage(String(rest[0])); return Buffer.byteLength(String(rest[0])); };
       require('module').syncBuiltinESMExports();

