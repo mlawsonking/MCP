@@ -13,9 +13,16 @@ const SELECT_MS = 5000;
 const PARSE_MS = 10000; // for parsing the page before that; the worst 3 MB of markup takes seconds
 const GRACE_MS = 500; // the thread stops itself at SELECT_MS and is reused; if it cannot, it is ended
 const STARTUP_MS = 15000;
-const MEMORY_MB = 768;
 const MAX_TEXT = 5000000; // characters in the answer; Vercel refuses to send more than 4.5 MB anyway
-const THREADS = 3; // at once, so that one slow request does not hold up the next
+
+// Three threads for ordinary pages, so that a slow request does not hold up the next, and one with more
+// memory for large ones. The worst 3 MB of markup needs 0.9 GB, so two of those must not run at once on
+// an instance with 2 GB. The worst page under LARGE needs 0.2 GB.
+const LARGE = 400000; // characters of HTML
+const THREADS = { ordinary: { size: 3, memoryMb: 256 }, large: { size: 1, memoryMb: 1024 } };
+// As much as the main thread has. A selector nested thousands deep runs out of it at once and counts as
+// invalid; with the usual 4 MB for a thread it compiles instead, for seconds.
+const STACK_MB = 1;
 
 const SLOW = 'the selectors took too long on this page';
 
@@ -62,22 +69,18 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-extractor') 
     parentPort.postMessage({ ready: true });
   });
 } else {
-  const extractor = pool({
-    file: __filename,
-    role: 'agent-tools-extractor',
-    memoryMb: MEMORY_MB,
-    size: THREADS,
-    words: {
-      name: 'extractor',
-      slow: (seconds) => `the page took longer than ${seconds} seconds to parse`,
-      memory: 'the page and selectors needed too much memory',
-      failed: 'the selectors could not be run on this page',
-    },
-  });
+  const words = {
+    name: 'extractor',
+    slow: (seconds) => `the page took longer than ${seconds} seconds to parse`,
+    memory: 'the page and selectors needed too much memory',
+    failed: 'the selectors could not be run on this page',
+  };
+  const ordinary = pool({ file: __filename, role: 'agent-tools-extractor', words, stackMb: STACK_MB, ...THREADS.ordinary });
+  const large = pool({ file: __filename, role: 'agent-tools-extractor', words, stackMb: STACK_MB, ...THREADS.large });
 
   module.exports = {
     // `selectors` is a list of [key, selector]. Resolves to { key: text, list of texts, or null }.
-    extract: (html, url, selectors) => extractor.run({ html, url, selectors }, { timeoutMs: PARSE_MS, startupMs: STARTUP_MS }),
-    warm: extractor.warm,
+    extract: (html, url, selectors) => (html.length > LARGE ? large : ordinary).run({ html, url, selectors }, { timeoutMs: PARSE_MS, startupMs: STARTUP_MS }),
+    warm: ordinary.warm,
   };
 }

@@ -12,6 +12,9 @@ const nest = (pseudo, n) => `${`${pseudo}(`.repeat(n)}a${')'.repeat(n)}`;
 const links = '<a>x</a>'.repeat(1000);
 const ok = (r) => r.code === 200 && r.json.ok === true;
 const answers = (r) => [200, 422, 500].includes(r.code) && typeof r.json.ok === 'boolean';
+// The selector was dealt with: it matched nothing or counted as invalid. An error is not good enough, or
+// one that hangs until it is cut off, and a thread that never starts, would pass.
+const nothing = (r) => ok(r) && (r.json.data.b === null || (Array.isArray(r.json.data.b) && r.json.data.b.length === 0));
 
 const CASES = {
   '* extract: 500,000 nested elements': ['extract', () => deep(500000), { a: 'h1', b: 'div' }, (r) => ok(r) && r.json.data.a === 'x' && r.json.data.b === 'deep'],
@@ -21,13 +24,13 @@ const CASES = {
   '* extract: :has() over deep nesting is cut off': ['extract', () => deep(100000), { b: 'div:has(b)[]' }, (r) => r.code === 500 && /too long/.test(r.json.detail)],
   'extract: sibling chain over a wide list': ['extract', () => `<ul>${'<li>'.repeat(20000)}`, { b: 'li ~ li ~ li ~ p ~ li[]' }, ok],
   'extract: positional selectors over a wide list': ['extract', () => `<ul>${'<li><a>x</a>'.repeat(20000)}`, { b: 'li:gt(1) a[]', c: 'li:gt(1) + li[]' }, (r) => ok(r) && r.json.data.b.length === 19998],
-  'selector: 100,000 nested :not()': ['extract', () => links, { b: nest(':not', 100000) }, answers],
-  'selector: 3,000 nested :has()': ['extract', () => links, { b: nest(':has', 3000) }, answers],
-  'selector: 5,000 nested :is()': ['extract', () => links, { b: nest(':is', 5000) }, answers],
-  'selector: 5,000 nested :not(:first)': ['extract', () => links, { b: `a${':not(:first'.repeat(5000)}${')'.repeat(5000)}` }, answers],
-  'selector: 100,000 child combinators': ['extract', () => deep(2000), { b: `${'div>'.repeat(100000)}p[]` }, answers],
-  'selector: 100,000 alternatives': ['extract', () => links, { b: `${'a,'.repeat(100000)}a` }, answers],
-  'selector: 200,000 backslashes': ['extract', () => links, { b: '\\'.repeat(200000) }, answers],
+  'selector: 100,000 nested :not()': ['extract', () => links, { b: nest(':not', 100000) }, nothing],
+  'selector: 3,000 nested :has()': ['extract', () => links, { b: nest(':has', 3000) }, nothing],
+  'selector: 5,000 nested :is()': ['extract', () => links, { b: nest(':is', 5000) }, nothing],
+  'selector: 5,000 nested :not(:first)': ['extract', () => links, { b: `a${':not(:first'.repeat(5000)}${')'.repeat(5000)}` }, nothing],
+  'selector: 100,000 child combinators': ['extract', () => deep(2000), { b: `${'div>'.repeat(100000)}p[]` }, nothing],
+  'selector: 100,000 alternatives': ['extract', () => links, { b: `${'a,'.repeat(100000)}a` }, nothing],
+  'selector: 200,000 backslashes': ['extract', () => links, { b: '\\'.repeat(200000) }, nothing],
   'read: 20,000 nested elements is cut off': ['read', () => deep(20000), null, (r) => r.code === 500 && r.json.ok === false],
   'read: 2,000 nested elements': ['read', () => deep(2000), null, (r) => ok(r) && /deep$/.test(r.json.markdown)],
   'read: 5,000 nested elements': ['read', () => deep(5000), null, (r) => ok(r) && /deep$/.test(r.json.markdown)],

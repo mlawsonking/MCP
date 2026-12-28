@@ -7,6 +7,7 @@
 
 const { sendJson, handleOptions, safeFetch, track } = require('../lib/common.js');
 const { extract, warm } = require('../lib/extractor.cjs');
+const { Busy, RETRY_SECONDS } = require('../lib/threads.cjs');
 
 module.exports = async (req, res) => {
   if (handleOptions(req, res)) return;
@@ -30,6 +31,10 @@ module.exports = async (req, res) => {
   try {
     data = await extract(f.text, f.finalUrl, keys.map((k) => [k, String(selectors[k])]));
   } catch (e) {
+    if (e instanceof Busy) {
+      res.setHeader('Retry-After', String(RETRY_SECONDS));
+      return sendJson(res, 503, { ok: false, error: 'Busy', detail: e.message });
+    }
     return sendJson(res, 500, { ok: false, error: 'Extraction failed', detail: String((e && e.message) || e) });
   }
   track(req, 'guard_call', { product: 'agent-tools', endpoint: 'extract' });

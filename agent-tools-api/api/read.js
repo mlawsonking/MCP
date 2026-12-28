@@ -2,6 +2,7 @@
 // GET /api/read?url=https://example.com[&format=json|markdown]
 const { sendJson, handleOptions, safeFetch, track, upgradeInfo } = require('../lib/common.js');
 const { toMarkdown } = require('../lib/reader.cjs');
+const { Busy, RETRY_SECONDS } = require('../lib/threads.cjs');
 
 module.exports = async (req, res) => {
   if (handleOptions(req, res)) return;
@@ -23,6 +24,10 @@ module.exports = async (req, res) => {
   try {
     ({ title, byline, excerpt, markdown } = await toMarkdown(f.text, f.finalUrl));
   } catch (e) {
+    if (e instanceof Busy) {
+      res.setHeader('Retry-After', String(RETRY_SECONDS));
+      return sendJson(res, 503, { ok: false, error: 'Busy', detail: e.message });
+    }
     return sendJson(res, 500, { ok: false, error: 'Failed to parse content', detail: String((e && e.message) || e) });
   }
 

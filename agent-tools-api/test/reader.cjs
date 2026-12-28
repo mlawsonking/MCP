@@ -85,6 +85,22 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   r = await settled(toMarkdown(`${'<div>'.repeat(1000)}x`, PAGE));
   check('1,000 nested elements still convert', r.markdown === 'x', `${JSON.stringify(r)} after ${Date.now() - t} ms`);
 
+  // ---- more pages than it can take. The reader has one thread.
+  serve(`${PAGE}slow`, SLOW);
+  serve(`${PAGE}ok`, '<p>ordinary');
+  const crowd = [call(read, { url: `${PAGE}slow` })];
+  await new Promise((ok) => setTimeout(ok, 300));
+  const began = Date.now();
+  const timed = (p) => p.then((res) => ({ ...res, ms: Date.now() - began }));
+  for (let i = 0; i < 10; i++) crowd.push(timed(call(read, { url: `${PAGE}ok` })));
+  await new Promise((ok) => setTimeout(ok, 300));
+  const extra = await timed(call(read, { url: `${PAGE}ok` }));
+  check('one page too many is turned away at once', extra.code === 503 && extra.ms < 2000 && /busy/.test(extra.json.detail) && extra.headers['Retry-After'] === '5', `${extra.body} after ${extra.ms} ms`);
+  const waited = await Promise.all(crowd.slice(1));
+  check('a page behind a slow one is turned away after 5 seconds', waited.every((w) => w.code === 503 && w.ms > 4000 && w.ms < 9000), waited.map((w) => `${w.code} ${w.ms}`).join());
+  await last().terminate();
+  await crowd[0];
+
   // ---- a thread that cannot start. The cause names files on the server, so only the log gets it.
   await last().terminate();
   serve(`${PAGE}p`, '<p>hello');

@@ -9,7 +9,8 @@ const { serve, call } = require('./_stub-net.cjs');
 const extract = require('../api/extract.js');
 
 const URL_ = 'https://fixtures.example.com/';
-serve(`${URL_}deep`, `<title>t</title>${'<div>'.repeat(100000)}deep`);
+serve(`${URL_}deep`, `<title>t</title>${'<div>'.repeat(75000)}deep`); // under the size for the large-page thread
+serve(`${URL_}large`, '<a>x'.repeat(700000)); // near the most there is memory for
 serve(`${URL_}page`, '<title>t</title><h1>Hello</h1><a href="/x">x</a>');
 serve(`${URL_}wide`, `<ul>${Array.from({ length: 20000 }, (_, i) => `<li>${i}`).join('')}</ul>`);
 serve(`${URL_}text`, `${'<div>'.repeat(3000)}${'long text '.repeat(1000)}`);
@@ -44,11 +45,33 @@ const LIMIT = 9000; // 5.5 seconds, plus parsing the page, on a busy machine
   clearInterval(beat);
   check(`the process was never held up (${stall} ms)`, stall < 1000, `${stall} ms`);
 
-  // More than there are threads: each is still answered, and so is the one behind them.
-  const flood = Array.from({ length: 4 }, () => ask('deep', { b: 'html:has(div:has(div:has(b)))' }));
+  // Far more than there are threads. Nobody waits for all of them.
+  const flood = Array.from({ length: 16 }, () => ask('deep', { b: 'html:has(div:has(div:has(b)))' }));
   r = await ask('page', { h: 'h1' });
-  check('a request behind more hostile ones than there are threads is answered', r.code === 200, r.body);
-  check('and so are they', (await Promise.all(flood)).every((f) => f.code === 500 && /too long/.test(f.json.detail)));
+  const full = r;
+  check(`a request behind more than may wait is turned away at once (${r.ms} ms)`, r.code === 503 && r.ms < 1500 && r.json.ok === false && /busy/.test(r.json.detail) && r.headers['Retry-After'] === '5', r.body);
+  const all = await Promise.all(flood);
+  const turned = all.filter((f) => f.code === 503);
+  check('those that waited are turned away after 5 seconds', turned.length > 0 && turned.every((f) => f.ms < LIMIT), all.map((f) => `${f.code} ${f.ms}`).join());
+  check('and the rest are cut off', all.every((f) => f.code === 503 || (f.code === 500 && /too long/.test(f.json.detail))) && full.code === 503, all.map((f) => f.body.slice(0, 90)).join());
+  r = await ask('page', { h: 'h1' });
+  check('after that, requests are answered again', r.code === 200 && r.json.data.h === 'Hello', r.body);
+
+  // The two kinds of thread.
+  const large = ask('large', { b: 'a[]' });
+  await new Promise((ok) => setTimeout(ok, 200));
+  r = await ask('page', { h: 'h1' });
+  check('an ordinary page does not wait for a large one', r.code === 200, r.body);
+  r = await large;
+  check('the worst 3 MB of markup is answered', r.code === 200 && r.json.data.b.length === 700000, r.body.slice(0, 200));
+
+  // A thread that runs out of memory must not take the process with it. That was a matter of luck,
+  // so it is tried several times.
+  const { pool } = require('../lib/threads.cjs');
+  const small = pool({ file: require.resolve('./_hungry.cjs'), role: 'hungry', memoryMb: 400, words: { name: 'test', slow: () => 'slow', memory: 'out of memory', failed: 'failed' } });
+  const ends = [];
+  for (let i = 0; i < 5; i++) ends.push(await small.run('<a>x'.repeat(700000), { timeoutMs: 60000, startupMs: 60000 }).then(() => 'finished', (e) => e.message));
+  check('running out of memory is only an error, five times', ends.every((e) => e === 'out of memory'), ends.join());
 
   // 20,000 siblings. Used to build a list of 200 million, run out of memory and answer [].
   r = await ask('wide', { b: 'li:gt(1) + li[]' });
