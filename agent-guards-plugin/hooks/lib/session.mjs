@@ -69,9 +69,9 @@ function fitting(rev, state) {
   let { files, trees } = state;
   for (;;) {
     const text = JSON.stringify({ rev, files, trees });
-    if (Buffer.byteLength(text) <= MAX_BYTES || files.length + trees.length < 2) return text;
-    files = files.slice(files.length >> 1);
-    trees = trees.slice(trees.length >> 1);
+    if (Buffer.byteLength(text) <= MAX_BYTES || !(files.length + trees.length)) return text;
+    files = files.slice(Math.ceil(files.length / 2));
+    trees = trees.slice(Math.ceil(trees.length / 2));
   }
 }
 

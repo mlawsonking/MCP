@@ -752,52 +752,73 @@ function riskyPatterns(pipeline, env = Object.create(null), wroteEarlier = () =>
 
 const DIRECT = new Set(['cmd-remote-to-shell', 'cmd-decode-to-shell', 'cmd-dynamic-exec', 'cmd-unresolved-exec']);
 
-// PowerShell written so that the reader of install commands can take it. Comments go, a block or a pair of
-// parentheses becomes commands of its own, a backslash is a folder, a backtick joins lines, and a command line
-// in quotes given to another shell is added at the end.
+// PowerShell written so that the reader of install commands can take it. Comments go, a block becomes commands of
+// its own, a backslash is a folder and a backtick joins lines. What is in parentheses is a command of its own as
+// well, and is moved to the end so that what follows them still belongs to the command they are in. So is a
+// command line in quotes that is given to another shell.
+const PS_FLAGS = '(?:[ \\t]+-(?!f|c)\\w+(?:[ \\t]+\\w+)?){0,8}';
+const PS_COMMAND = '-c(?:o(?:m(?:m(?:a(?:nd?)?)?)?)?)?';
+const GIVEN_TO_A_SHELL = new RegExp(`(?:^|[\\s/])(?:cmd(?:\\.exe)?'?\\s(?:.*\\s)?/[ck]|(?:pwsh|powershell)(?:\\.exe)?'?${PS_FLAGS}[ \\t]+${PS_COMMAND}|(?:bash|sh)(?:\\.exe)?'?\\s(?:-\\S+\\s+){0,5}-\\w*c|iex|invoke-expression(?:\\s+-command)?)\\s*$`, 'i');
+const PIPED_TO_IEX = /^\s*\|\s*(?:iex|invoke-expression)\b/i;
+const PS_LAUNCH = new RegExp(`(^|[\\n;|&])[ \\t]*(?:pwsh|powershell)(?:\\.exe)?${PS_FLAGS}[ \\t]+${PS_COMMAND}[ \\t]+`, 'gi');
 function powershellText(src, depth = 0) {
-  const out = [];
-  const inner = [];
+  const inner = [];            // text that is a program for some shell
+  const done = [];             // commands that were in parentheses
+  const open = [{ out: [], said: '' }];
   const closers = [];
-  let statement = '';          // the last few words, to know who a quoted string is given to
-  const put = (t) => { out.push(t); statement = /[\n;|]/.test(t) ? '' : (statement + t).slice(-300); };
+  const top = () => open[open.length - 1];
+  const put = (t) => { const o = top(); o.out.push(t); o.said = /[\n;|]/.test(t) ? '' : (o.said + t).slice(-300); };
+  const close = () => { done.push(open.pop().out.join('')); put(' $_ '); };
+  const given = (text, after) => { if (GIVEN_TO_A_SHELL.test(top().said) || PIPED_TO_IEX.test(src.slice(after, after + 60))) inner.push(text); };
   for (let i = 0; i < src.length; i++) {
     const ch = src[i];
     const two = src.slice(i, i + 2);
     if (two === "@'" || two === '@"') {
-      const open = /^@['"][ \t]*\r?\n/.exec(src.slice(i, i + 200));
-      if (open) { const end = src.indexOf(`\n${two[1]}@`, i + open[0].length - 1); put("''"); i = end === -1 ? src.length : end + 2; continue; }
+      const start = /^@['"][ \t]*\r?\n/.exec(src.slice(i, i + 200));
+      if (start) {
+        const from = i + start[0].length;
+        const end = src.indexOf(`\n${two[1]}@`, from - 1);
+        given(src.slice(from, end === -1 ? src.length : end), end === -1 ? src.length : end + 3);
+        put("''");
+        i = end === -1 ? src.length : end + 2;
+        continue;
+      }
     }
     if (two === '<#') { const end = src.indexOf('#>', i + 2); put(' '); i = end === -1 ? src.length : end + 1; continue; }
     if (ch === '#' && (i === 0 || /[\s;(){}|]/.test(src[i - 1]))) { const end = src.indexOf('\n', i); i = end === -1 ? src.length : end - 1; continue; }
+    // After `--%` the rest of the line is passed on as it is.
+    if (two === '--' && src[i + 2] === '%') { const end = src.indexOf('\n', i); const rest = src.slice(i + 3, end === -1 ? src.length : end); put(rest.replace(/[;&(){}#'"`]/g, ' ').replace(/\\/g, '/')); i += 2 + rest.length; continue; }
     if (ch === "'" || ch === '"') {
       let text = '';
       for (i++; i < src.length; i++) {
         if (src[i] === ch) { if (src[i + 1] !== ch) break; i++; } else if (src[i] === '`' && ch === '"') i++;
         text += src[i] === undefined ? '' : src[i];
       }
-      if (/(?:^|[\s/\\])(?:cmd(?:\.exe)?['"]?\s(?:.*\s)?\/[ck]|(?:pwsh|powershell)(?:\.exe)?['"]?\s(?:.*\s)?-c\w*|(?:bash|sh)(?:\.exe)?['"]?\s(?:.*\s)?-\w*c|iex|invoke-expression(?:\s+-command)?)\s*$/i.test(statement)) inner.push(text);
+      given(text, i + 1);
       put(`'${text.replace(/['\n]/g, ' ').replace(/\\/g, '/')}'`);
       continue;
     }
     if (ch === '`') { if (/[\r\n]/.test(src[i + 1] || '')) { put(' '); i += src[i + 1] === '\r' ? 2 : 1; } else if (i + 1 < src.length) put(src[++i]); continue; }
-    if (ch === '{' && src[i - 1] === '$') { const end = src.indexOf('}', i); put(src.slice(i, end === -1 ? src.length : end + 1)); i = end === -1 ? src.length : end; continue; }
+    if (two === '${') { const end = src.indexOf('}', i); put(src.slice(i, end === -1 ? src.length : end + 1)); i = end === -1 ? src.length : end; continue; }
     if (two === '@(') { closers.push(' '); put(' '); i++; continue; }
-    if (two === '$(' || two === '@{') { closers.push('\n'); put('\n'); i++; continue; }
-    if (ch === '(' || ch === '{') { closers.push('\n'); put('\n'); continue; }
-    if (ch === ')' || ch === '}') { put(closers.pop() || '\n'); continue; }
+    if (two === '$(' || ch === '(') { closers.push(null); open.push({ out: [], said: '' }); if (two === '$(') i++; continue; }
+    if (two === '@{' || ch === '{') { closers.push('\n'); put('\n'); if (ch === '@') i++; continue; }
+    if (ch === ')' || ch === '}') { const how = closers.pop(); if (how === null) close(); else put(how || '\n'); continue; }
     put(ch === '\\' ? '/' : ch);
   }
-  const text = out.join('')
+  while (open.length > 1) close();
+  const text = [top().out.join(''), ...done].join('\n')
     .replace(/(^|[\n;|&])[ \t]*(?:\[\w+\][ \t]*)?\$[\w:]+[ \t]*\+?=(?!=)/g, '$1 ')
     .replace(/(^|[\n;|&])[ \t]*cmd(?:\.exe)?[ \t]+(?:\/\w+[ \t]+){0,4}?\/[ck][ \t]+/gi, '$1 ')
+    .replace(PS_LAUNCH, '$1 ')
     .replace(/(^|[\n;|&])[ \t]*wsl(?:\.exe)?[ \t]+(?:-[ude][ \t]+\S+[ \t]+|--[ \t]+)?/gi, '$1 ')
-    .replace(/(^|[\n;|&])[ \t]*(?:start-process|saps|start)[ \t]+(?:-filepath[ \t]+)?([^\s;|]+)([^\n;|]*)/gi, (m, before, name, rest) => `${before} ${name} ${rest.replace(/(^|\s)-a\w*(?=\s)/i, ' ').replace(/[',]/g, ' ')}`);
+    .replace(/(^|[\n;|&])[ \t]*(?:start-process|saps|start)[ \t]+(?:-\w+[ \t]+){0,5}([^\s;|]+)([^\n;|]*)/gi, (m, before, name, rest) => `${before} ${name} ${rest.replace(/(^|\s)-a\w*(?=\s)/i, ' ').replace(/[',]/g, ' ')}`);
   return depth < 3 ? [text, ...inner.slice(0, 50).map((t) => powershellText(t, depth + 1))].join('\n') : text;
 }
 
 // `options`: `deadline`, and for the file tracker `language`, `cwd`, `home`, `temp`, `windows`, `state` and
-// `keepState` (see trackDownloads).
+// `keepState` (see trackDownloads). `onInstalls` is given what is installed before anything else is worked out, and
+// when it returns true the rest is left: a caller that already knows its answer does not have to survive the rest.
 function parse(command, options = {}) {
   const unchecked = [];
   const deadline = options.deadline || Date.now() + DEFAULT_BUDGET_MS;
@@ -827,6 +848,8 @@ function parse(command, options = {}) {
     }
   });
   if (left) unchecked.push({ id: 'installs-unread', reason: `it ran out of time with ${left} of its ${pipelines.length} commands not read for packages` });
+
+  if (options.onInstalls && options.onInstalls(installs)) return { installs, risky: [], unchecked, pipelines: pipelines.length, rules_version: NAME_RULES_VERSION };
 
   // Assignments carry forward across pipelines, so the map is built as the command line is walked
   // rather than per pipeline.

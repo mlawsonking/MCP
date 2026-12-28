@@ -20,31 +20,30 @@ const clip = (text, id) => `${text.length > 600 ? `${text.slice(0, 600)}…` : t
 // Returns { result, state }. `result` is null when there is nothing in the command to look at. `state` is what
 // a later command in the session needs to know, when `context.keepState` asks for it. `context` also says which
 // language the command is in and where it runs (see trackDownloads in engines/shellflow.js).
+//
+// Names are decided first. A command with a blocked name in it is refused whatever else it does, so nothing that
+// goes wrong in reading the rest, not even one that ends the process, can let it through.
 export function analyse(command, started, context = {}) {
-  const parsed = read(command, started, context);
-  return { result: findings(parsed, started), state: parsed.state || null };
-}
-
-function read(command, started, context) {
   const { parse } = require('../../core/engines/shellcmd.js');
-  return parse(command, { ...context, deadline: started + PARSE_MS });
+  let names = null;
+  const parsed = parse(command, {
+    ...context,
+    deadline: started + PARSE_MS,
+    onInstalls(installs) { names = nameFindings(installs, started); return names.blocking.length > 0; },
+  });
+  return { result: findings(parsed, names), state: parsed.state || null };
 }
 
-function findings(parsed, started) {
-  const { show } = require('../../core/lib/show.js');
-  const deadline = started + NAMES_MS;
-  if (!parsed.installs.length && !parsed.risky.length && !parsed.unchecked.length) return null;
-
-  const { inspect } = require('../../core/engines/pkgname.js');
-
+function nameFindings(installs, started) {
   const blocking = [];
   const warnings = [];
   const unread = [];
-  // What a size limit left out. Unlike `unread` this is said out loud: it only happens to a command of
-  // extraordinary size, and there "nothing found" would be a claim about text nobody looked at.
-  const limits = parsed.unchecked.map((u) => u.reason);
   const seen = new Map();
-  for (const install of parsed.installs) {
+  if (!installs.length) return { blocking, warnings, unread, names: [], checked: 0 };
+  const { show } = require('../../core/lib/show.js');
+  const { inspect } = require('../../core/engines/pkgname.js');
+  const deadline = started + NAMES_MS;
+  for (const install of installs) {
     for (const skip of install.skipped) if (unread.length < MAX_KEPT) unread.push(`${skip.arg} (${skip.reason})`);
     for (const pkg of install.packages) seen.set(`${install.ecosystem}:${pkg.name}`, [pkg.name, install.ecosystem]);
   }
@@ -74,6 +73,14 @@ function findings(parsed, started) {
     warnings.length = 0;
   }
   if (!blocking.length) checked = check({});
+  return { blocking, warnings, unread, names, checked };
+}
+
+function findings(parsed, { blocking, warnings, unread, names, checked }) {
+  if (!parsed.installs.length && !parsed.risky.length && !parsed.unchecked.length) return null;
+  // What a size limit left out. Unlike `unread` this is said out loud: it only happens to a command of
+  // extraordinary size, and there "nothing found" would be a claim about text nobody looked at.
+  const limits = parsed.unchecked.map((u) => u.reason);
   // Every line the user sees carries its rule id, package findings and command findings alike. It is
   // how someone looks a finding up, and how they tell us which rule is wrong.
   // What the command does goes first: the list is cut at twenty lines, and names are what padding is made of.

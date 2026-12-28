@@ -1334,7 +1334,9 @@ class Walker {
     if (found.runs) this.report({ kind: 'fetch' });
     // A file it writes something else into is no longer the download, unless what it writes came from another one.
     const others = found.rewrites.length ? [...flow.files.values()].filter((f) => !found.rewrites.some((r) => flow.baseName(r) === f.name)) : [];
-    if (!others.some((f) => f.name && text.includes(f.name))) this.clear(found.rewrites, ctx);
+    // Nor one that it reads as well: `s=open('a.sh').read(); open('a.sh','w').write(s.replace(…))` is a patch.
+    const times = (r) => text.split(r).length - 1;
+    if (!others.some((f) => f.name && text.includes(f.name))) this.clear([...new Set(found.rewrites)].filter((r) => times(r) <= found.rewrites.filter((x) => x === r).length), ctx);
     this.write(found.files, { kind: 'fetch' }, ctx);
     // `os.system('curl … | sh')` is a shell command in quotes.
     for (const command of found.commands) this.program({ v: command }, ctx, this.how, null, 'sh');
@@ -1864,7 +1866,10 @@ class Walker {
     }
     if ((name === 'at' || name === 'batch') && input) { this.names = ['sh']; this.report(input); return null; }
     // The repository's own version of a file replaces the download.
-    if (name === 'git' && /^(checkout|restore)$/.test(args[0] || '')) { this.clear(argv.slice(2).filter((x) => x.v[0] !== '-'), ctx); return null; }
+    if (name === 'git' && /^(checkout|restore)$/.test(args[0] || '')) {
+      if (!args.some((a) => /^(-[bBS]|--staged|--orphan|--detach)$/.test(a))) this.clear(argv.slice(2).filter((x) => x.v[0] !== '-' && !/(^|\/)\.{0,2}\/?$/.test(x.v)), ctx);
+      return null;
+    }
     if (name === 'echo' || name === 'printf' || name === 'write-output') {
       // Only when the download is the whole of what is printed. `echo "V=$V" > env.sh` with a version
       // number looked up from an API is not a downloaded script.

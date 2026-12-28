@@ -214,6 +214,8 @@ for (const c of corpusCaught) {
   const lone = ['curl -O https://x.test/a.tgz', 'iwr https://x.test/a -OutFile a.ps1', 'docker exec c wget x.test/a'];
   ck('and wakes for a download on its own', lone.every(worthParsing), lone.filter((c) => !worthParsing(c)).join());
   const PS = require('./powershell-cases.cjs').RUNS;
+  const packed = ['<# x #>npm i express', '&npm i express', '{npm i express}', '(npm i express)', '$x=npm i express', 'cmd /c "npm i express"'];
+  ck('and for an install with nothing but a sign in front of it', packed.every(worthParsing), packed.filter((c) => !worthParsing(c)).join());
   const sleeping = [...DIRECT, ...PS].filter((c) => !worthParsing(c));
   ck('and for every PowerShell command and direct run the engine catches', sleeping.length === 0, JSON.stringify(sleeping.slice(0, 3)));
   const mute = PS.filter((c) => !/\[cmd-/.test(hook('pre-bash.mjs', { hook_event_name: 'PreToolUse', tool_name: 'PowerShell', tool_input: { command: c } }).stdout));
@@ -295,6 +297,24 @@ section('a download in one call and the run in a later one');
   ck('a damaged file is the same as none', s.sh('bash h.sh') === '');
   for (const f of files()) writeFileSync(path.join(folder, f), '{"files":[{"path":7},null,{"path":"/a","label":{}}],"trees":[4]}');
   ck('and so is one with the wrong things in it', !/did not run|stopped early/.test(s.sh('bash h.sh')));
+}
+{
+  // Two hooks at once: each applies its own change to what the other left.
+  process.env.AGENT_GUARDS_HOME = path.join(HOME, 'merge');
+  const { openSession } = await import(pathToFileURL(path.join(PLUGIN, 'hooks', 'lib', 'session.mjs')).href);
+  const file = (at, order, more = {}) => ({ path: at, kind: 'fetch', label: at, name: at, words: [], order, said: false, ...more });
+  const kept = (id) => { const { state } = openSession(id); return state ? state.files.map((f) => f.path + (f.said ? '!' : '')).sort().join() : ''; };
+  openSession('m').save({ files: [file('/a', 1), file('/c', 2)], trees: [] });
+  const one = openSession('m');
+  const two = openSession('m');
+  one.save({ files: [file('/c', 1, { said: true })], trees: [] });
+  two.save({ files: [file('/a', 1), file('/c', 2), file('/b', 3)], trees: [] });
+  ck('a removal, a flag and an addition all survive', kept('m') === '/b,/c!', kept('m'));
+  openSession('big').save({ files: Array.from({ length: 200 }, (_, i) => file(`/${'p'.repeat(20000)}${i}`, i)), trees: [] });
+  ck('what is too much to keep is cut, newest last', kept('big').includes('p199') && !kept('big').includes('p0,'));
+  openSession('huge').save({ files: [file('/x'.repeat(600000), 1)], trees: [{ dir: '/y'.repeat(600000), words: [], clean: [], order: 2 }] });
+  ck('and a single one that is too large is dropped', kept('huge') === '');
+  delete process.env.AGENT_GUARDS_HOME;
 }
 {
   // Whatever a command quotes reaches the agent's context as inert text.

@@ -10,8 +10,8 @@
 // catch through this, and every fetcher and decoder the engine knows by name; add a rule there and this
 // has to keep up.
 
-// The name of a program, however it is reached: `/usr/bin/npm`, `npm.cmd`, `{npm,install,x}`.
-const named = (names, before = '') => new RegExp(`(?:^|[\\s;&|(){},=/\\\\\`${before}])(?:${names})(?:\\.(?:exe|cmd|bat|ps1))?(?=[\\s;&|(){},<>\`]|$)`, 'i');
+// The name of a program, however it is reached: `/usr/bin/npm`, `npm.cmd`, `{npm,install,x}`, `<# x #>npm`.
+const named = (names, before = '') => new RegExp(`(?:^|[\\s;&|(){},=>/\\\\\`${before}])(?:${names})(?:\\.(?:exe|cmd|bat|ps1))?(?=[\\s;&|(){},<>\`]|$)`, 'i');
 
 const WORTH_PARSING = [
   named('npm|pnpm|yarn|bunx?|npx|pip[\\d.]*|pipx|uv|poetry|python[\\d.]*'),

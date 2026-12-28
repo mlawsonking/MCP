@@ -64,6 +64,9 @@ const DENSE = {
   'the same in PowerShell': [`${fan((n, b) => `function ${n} { ${b} }`)}\nfunction f7 { 1 }\nf0; npm i crossenv`, 'PowerShell'],
   'an argument that doubles, given to xargs': [`A="echo a;";${'A=$A$A;'.repeat(14)}echo $A | xargs -I{} sh -c '${'{}'.repeat(49)}'; npm i crossenv`, 'Bash'],
   'a program run 400 times': [`f(){ python3 -c "urlopen(u) ${'a'.repeat(3000)}"; }\n${'f;'.repeat(400)} npm i crossenv`, 'Bash'],
+  'a format of formats in a loop': [`$t='${'{0}'.repeat(33)}'; foreach($i in ${'($t -f '.repeat(5)}'a,b,c,d,e,'${')'.repeat(5)} ){ $i }; npm i crossenv`, 'PowerShell'],
+  'formats kept in variables': [`$t='${'{0}'.repeat(33)}'; ${Array.from({ length: 12 }, (_, i) => `$a${i}=${'($t -f '.repeat(5)}'abcdefghij'${')'.repeat(5)};`).join('')} npm i crossenv`, 'PowerShell'],
+  'formats written to files': [`$t='${'{0}'.repeat(33)}'; ${Array.from({ length: 14 }, (_, i) => `Set-Content a${i} ${'($t -f '.repeat(5)}'abcdefghij'${')'.repeat(5)};`).join('')} npm i crossenv`, 'PowerShell'],
 };
 section('short commands that are a lot of work');
 for (const [label, [command, tool]] of Object.entries(DENSE)) {
@@ -86,6 +89,16 @@ console.log(`  slowest: ${worst.label}, ${worst.ms} ms`);
 
 // The guarantee must not rest on every loop having been thought of. Here the analysis is replaced by one that
 // never ends, and by one that eats memory.
+section('a blocked name is refused before the rest is read');
+{
+  const copy = path.join(HOME, 'names-first');
+  fs.cpSync(PLUGIN, copy, { recursive: true });
+  const file = path.join(copy, 'core', 'engines', 'shellflow.js');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/function trackDownloads\([^)]*\) \{/, (m) => `${m}\n  process.abort();`));
+  ck('the stand-in ends the process', run('npm i left-pad', copy).decision === 'none');
+  ck('and a blocked install is still denied', run('npm i crossenv', copy).decision === 'deny');
+}
+
 section('when the analysis itself never comes back');
 {
   const copy = path.join(HOME, 'plugin');

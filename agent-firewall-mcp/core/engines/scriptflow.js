@@ -8,7 +8,7 @@
 // follows names from one assignment to the next and nothing cleverer, so a program that wants to hide can.
 
 const FETCHES = /(?<![\w.$])(?:get|getstore)\s*\(?\s*['"]https?:|require\s*\(\s*['"](?:node:)?https?['"]\s*\)\s*\.\s*(?:get|request)|\b(urlopen|urlretrieve|requests\s*\.\s*(get|post|request)|httpx\s*\.\s*(get|post|stream)|http\s*\.\s*get|https\s*\.\s*get|fetch|axios(\s*\.\s*get)?|got|Net::HTTP|URI\s*\.\s*open|URI\s*\(|open-uri|LWP|HTTP::Tiny|file_get_contents\s*\(\s*['"]https?:|curl_exec|wget\s*\.\s*download|WebClient)/;
-const RUNS_TEXT = /(?:^|[^\w.])(exec|eval|execfile|compile|instance_eval|class_eval|new\s+Function|Function|vm\s*\.\s*run\w*|runInThisContext|runInNewContext)\s*[ (]/;
+const RUNS_TEXT = /(?:^|[^\w.])(exec|eval|execfile|compile|instance_eval|class_eval|new\s+Function|Function|vm\s*\.\s*run\w*|runInThisContext|runInNewContext)\s*[ (]|\.\s*runIn(?:This|New)Context\s*\(/;
 // Calls that start a program. `.load(` and `.exec(` belong to a hundred libraries, so after a dot they count only
 // on the modules that do this, or on a name the program gave one of them.
 const PROCESS_CALLS = 'system|popen|Popen|run|call|check_call|check_output|getoutput|spawn|spawnSync|exec|execSync|execFile|execFileSync|execv\\w*|startfile|run_path|run_module|import_module';
@@ -20,7 +20,8 @@ function startsIn(src) {
   for (const m of src.matchAll(/(?<![\w$])([\w$]{1,60})\s*=\s*(?:await\s+)?(?:require|import)\s*\(\s*['"](?:node:)?child_process['"]/g)) names.push(m[1]);
   for (const m of src.matchAll(/(?<![\w$])(?:subprocess|os|runpy)\s+as\s+(\w{1,60})|\*\s+as\s+([\w$]{1,60})\s+from\s+['"](?:node:)?child_process/g)) names.push(m[1] || m[2]);
   const owned = new RegExp(`(?:(?<![\\w$.])(?:${names.slice(0, 40).map((n) => n.replace(/\$/g, '\\$&')).join('|')})|child_process['"]\\s*\\))\\s*\\.\\s*(?:${PROCESS_CALLS})\\s*[ (]`, 'g');
-  return /\bsubprocess\b/.test(src) ? [owned, BARE, BARE_SUBPROCESS] : [owned, BARE];
+  // A program can have a `run` of its own.
+  return /\bsubprocess\b/.test(src) && !/\bdef\s+(?:run|call)\s*\(/.test(src) ? [owned, BARE, BARE_SUBPROCESS] : [owned, BARE];
 }
 const STRING = /^\s*[rbuf]{0,2}(['"`])((?:(?!\1)[^\\]|\\.)*)\1/;
 const SHELL_LIST = /^\s*(?:\[\s*)?(['"])(?:\/\S*\/)?(?:ba|z|da)?sh\1\s*,\s*\[?\s*(['"])-\w*c\2\s*,\s*/;
@@ -131,7 +132,7 @@ function inlineProgram(text) {
     const start = startCalls.map((re) => { re.lastIndex = 0; const m = re.exec(s); re.lastIndex = 0; return m; }).filter(Boolean).sort((a, b) => a.index - b.index)[0];
     if (!start) continue;
     const args = s.slice(start.index + start[0].length);
-    if (!/^\s*(require|load|source|import_module)\b/.test(start[0]) && [...held].some((n) => word(n).test(args)) && /\b(sh|bash|zsh|python[\d.]*|node|perl|ruby|cmd|powershell|pwsh)\b|shell\s*=\s*True|^\s*[\w$.]+\s*\)?\s*$/.test(args)) { result.runs = true; break; }
+    if (!/^\s*(require|load|source|import_module)\b/.test(start[0]) && [...held].some((n) => word(n).test(args)) && /\b(sh|bash|zsh|python[\d.]*|node|perl|ruby|cmd|powershell|pwsh)\b|shell\s*=\s*True|^\s*[\w$.]+\s*(?:[),]|$)/.test(args)) { result.runs = true; break; }
     for (const [key, p] of files) {
       const named = p && args.includes(p);
       if (named || (/^[A-Za-z_$][\w$.]*$/.test(key) && !p && word(key).test(args)) || [...strings].some(([n, v]) => v === p && p && word(n).test(args))) result.starts.push(p || key);
