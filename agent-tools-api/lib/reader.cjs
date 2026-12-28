@@ -18,7 +18,7 @@ const { pool } = require('./threads.cjs');
 
 const TIMEOUT_MS = 15000; // for one page, counted from when the worker is ready for it
 const STARTUP_MS = 30000; // for loading jsdom and the rest: 1.5 seconds on an idle laptop, 15 on a very busy one
-const WAIT_MS = 20000; // for the thread. There is one, and eight articles of 0.5 MB take it 6 seconds
+const WAIT_MS = 20000; // for the thread. There is one, and eight articles of 0.5 MB took it 6 to 21 seconds, depending on the machine
 const MEMORY_MB = 768;
 
 if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
