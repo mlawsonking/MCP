@@ -6,8 +6,9 @@ details and private plans out of it.
 ## State
 
 - Pull request 1, the December hardening, is merged. Three draft pull requests against `main` follow it:
-  `js-sha3-0.16` (replaces Dependabot's pull request 2, which cannot pass alone), `guards-gaps-2026-12` (this
-  file, the detection work and the version bumps) and `api-limits-2026-12` (`agent-tools-api` only).
+  3, `js-sha3-0.16` (replaces Dependabot's pull request 2, which cannot pass alone); 4, `guards-gaps-2026-12` (this
+  file, the detection work and the version bumps); 5, `api-limits-2026-12` (`agent-tools-api` only). CI passed on
+  all three, and they merge cleanly in that order.
 - npm still has `agent-guards` 0.4.0 and the six servers at 1.4.0. The branch prepares 0.5.0 and 1.5.0. Nothing
   is published.
 - The Claude Code plugin goes to 1.6.0. It installs from `main`, so merging is its release.
@@ -95,6 +96,7 @@ After any change under `agent-guards-plugin/`, bump its version in `plugin.json`
 - Pages cut at 5 MB (`/api/read`) or 3 MB (`/api/extract`) are not marked as cut.
 - `/api/extract`: 80 KB of reopened `<font>` tags can need over 1 GB and get a 500. Pages over 400,000 characters run
   one at a time.
+- `/api/read` has one thread. Eight 0.5 MB articles at once took 6 to 21 seconds, and a request waits 20 at most.
 - On Node 18, npm installs an `@hono/node-server` with a moderate advisory (GHSA-rmxm-3fg6-px4f). It has no Node
   18 fix and affects a file-serving feature these stdio servers do not use.
 
