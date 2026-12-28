@@ -58,6 +58,19 @@ const SHAPES = {
   const inText = unnest(`<div>one ${'<span>'.repeat(700)}two${'</span>'.repeat(700)} three</div>`, []).copy.replace(/<\/?span>/g, '');
   check('and the copy does not break it either', inText.includes('<div>one two three</div>'), inText);
 
+  // Code after a picture or text, each inside spans of its own, in the copy and in a page left as it is.
+  for (const depth of [100, 700]) {
+    const code = await read(`<title>Deep</title><body>${some(5)}${'<span>word <img src="/i.png" alt="w"> <span><pre><code>a\n  b\n</code></pre> '.repeat(depth / 2)}`, 30000);
+    const fences = code.match(/.*```.*/g) || [];
+    check(`${depth} nested <span>s with code in them: each fence is on its own line`, fences.length === depth && fences.every((f) => f === '```'), fences.find((f) => f !== '```') || `${fences.length} fences`);
+  }
+
+  // The copy is an extra try, so it has to be a short one: this one took 9 seconds and was no use.
+  const nests = `${'<div>'.repeat(500)}x${'</div>'.repeat(500)}`.repeat(35);
+  check('a copy that would take long itself is not tried', unnest(`${nests}${'<div>'.repeat(5000)}y`, []).copy === null);
+  check('unless the page cannot be converted without it', unnest(`${nests}${'<div>'.repeat(7000)}y`, []).copy !== null);
+  check('20,000 paragraphs next to a deep nest are not too much', unnest(`${'<p>x</p>'.repeat(20000)}${'<div>'.repeat(700)}y`, []).copy !== null);
+
   // Deeper than anything that finishes, and nothing that may be split.
   const t = Date.now();
   let out = await read(`${'<blockquote>'.repeat(7000)}x`, 30000);

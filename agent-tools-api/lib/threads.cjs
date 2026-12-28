@@ -9,10 +9,13 @@
 
 const { Worker } = require('worker_threads');
 
-// A caller waits this long for a thread, and behind this many others, before it is told to come back.
-// Time in which every thread is still starting does not count: that is not the pages being slow.
-const WAIT_MS = 5000;
-const WAITING = 10;
+// A caller waits `waitMs` for a thread before it is told to come back. Time in which every thread is
+// still starting does not count: that is not the pages being slow. Nobody waits at all once the pages
+// already waiting come to this many characters, which is about the memory they take. Their number says
+// little, because twenty ordinary pages are done in under a second, so that limit is only a backstop.
+const WAITING_CHARS = 30000000;
+const WAITING = 100;
+const RETRY_SECONDS = 5; // what a caller who was turned away is told to wait
 class Busy extends Error {}
 // Node stops a thread that reaches its memory limit, but allows it only 16 MB more to stop in. New
 // objects are kept apart from old ones and moved over together, and with the usual amount of them one
@@ -22,7 +25,7 @@ const NEW_OBJECTS_MB = 16;
 // `words` holds the messages: name (what the thread is called), slow(seconds) and memory. Everything
 // run() rejects with is written here or in a `refuse`, because the endpoints show it to the caller.
 // What actually went wrong can name files on this server, so that goes to the log.
-function pool({ file, role, execArgv = [], memoryMb, stackMb = 4, size = 1, words }) {
+function pool({ file, role, execArgv = [], memoryMb, stackMb = 4, size = 1, waitMs, words }) {
   const threads = new Set(); // each { thread, ready, job }
   const waiting = [];
 
@@ -105,14 +108,15 @@ function pool({ file, role, execArgv = [], memoryMb, stackMb = 4, size = 1, word
   }
 
   return {
-    run: (message, { timeoutMs, startupMs }) => new Promise((resolve, reject) => {
-      const job = { message, timeoutMs, startupMs, resolve, reject };
+    // `chars` is the length of the page in the message.
+    run: (message, { timeoutMs, startupMs, chars = 0 }) => new Promise((resolve, reject) => {
+      const job = { message, timeoutMs, startupMs, chars, resolve, reject };
       const leave = () => { waiting.splice(waiting.indexOf(job), 1); reject(new Busy(`the ${words.name} is busy with other pages; try again shortly`)); };
-      job.wait = () => { if (!job.timer) job.timer = setTimeout(leave, WAIT_MS); };
+      job.wait = () => { if (!job.timer) job.timer = setTimeout(leave, waitMs); };
       waiting.push(job);
       next();
       if (!waiting.includes(job)) return;
-      if (waiting.length > WAITING) leave();
+      if (waiting.length > WAITING || waiting.reduce((sum, w) => sum + w.chars, 0) > WAITING_CHARS) leave();
       else if ([...threads].some((t) => t.ready)) job.wait();
     }),
     // Have a thread ready if there is room, so that it loads while the caller is waiting for the network.
@@ -120,4 +124,4 @@ function pool({ file, role, execArgv = [], memoryMb, stackMb = 4, size = 1, word
   };
 }
 
-module.exports = { pool, Busy, RETRY_SECONDS: WAIT_MS / 1000 };
+module.exports = { pool, Busy, RETRY_SECONDS };

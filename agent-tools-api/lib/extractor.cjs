@@ -13,11 +13,14 @@ const SELECT_MS = 5000;
 const PARSE_MS = 10000; // for parsing the page before that; the worst 3 MB of markup takes seconds
 const GRACE_MS = 500; // the thread stops itself at SELECT_MS and is reused; if it cannot, it is ended
 const STARTUP_MS = 15000;
+const WAIT_MS = 10000; // for a thread; longer than one hostile request can hold one after parsing
 const MAX_TEXT = 5000000; // characters in the answer; Vercel refuses to send more than 4.5 MB anyway
 
 // Three threads for ordinary pages, so that a slow request does not hold up the next, and one with more
 // memory for large ones. The worst 3 MB of markup needs 0.9 GB, so two of those must not run at once on
-// an instance with 2 GB. The worst page under LARGE needs 0.2 GB.
+// an instance with 2 GB. Nearly every page under LARGE fits in the 256 MB, but not all: unclosed tags
+// that the parser has to open again in every paragraph make millions of elements out of 80 KB. A page
+// that does not fit is run once more on the large thread.
 const LARGE = 400000; // characters of HTML
 const THREADS = { ordinary: { size: 3, memoryMb: 256 }, large: { size: 1, memoryMb: 1024 } };
 // As much as the main thread has. A selector nested thousands deep runs out of it at once and counts as
@@ -75,12 +78,17 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-extractor') 
     memory: 'the page and selectors needed too much memory',
     failed: 'the selectors could not be run on this page',
   };
-  const ordinary = pool({ file: __filename, role: 'agent-tools-extractor', words, stackMb: STACK_MB, ...THREADS.ordinary });
-  const large = pool({ file: __filename, role: 'agent-tools-extractor', words, stackMb: STACK_MB, ...THREADS.large });
+  const ordinary = pool({ file: __filename, role: 'agent-tools-extractor', words, stackMb: STACK_MB, waitMs: WAIT_MS, ...THREADS.ordinary });
+  const large = pool({ file: __filename, role: 'agent-tools-extractor', words, stackMb: STACK_MB, waitMs: WAIT_MS, ...THREADS.large });
 
   module.exports = {
     // `selectors` is a list of [key, selector]. Resolves to { key: text, list of texts, or null }.
-    extract: (html, url, selectors) => (html.length > LARGE ? large : ordinary).run({ html, url, selectors }, { timeoutMs: PARSE_MS, startupMs: STARTUP_MS }),
+    extract: async (html, url, selectors) => {
+      const on = (threads) => threads.run({ html, url, selectors }, { timeoutMs: PARSE_MS, startupMs: STARTUP_MS, chars: html.length });
+      if (html.length > LARGE) return on(large);
+      try { return await on(ordinary); } catch (e) { if (e.message !== words.memory) throw e; }
+      return on(large);
+    },
     warm: ordinary.warm,
   };
 }

@@ -18,6 +18,10 @@ const LEAVE = 512; // pages no deeper than this are converted as they are
 const TARGET = 200; // how deep the copy is
 const DEEPEST = 6000; // a page this deep cannot be converted as it is: 5,000 levels took 20 seconds
 const ABSURD = 10000; // not a page anybody wrote, and not worth a copy
+// The levels of all the copy's elements added up, which is what its conversion time goes by: about one
+// second for each 90,000. Trying it comes on top of the time the page itself gets, so a copy that
+// would take longer than some 5 seconds is left out. 20,000 paragraphs next to a deep nest are 80,000.
+const MOST_WORK = 400000;
 
 const SPLIT = new Set(['div', 'span', 'font', 'center', 'big', 'small', 'u']);
 const INLINE = new Set(['a', 'abbr', 'b', 'big', 'br', 'cite', 'code', 'em', 'font', 'i', 'img', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'u']);
@@ -121,17 +125,20 @@ function unnest(html, hints) {
   };
 
   let deepest = 0;
+  let work = 0;
   const todo = [[document, 0]];
   while (todo.length) {
     const [parent, level] = todo.pop();
     deepest = Math.max(deepest, level);
+    if (parent.tagName) work += level;
     if (parent.content) { todo.push([parent.content, level + 1]); continue; }
     if (!parent.childNodes) continue;
     parent.childNodes = flatten(parent.childNodes, level, false);
     for (const n of parent.childNodes) { n.parentNode = parent; todo.push([n, level + 1]); }
   }
   return {
-    copy: deepest > LEAVE ? null : serialize(document, { scriptingEnabled: false }),
+    // A page that is hopeless as it is has only this one try, so there the copy may take all the time.
+    copy: deepest > LEAVE || (work > MOST_WORK && !hopeless) ? null : serialize(document, { scriptingEnabled: false }),
     hopeless,
     complete: (article) => squash(article.textContent) === text
       && (article.content.match(new RegExp(`<(?:${[...MEDIA].join('|')})\\b`, 'g')) || []).length === media,

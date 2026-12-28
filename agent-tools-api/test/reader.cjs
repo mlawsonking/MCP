@@ -88,18 +88,29 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   // ---- more pages than it can take. The reader has one thread.
   serve(`${PAGE}slow`, SLOW);
   serve(`${PAGE}ok`, '<p>ordinary');
-  const crowd = [call(read, { url: `${PAGE}slow` })];
+  serve(`${PAGE}big`, 'x'.repeat(4500000)); // six of these may wait, a seventh would make it 30 million characters
+  const crowd = [call(read, { url: `${PAGE}slow` }), call(read, { url: `${PAGE}slow` })]; // 15 seconds each
   await new Promise((ok) => setTimeout(ok, 300));
   const began = Date.now();
   const timed = (p) => p.then((res) => ({ ...res, ms: Date.now() - began }));
-  for (let i = 0; i < 10; i++) crowd.push(timed(call(read, { url: `${PAGE}ok` })));
+  for (let i = 0; i < 6; i++) crowd.push(timed(call(read, { url: `${PAGE}big` })));
+  crowd.push(timed(call(read, { url: `${PAGE}ok` })));
   await new Promise((ok) => setTimeout(ok, 300));
-  const extra = await timed(call(read, { url: `${PAGE}ok` }));
+  const extra = await timed(call(read, { url: `${PAGE}big` }));
   check('one page too many is turned away at once', extra.code === 503 && extra.ms < 2000 && /busy/.test(extra.json.detail) && extra.headers['Retry-After'] === '5', `${extra.body} after ${extra.ms} ms`);
-  const waited = await Promise.all(crowd.slice(1));
-  check('a page behind a slow one is turned away after 5 seconds', waited.every((w) => w.code === 503 && w.ms > 4000 && w.ms < 9000), waited.map((w) => `${w.code} ${w.ms}`).join());
+  const waited = await Promise.all(crowd.slice(2));
+  check('pages behind two slow ones are turned away after 20 seconds', waited.length === 7 && waited.every((w) => w.code === 503 && w.ms > 19000 && w.ms < 24000), waited.map((w) => `${w.code} ${w.ms}`).join());
   await last().terminate();
-  await crowd[0];
+  await Promise.all(crowd);
+
+  // Ordinary pages, all at once. The queue clears in seconds, so nobody should be turned away.
+  const paragraph = '<p>A paragraph of an article, with commas, and about as many words as one usually has in it.</p>';
+  serve(`${PAGE}small`, `<title>t</title>${paragraph.repeat(5)}`);
+  serve(`${PAGE}article`, `<title>t</title><article>${paragraph.repeat(5200)}</article>`);
+  for (const [name, count, page] of [['20 small pages, no thread running', 20, 'small'], ['20 small pages', 20, 'small'], ['8 articles of 0.5 MB', 8, 'article']]) {
+    const got = await Promise.all(Array.from({ length: count }, () => call(read, { url: PAGE + page })));
+    check(`${name} at once: all converted`, got.every((g) => g.code === 200 && /A paragraph/.test(g.json.markdown)), got.map((g) => `${g.code} ${g.json.detail || ''}`).join());
+  }
 
   // ---- a thread that cannot start. The cause names files on the server, so only the log gets it.
   await last().terminate();

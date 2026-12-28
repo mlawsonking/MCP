@@ -18,6 +18,7 @@ const { pool } = require('./threads.cjs');
 
 const TIMEOUT_MS = 15000; // for one page, counted from when the worker is ready for it
 const STARTUP_MS = 30000; // for loading jsdom and the rest: 1.5 seconds on an idle laptop, 15 on a very busy one
+const WAIT_MS = 20000; // for the thread. There is one, and eight articles of 0.5 MB take it 6 seconds
 const MEMORY_MB = 768;
 
 if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
@@ -99,6 +100,12 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
     try {
       const { document } = dom.window;
       const td = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-' });
+      // Turndown trims what is inside an inline element that has a space at either end, and with it the
+      // line breaks around a <pre> in there. Its fence then ran on from the text or picture before it.
+      td.addRule('fence', {
+        filter: ['span', 'font', 'big', 'small', 'u'],
+        replacement: (content) => (/^\s*`{3,}\S*\n/.test(content) ? '\n\n' : '') + content + (/\n`{3,}\s*$/.test(content) ? '\n\n' : ''),
+      });
       let article = null;
       try { article = new Reader(document).parse(); } catch { /* fall back to the whole body */ }
       if (complete && !(article && article.content && complete(article))) return null;
@@ -123,7 +130,7 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
       const value = deep.copy && convert(deep.copy, url, deep.complete);
       if (value) return { value };
       if (deep.hopeless) return { refuse: 'the page is nested too deeply to convert' };
-      parentPort.postMessage({ again: true }); // trying the copy first must not cost the page any time
+      parentPort.postMessage({ again: true }); // the copy took a few seconds at most, see MOST_WORK
     }
     return { value: convert(html, url) };
   };
@@ -139,6 +146,7 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
     role: 'agent-tools-reader',
     execArgv: ['--experimental-require-module', '--disable-warning=ExperimentalWarning'],
     memoryMb: MEMORY_MB,
+    waitMs: WAIT_MS,
     words: {
       name: 'converter',
       slow: (seconds) => `the page took longer than ${seconds} seconds to convert`,
@@ -146,7 +154,7 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
       failed: 'the page could not be converted',
     },
   });
-  const toMarkdown = (html, url, { timeoutMs = TIMEOUT_MS, startupMs = STARTUP_MS } = {}) => reader.run({ html, url }, { timeoutMs, startupMs });
+  const toMarkdown = (html, url, { timeoutMs = TIMEOUT_MS, startupMs = STARTUP_MS } = {}) => reader.run({ html, url }, { timeoutMs, startupMs, chars: html.length });
 
   module.exports = { toMarkdown };
 }
