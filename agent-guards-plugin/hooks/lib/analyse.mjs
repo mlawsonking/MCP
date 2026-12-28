@@ -17,12 +17,22 @@ const MAX_KEPT = 1000;
 const MANY_NAMES = 300;
 const clip = (text, id) => `${text.length > 600 ? `${text.slice(0, 600)}…` : text} [${id}]`;
 
-// Returns null when there is nothing in the command to look at.
-export function analyse(command, started) {
+// Returns { result, state }. `result` is null when there is nothing in the command to look at. `state` is what
+// a later command in the session needs to know, when `context.keepState` asks for it. `context` also says which
+// language the command is in and where it runs (see trackDownloads in engines/shellflow.js).
+export function analyse(command, started, context = {}) {
+  const parsed = read(command, started, context);
+  return { result: findings(parsed, started), state: parsed.state || null };
+}
+
+function read(command, started, context) {
   const { parse } = require('../../core/engines/shellcmd.js');
+  return parse(command, { ...context, deadline: started + PARSE_MS });
+}
+
+function findings(parsed, started) {
   const { show } = require('../../core/lib/show.js');
   const deadline = started + NAMES_MS;
-  const parsed = parse(command, { deadline: started + PARSE_MS });
   if (!parsed.installs.length && !parsed.risky.length && !parsed.unchecked.length) return null;
 
   const { inspect } = require('../../core/engines/pkgname.js');
@@ -79,8 +89,8 @@ export function analyse(command, started) {
 if (process.argv[2] === '--child' && process.argv[1] === fileURLToPath(import.meta.url)) {
   let answer;
   try {
-    const { command, started } = JSON.parse(readFileSync(0, 'utf8'));
-    answer = { result: analyse(command, started) };
+    const { command, started, context } = JSON.parse(readFileSync(0, 'utf8'));
+    answer = analyse(command, started, context);
   } catch (e) {
     answer = { error: `the check failed (${String((e && e.message) || e).slice(0, 200)})` };
   }

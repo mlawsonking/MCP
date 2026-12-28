@@ -7,11 +7,14 @@
 const { ck, section, done } = require('./_harness.cjs');
 const { parse } = require('../engines/shellcmd');
 
-const { U, RUNS, ORDINARY, MISSED } = require('./download-run-cases.cjs');
+const { U, RUNS, DIRECT, ORDINARY, MISSED } = require('./download-run-cases.cjs');
 const ids = (command) => parse(command).risky.map((r) => r.id);
 
 section('downloaded, then run');
 for (const command of RUNS) ck(command.replace(/\n/g, ' ⏎ ').slice(0, 110), ids(command).includes('cmd-download-then-run'), ids(command).join());
+
+section('straight into something that runs it');
+for (const command of DIRECT) ck(command.replace(/\n/g, ' ⏎ ').slice(0, 110), ids(command).some((id) => /^cmd-(remote-to-shell|decode-to-shell|dynamic-exec|unresolved-exec)$/.test(id)), ids(command).join());
 
 section('looks similar, and is ordinary');
 for (const command of ORDINARY) ck(command.replace(/\n/g, ' ⏎ ').slice(0, 110), ids(command).length === 0, ids(command).join());

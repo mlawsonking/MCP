@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// PreToolUse on Bash — look at what a command is about to install, before it installs it.
+// PreToolUse on Bash and PowerShell: look at what a command is about to install, before it installs it.
 //
 // This runs in front of every shell command the agent issues, so the first thing it does is decide
 // whether it has any business being here. A command with no package manager, no pipe and no download in
 // it exits before a single engine is loaded; that path is the whole cost of the hook for most commands.
+// Once a session has downloaded something, every later command is read, because any of them could run it.
 //
 // The checks that do run are local. No network call happens here, ever: a hook that waits on
 // registry.npmjs.org adds that latency to every install, and the first slow day it gets uninstalled.
@@ -13,11 +14,13 @@
 // says so every time it speaks. `/guard package <name>` does the full online check.
 
 import { createRequire } from 'module';
+import { homedir, tmpdir } from 'os';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { readInput, silent, emit, run, note, disabled } from './lib/hookio.mjs';
 import { worthParsing } from './lib/prefilter.mjs';
 import { analyse, MAX_LINES } from './lib/analyse.mjs';
+import { openSession } from './lib/session.mjs';
 
 const require = createRequire(import.meta.url);
 const started = Date.now();
@@ -45,7 +48,7 @@ function ask(reason) {
   });
 }
 
-function analyseApart(command) {
+function analyseApart(command, context) {
   return new Promise((resolve) => {
     let child = null;
     const gaveUp = (why) => {
@@ -70,10 +73,10 @@ function analyseApart(command) {
     child.on('close', () => {
       let m = null;
       try { m = JSON.parse(answer); } catch { /* cut off, or never written */ }
-      if (m && 'result' in m) resolve(m.result);
+      if (m && 'result' in m) resolve(m);
       else gaveUp(m && m.error ? m.error : 'the check stopped before it finished');
     });
-    child.stdin.end(JSON.stringify({ command, started }));
+    child.stdin.end(JSON.stringify({ command, started, context }));
   });
 }
 
@@ -83,15 +86,26 @@ await run('install', async () => {
   const input = await readInput('install', {
     onOversize: (why) => ask(`agent-guards could not check this command: ${why}.`),
   });
-  if (input.tool_name !== 'Bash') silent();
+  if (input.tool_name !== 'Bash' && input.tool_name !== 'PowerShell') silent();
 
   const command = input.tool_input && input.tool_input.command;
   if (!command || typeof command !== 'string') silent();
 
-  if (!worthParsing(command)) silent();
+  const session = openSession(input.session_id);
+  if (!session.state && !worthParsing(command)) silent();
 
   const { show } = require('../core/lib/show.js');
-  const result = command.length > LONG_COMMAND ? await analyseApart(command) : analyse(command, started);
+  const context = {
+    language: input.tool_name === 'PowerShell' ? 'powershell' : 'sh',
+    cwd: typeof input.cwd === 'string' ? input.cwd : undefined,
+    home: process.env.HOME || process.env.USERPROFILE || homedir(),
+    temp: tmpdir(),
+    windows: process.platform === 'win32',
+    state: session.state,
+    keepState: session.on,
+  };
+  const { result, state } = command.length > LONG_COMMAND ? await analyseApart(command, context) : analyse(command, started, context);
+  session.save(state);
   if (!result) silent();
   const { blocking, warnings, checked, unread, limits, installs } = result;
   const unfinished = [...new Set(limits)].map((reason) => `Not fully checked: ${reason}.`).join('\n');

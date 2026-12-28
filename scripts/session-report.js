@@ -7,9 +7,11 @@
 //   node scripts/session-report.js --plugin <dir>        measure another copy of the plugin, such as an older one
 //   node scripts/session-report.js --json                machine-readable
 //   node scripts/session-report.js --check <file.json>   fail if false alarms rose above a recorded run
+//   node scripts/session-report.js --processes           a process per call, as Claude Code does it; slower
 //
-// The other reports call the engines. This one starts the real hook for every call, the way Claude Code
-// does, with one session id and one state folder per case. So it measures the prefilter, the tool matcher
+// The other reports call the engines. This one runs the real hook file for every call, with the event Claude
+// Code sends, one session id and one state folder per case. Each call gets a thread of its own, because a few
+// thousand processes take minutes on Windows; --processes starts those instead. So it measures the prefilter, the tool matcher
 // and what is carried from one call to the next as well as the rules, and an engine rule that never runs for
 // a plugin user counts as a miss here. The files the commands name do not exist and nothing is executed.
 //
@@ -27,7 +29,9 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { spawn } = require('child_process');
+const { Worker } = require('worker_threads');
 
 const ROOT = path.join(__dirname, '..');
 const DEV_SET = path.join(ROOT, 'agent-guards', 'corpus', 'sessions');
@@ -38,10 +42,10 @@ function die(message) {
 }
 
 const argv = process.argv.slice(2);
-const opts = { json: false, show: false, set: DEV_SET, plugin: path.join(ROOT, 'agent-guards-plugin'), check: null };
+const opts = { json: false, show: false, set: DEV_SET, plugin: path.join(ROOT, 'agent-guards-plugin'), check: null, processes: false };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
-  if (a === '--json' || a === '--show') opts[a.slice(2)] = true;
+  if (a === '--json' || a === '--show' || a === '--processes') opts[a.slice(2)] = true;
   else if (a === '--set' || a === '--plugin' || a === '--check') {
     const value = argv[++i];
     if (!value || value.startsWith('--')) die(`${a} needs a path`);
@@ -75,13 +79,9 @@ function runHook(call, session, state) {
     delete env.AGENT_GUARDS_DISABLE;
     const home = homeOf(call.cwd);
     if (home) { env.HOME = home; env.USERPROFILE = home; }
-    const child = spawn(process.execPath, [path.join(HOOKS, 'pre-bash.mjs')], { env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    const event = JSON.stringify({ session_id: session, hook_event_name: 'PreToolUse', tool_name: call.tool, cwd: call.cwd || '/home/dev/app', tool_input: { command: call.command } });
     let out = '';
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', (c) => { out += c; });
-    child.stdin.on('error', () => {});
-    child.on('error', (e) => resolve({ ids: [], broken: e.message }));
-    child.on('close', () => {
+    const finish = () => {
       if (!out) { resolve({ ids: [], heard: true }); return; }
       let m;
       try { m = JSON.parse(out); } catch { resolve({ ids: [], broken: 'the hook wrote something that is not JSON' }); return; }
@@ -89,8 +89,31 @@ function runHook(call, session, state) {
       if (!h) { resolve({ ids: [], broken: m.systemMessage || 'no decision' }); return; }
       const said = `${h.additionalContext || ''}\n${h.permissionDecisionReason || ''}`;
       resolve({ heard: true, ids: [...new Set([...said.matchAll(/\[([a-z]+(?:-[a-z0-9]+)+)\]\s*$/gm)].map((x) => x[1]))], decision: h.permissionDecision || 'warn', said });
-    });
-    child.stdin.end(JSON.stringify({ session_id: session, hook_event_name: 'PreToolUse', tool_name: call.tool, cwd: call.cwd || '/home/dev/app', tool_input: { command: call.command } }));
+    };
+    const script = path.join(HOOKS, 'pre-bash.mjs');
+    // The hook times a long command from the start of its process, so those always get one.
+    if (opts.processes || call.command.length > 4000) {
+      const child = spawn(process.execPath, [script], { env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+      child.stdout.setEncoding('utf8');
+      child.stdout.on('data', (c) => { out += c; });
+      child.stdin.on('error', () => {});
+      child.on('error', (e) => resolve({ ids: [], broken: e.message }));
+      child.on('close', finish);
+      child.stdin.end(event);
+      return;
+    }
+    // The hook answers with writeSync(1), which in a thread would go to this report's own output.
+    const worker = new Worker(`
+      const fs = require('fs');
+      const { parentPort, workerData } = require('worker_threads');
+      const write = fs.writeSync;
+      fs.writeSync = (fd, ...rest) => { if (fd !== 1) return write(fd, ...rest); parentPort.postMessage(String(rest[0])); return Buffer.byteLength(String(rest[0])); };
+      require('module').syncBuiltinESMExports();
+      import(workerData);`, { eval: true, workerData: pathToFileURL(script).href, env, stdin: true, stdout: true, stderr: true });
+    worker.on('message', (text) => { out += text; });
+    worker.on('error', (e) => resolve({ ids: [], broken: e.message }));
+    worker.on('exit', finish);
+    worker.stdin.end(event);
   });
 }
 
@@ -133,7 +156,7 @@ async function main() {
       if (!Array.isArray(items) || !items.length || !items.every((x) => Array.isArray(x.calls) && x.calls.length)) die(`${file} is empty or malformed`);
       const base = n;
       n += items.length;
-      const answers = await pool(items, Math.min(8, Math.max(2, os.cpus().length - 2)), (item, i) => runCase(item, root, base + i));
+      const answers = await pool(items, Math.min(12, Math.max(2, os.cpus().length - 2)), (item, i) => runCase(item, root, base + i));
       const name = file.replace(/\.json$/, '');
       const r = { items: items.length, calls: 0, flagged: 0, correct: 0, correctOf: 0, early: 0, names: 0, held: 0, broken: 0, groups: {}, listed: [] };
       items.forEach((item, i) => {
