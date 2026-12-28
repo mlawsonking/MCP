@@ -21,6 +21,29 @@ report what was actually loaded instead:
   response carries `coverage.lists_loaded` and `list_size`.
 - The disposable-domain list (Email Guard, Agent Web Tools).
 
+## name 2026.12.27
+
+A download is followed further, and in more places. The `cmd-` rules warn and never block. The package-name rules
+that block an install in Bash now also block it in the PowerShell tool.
+
+| Rule | Change | Severity |
+| --- | --- | --- |
+| `cmd-download-then-run` | follows archives, containers, `ssh`, heredocs, functions, globs, loops, `find -exec` and the files that `python -c` or `node -e` writes | medium |
+| `cmd-download-then-run` | in the Claude Code plugin, also when the run is in a later command of the same session | medium |
+| `cmd-remote-to-shell`, `cmd-decode-to-shell` | also fire for `curl … \| bash -c "$0"`, `curl … \| xargs -I% sh -c %`, `while read` loops that `eval`, grouped commands, and a program fetched and executed inside a heredoc, a container or `python -c` | medium |
+| all `cmd-` and `pkg-` rules | read commands given to the PowerShell tool | as before |
+| `cmd-download-then-run` | no longer fires after `wget --spider` or `curl --head`, which save nothing, or on a value compared inside `[[ … ]]` | medium |
+
+**Archives.** What is unpacked into a folder of its own counts as downloaded. In a folder other things live in,
+such as the project or `/tmp`, only a path that shares a name with the archive does. Building the unpacked
+source with `make` counts as running it.
+
+**Not reported.** `git clone` followed by running the clone, package managers installing a downloaded package,
+and `docker compose up` with a downloaded file.
+
+**For callers of the engine.** `parse()` takes `language`, `cwd`, `home`, `temp`, `windows`, `state` and
+`keepState`. Without them it behaves as before: one command at a time, and nothing is kept.
+
 ## name 2026.12.26
 
 Two gaps the corpus had recorded as misses, one new rule, and fewer false alarms. Verdicts change in

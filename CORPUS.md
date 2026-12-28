@@ -63,14 +63,11 @@ were added.
 run their own scripts. Nothing in the text separates that from running someone else's, so it stays
 quiet on purpose.
 
-**A download this cannot follow to where it runs.** `curl … -o /tmp/x.sh && bash /tmp/x.sh` is caught.
-These are not: a file that came out of a downloaded archive, a path handed to a shell function, a path
-written as a glob, a program inside a heredoc or a container, and a download made by a script's own code.
-
-**A download and a run in two separate tool calls.** Each command is read alone. An agent that downloads
-a file in one Bash call and runs it in the next is not caught.
-
-**PowerShell tool calls.** The plugin's command hook reads the Bash tool only.
+**A download this cannot follow to where it runs.** `curl … -o /tmp/x.sh && bash /tmp/x.sh` is caught, and
+since December 2026 so are the same steps through an archive, a function, a glob, a heredoc, a container or
+two separate tool calls, in Bash and in PowerShell. These are not: a repository that is cloned and run, a file
+from an archive unpacked among other files under a name the archive does not share, a script of your own that
+does the downloading, and a path that only your CI or a random temporary name knows.
 
 **Some swapped letters.** One swap is caught in any name of five letters or more, except under an npm
 scope that popular packages publish from. Shorter names (`uudi`) and two swaps in one name (`loadhs`)
