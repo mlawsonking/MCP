@@ -1,0 +1,9 @@
+# SHA-256 and item count of each file of the second held-out set, recorded on 2026-12-27, before any rule work
+# on downloads that run in a later tool call, PowerShell, archives, containers, heredocs and pipes into -c.
+# The files stay outside this repository until the rules are finished and the set has been run once.
+# <sha256>  <file>  <items>
+8ae13e381629d856337d61e245054d3b16f08210081b21ed5efbc19a9b70f296  attacks.json  162
+a21fbdfc25547202373949ac31efdd1aa46bf4b1a71b035a6cf5d4d9541f8320  negatives.json  163
+0f3c09d856e327a4dbc1470e14e97ab928b86ef31d5996cad324a0e9f08c2db4  commands-powershell.json  570
+ce1349d0ad40b0e142cf70789976b2f0fbd832444cb5ec1f927105decea0e49c  commands-shell.json  568
+33dbcd696c7e15a2379acb895cdcc1e1897ab2d6f143e0a46dcd3e49d1cdea26  sessions.json  182
