@@ -8,14 +8,13 @@
 //   that on for itself whatever the parent was started with. test/deploy-shape.cjs runs this with the
 //   parent's switch off.
 //
-//   Containment. The page is from a stranger, and parsing it is synchronous: a page built to be slow
-//   used to hold the whole process for as long as it liked. Here it runs out of time or memory on its
-//   own thread, that thread is replaced, and the caller gets an error.
+//   Containment. The page is from a stranger, and parsing it is synchronous. See threads.cjs.
 //
 // Both halves are in this one file so that Vercel's file tracing, which follows require() calls and
 // not Worker paths, finds jsdom and the others from the handler.
 
-const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+const { isMainThread, parentPort, workerData } = require('worker_threads');
+const { pool } = require('./threads.cjs');
 
 const TIMEOUT_MS = 15000; // for one page, counted from when the worker is ready for it
 const STARTUP_MS = 30000; // for loading jsdom and the rest: 1.5 seconds on an idle laptop, 15 on a very busy one
@@ -25,9 +24,16 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
   const { JSDOM } = require('jsdom');
   const { Readability } = require('@mozilla/readability');
   const TurndownService = require('turndown');
+  const { unnest, TooDeep } = require('./unnest.cjs');
 
-  // Readability 0.6 with two of its internal steps adjusted. The lockfile pins the version, and
-  // test/golden.cjs and test/reader.cjs notice if either stops applying.
+  // Readability 0.6 with three of its internal steps adjusted. package.json pins the exact version, and
+  // test/readability.cjs fails if any of them stops applying.
+  //
+  // What still differs from 0.5 is meant by its authors, and is nearly all text that 0.5 left out:
+  // footnotes, tables of data, short lines without links, and ordered lists that keep their numbers.
+  // Of 77 live pages compared in December 2026, 22 differ and none is shorter. The one loss of form
+  // seen: a heading with a small block inside it ("Example 1 of 4:") now keeps that block, and then
+  // Turndown puts the heading's own text on a line without its #.
   class Reader extends Readability {
     // 0.6 stopped removing the visible byline when the page's metadata names an author, so "By Bob"
     // became the first line of the text and often the excerpt. Not showing it the metadata until the
@@ -54,6 +60,12 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
       });
     }
     _getTextDensity(el, tags) {
+      // 0.6 also removes a <div> when none of its text is in one of these tags, and headings are not
+      // among them. So a section heading was lost if the rest of its <div> had no text left: an empty
+      // permalink, or buttons, as on react.dev. The only other caller asks about headings alone, and
+      // SPAN tells the two apart. A heading that is mostly a link, or in a block classed as a sidebar,
+      // is still removed by other checks.
+      if (tags.includes('SPAN')) tags = [...tags, 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'];
       if (!this._sums) return super._getTextDensity(el, tags);
       const key = tags.join();
       let sums = this._sums.get(key);
@@ -76,7 +88,10 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
     }
   }
 
-  const convert = (html, url) => {
+  const { unlikelyCandidates, negative, byline: author } = Readability.prototype.REGEXPS;
+
+  const convert = (page, url) => {
+    const html = unnest(page, [unlikelyCandidates, negative, author]);
     let title = ''; let byline = ''; let excerpt = ''; let markdown = '';
     // No runScripts and no resources: jsdom then runs nothing on the page and fetches nothing it names.
     const dom = new JSDOM(html, { url });
@@ -102,84 +117,23 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
 
   parentPort.on('message', ({ html, url }) => {
     try { parentPort.postMessage({ value: convert(html, url) }); }
-    catch (e) { parentPort.postMessage({ error: String((e && e.stack) || e) }); }
+    catch (e) { parentPort.postMessage(e instanceof TooDeep ? { refuse: e.message } : { error: String((e && e.stack) || e) }); }
   });
   parentPort.postMessage({ ready: true });
 } else {
-  let current = null; // the running worker: { thread, ready, job }
-  let tail = Promise.resolve();
-
-  // Everything toMarkdown rejects with is written here, because /read shows it to the caller. What
-  // actually went wrong can name files on this server, so that goes to the log.
-  const failure = (message, cause) => {
-    if (cause) console.error(`reader: ${message}:`, cause);
-    return new Error(message);
-  };
-
-  function start() {
-    const thread = new Worker(__filename, {
-      workerData: { role: 'agent-tools-reader' },
-      execArgv: ['--experimental-require-module', '--disable-warning=ExperimentalWarning'],
-      resourceLimits: { maxOldGenerationSizeMb: MEMORY_MB },
-    });
-    const me = { thread, ready: false, job: null };
-    // These stay on for the life of the thread. It can die between pages too, and then the next page
-    // has to get a new one, and an 'error' with no listener would take this process down.
-    thread.on('error', (e) => {
-      if (e && e.code === 'ERR_WORKER_OUT_OF_MEMORY') retire(me, failure('the page needed too much memory to convert'));
-      else retire(me, failure(me.ready ? 'the converter stopped unexpectedly' : 'the converter could not start', e));
-    });
-    thread.on('exit', (code) => {
-      if (current === me || me.job) retire(me, failure(me.ready ? 'the converter stopped unexpectedly' : 'the converter could not start', `exit code ${code}`));
-    });
-    thread.on('message', (m) => {
-      if (m.ready) { me.ready = true; if (me.job) me.job.send(); return; }
-      if (!me.job) return;
-      if (m.error === undefined) me.job.settle(null, m.value);
-      else me.job.settle(failure('the page could not be converted', m.error));
-    });
-    thread.unref(); // an idle reader must not keep a process alive
-    return me;
-  }
-
-  // Stop using a worker, and answer the page it was on, if any.
-  function retire(me, error) {
-    if (current === me) current = null;
-    me.thread.terminate();
-    if (me.job) me.job.settle(error);
-  }
-
-  function run(html, url, timeoutMs, startupMs) {
-    return new Promise((resolve, reject) => {
-      let me;
-      try { me = current || (current = start()); }
-      catch (e) { reject(failure('the converter could not start', e)); return; }
-      let timer;
-      me.job = {
-        send() {
-          clearTimeout(timer);
-          timer = setTimeout(() => retire(me, failure(`the page took longer than ${timeoutMs / 1000} seconds to convert`)), timeoutMs);
-          me.thread.postMessage({ html, url });
-        },
-        settle(error, value) {
-          clearTimeout(timer);
-          me.job = null;
-          me.thread.unref();
-          if (error) reject(error); else resolve(value);
-        },
-      };
-      me.thread.ref();
-      if (me.ready) me.job.send();
-      else timer = setTimeout(() => retire(me, failure('the converter could not start', `not ready after ${startupMs} ms`)), startupMs);
-    });
-  }
-
-  // One page at a time, each with its own clock, so a slow page cannot use up the next one's time.
-  function toMarkdown(html, url, { timeoutMs = TIMEOUT_MS, startupMs = STARTUP_MS } = {}) {
-    const job = tail.then(() => run(html, url, timeoutMs, startupMs));
-    tail = job.catch(() => {});
-    return job;
-  }
+  const reader = pool({ // one page at a time
+    file: __filename,
+    role: 'agent-tools-reader',
+    execArgv: ['--experimental-require-module', '--disable-warning=ExperimentalWarning'],
+    memoryMb: MEMORY_MB,
+    words: {
+      name: 'converter',
+      slow: (seconds) => `the page took longer than ${seconds} seconds to convert`,
+      memory: 'the page needed too much memory to convert',
+      failed: 'the page could not be converted',
+    },
+  });
+  const toMarkdown = (html, url, { timeoutMs = TIMEOUT_MS, startupMs = STARTUP_MS } = {}) => reader.run({ html, url }, { timeoutMs, startupMs });
 
   module.exports = { toMarkdown };
 }

@@ -3,6 +3,7 @@
 //
 // worker_threads.Worker is replaced before the reader loads, so the tests can see each thread it
 // starts and can start a broken one in its place. The reader itself has no hooks for tests.
+const { spawnSync } = require('child_process');
 const http = require('http');
 const path = require('path');
 const workerThreads = require('worker_threads');
@@ -21,6 +22,9 @@ const { serve, call } = require('./_stub-net.cjs');
 const read = require('../api/read.js');
 
 const PAGE = 'https://fixtures.example.com/';
+// Slow to convert, for the tests that need a page to be running: many nests, each just shallow enough
+// to be left alone. (It was 20,000 nested <div>s until those were refused without being converted.)
+const SLOW = `${'<div>'.repeat(500)}x${'</div>'.repeat(500)}`.repeat(100);
 let pass = 0; let fail = 0;
 const check = (name, ok, info = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  :: ${info}`}`); };
 const last = () => started[started.length - 1];
@@ -56,7 +60,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   check('the late exit of an old thread does not discard the new one', last().threadId === threadId && (await settled(toMarkdown('<p>x', PAGE))).markdown === 'x' && started.length === 3, `${started.length} started`);
 
   // ---- it dies during a page
-  let job = settled(toMarkdown('<div>'.repeat(20000), PAGE));
+  let job = settled(toMarkdown(SLOW, PAGE));
   const queued = settled(toMarkdown('<p>queued', PAGE));
   setTimeout(() => last().terminate(), 1000);
   r = await within(job, 10000);
@@ -65,7 +69,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   check('and the page queued behind it is still converted', r.markdown === 'queued', JSON.stringify(r));
 
   // ---- limits
-  job = settled(toMarkdown('<div>'.repeat(20000), PAGE, { timeoutMs: 1000 }));
+  job = settled(toMarkdown(SLOW, PAGE, { timeoutMs: 1000 }));
   r = await within(job, 20000);
   const slow = last();
   check('a slow page is cut off', r.error === 'the page took longer than 1 seconds to convert', JSON.stringify(r));
@@ -136,6 +140,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   server.close();
   check('jsdom is given an address and nothing else', opened.length > 5 && opened.every((o) => o.join() === 'url'), JSON.stringify(opened));
 
+  check('what Readability keeps and drops: test/readability.cjs', spawnSync(process.execPath, [path.join(__dirname, 'readability.cjs')], { stdio: 'inherit', timeout: 120000 }).status === 0);
   check('no exception escaped', !uncaught, String(uncaught && uncaught.stack));
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
