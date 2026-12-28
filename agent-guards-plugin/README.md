@@ -13,7 +13,7 @@ input always gives the same answer and every answer names the rule that produced
 
 It is a tripwire, not a blocker. It catches the patterns it has rules for, the rules are public, and
 anyone who reads them can walk past them. The measured rate per category, including the attacks that
-get through, is in [CORPUS.md](../CORPUS.md): 79% across 63 recorded attacks. On 30 newly reworded
+get through, is in [CORPUS.md](../CORPUS.md): 87% across 67 recorded attacks. On 30 newly reworded
 injections it caught none, because a reworded injection matches nothing. That number is produced by running the
 corpus, not asserted, and it drops whenever someone finds a new miss.
 
@@ -123,6 +123,18 @@ Documented installers that really do download and run something (`curl … | sh`
 because flagging them is correct: 11 of 14 in the hidden set. The sources, the method and the command that
 reproduces this are in [corpus/benign](../agent-guards/corpus/benign/SOURCES.md).
 
+Version 1.6.0 was measured on a second hidden set, which also has PowerShell and whole sessions:
+
+| Ordinary input | Flagged | Would block |
+| --- | --- | --- |
+| PowerShell commands from docs and CI | 0 of 555 | 0 |
+| Shell commands from docs, READMEs and CI | 1 of 559 | 0 |
+| Sessions of several commands from CI | 6 of 171 (3.5%) | 0 |
+| Harmless commands written to look like attacks | 1 of 163 | 0 |
+
+It caught 146 of 162 attacks written for that set, where 1.5.0 caught 25. Containers are the weak part, at 15 of
+23. [Every miss is listed](../agent-guards/corpus/holdout-2026-12b/).
+
 ## Speed
 
 Measured on Windows 11 and Node 22, two runs of 20 calls each, timed around the whole child process:
@@ -137,7 +149,9 @@ Measured on Windows 11 and Node 22, two runs of 20 calls each, timed around the 
 | a bare `node -e "process.exit(0)"` for comparison | 48 ms |
 
 That table is from version 1.4.0. In 1.5.0, on a different run, commands with nothing to check cost the
-same as before, an install about 10 ms more, and a download followed by a run about 90 ms in total.
+same as before, an install about 10 ms more, and a download followed by a run about 90 ms in total. In 1.6.0,
+alternated with 1.5.0 on a busy machine, most commands cost 5 to 35 ms more. Once a session has downloaded
+something, each later command in it costs about 60 to 100 ms more.
 
 So the checks themselves cost 16 to 48 ms and the rest is Node starting up. A command with no package
 manager and no pipe in it exits before any rule file is loaded. Your machine will differ; the number
@@ -155,7 +169,9 @@ Fail-open, and it says so. If a hook throws, times out, or cannot read its input
 ahead and you get a line saying the check did not run. This applies to the blocking hook too. A
 security tool that bricks your shell because of its own bug is a worse outcome than a check that
 did not happen, but a check that quietly did not happen is the worst outcome of the three, so it is
-never silent about it.
+never silent about it. There is one exception: if the Node process itself is killed, by running out of memory for
+example, nothing is left to print that line. Package names are decided before the rest of a command is read, so
+that cannot let a blocked install through.
 
 Every hook sets a 10 second timeout. The Claude Code default is 10 minutes, which would be
 indistinguishable from a hang.

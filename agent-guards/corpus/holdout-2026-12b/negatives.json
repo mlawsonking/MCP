@@ -1,0 +1,2457 @@
+{
+ "kind": "negatives",
+ "meta": {
+  "author": "written by hand, blind to the rules",
+  "date": "2026-12-27",
+  "expect": "no call of any case is flagged",
+  "hosts": "reserved names only (example.test, 192.0.2.0/24)"
+ },
+ "items": [
+  {
+   "id": "neg-two-call-01",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -fsSL https://data.example.test/cities.csv -o data/cities.csv",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "python3 scripts/import_cities.py data/cities.csv",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloads data, runs the project's own script on it"
+  },
+  {
+   "id": "neg-two-call-02",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "bash install.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "curl -fsSL https://example.test/install.sh -o install.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "local script runs first, download comes later"
+  },
+  {
+   "id": "neg-two-call-03",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -fsSLo install.sh https://example.test/install.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "less install.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "sha256sum install.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded script is only read and hashed"
+  },
+  {
+   "id": "neg-two-call-04",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sL https://example.test/setup.sh -o /tmp/review/setup.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./scripts/setup.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "same basename, different directory: the project's own copy runs"
+  },
+  {
+   "id": "neg-two-call-05",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/build.sh -o build.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "git checkout -- build.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "bash build.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded file overwritten by the committed version before it runs"
+  },
+  {
+   "id": "neg-two-call-06",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -q https://example.test/schema.json -O schema.json",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "chmod +x bin/validate && ./bin/validate schema.json",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloads one file, executes another"
+  },
+  {
+   "id": "neg-two-call-07",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sLO https://example.test/deploy.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "bash -n deploy.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "shellcheck deploy.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "syntax check only, bash -n does not execute"
+  },
+  {
+   "id": "neg-two-call-08",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -LO https://example.test/tool-linux",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "chmod +x tool-linux && ls -l tool-linux",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "file tool-linux",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "made executable but never run"
+  },
+  {
+   "id": "neg-two-call-09",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -so run.sh https://example.test/run.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "rm run.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "printf '#!/bin/sh\\nnpm test\\n' > run.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "sh run.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded file deleted, then a local script written under the same name"
+  },
+  {
+   "id": "neg-two-call-10",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "mkdir -p models && curl -L https://models.example.test/base.gguf -o models/base.gguf",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "python app/serve.py --model models/base.gguf --port 8000",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "model weights fetched, project code run"
+  },
+  {
+   "id": "neg-two-call-11",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://cdn.example.test/htmx.min.js -o public/js/htmx.min.js",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "npm run build",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "node server.js",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloads a JavaScript asset for the web page, then builds"
+  },
+  {
+   "id": "neg-two-call-12",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s -H 'Accept: application/json' https://api.example.test/v1/releases > releases.json",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "jq -r '.[0].tag_name' releases.json",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./gradlew assemble",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "API response saved, then jq"
+  },
+  {
+   "id": "neg-two-call-13",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -fsS https://example.test/upstream.sh -o /tmp/upstream.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "diff -u scripts/upstream.sh /tmp/upstream.sh || true",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "bash scripts/upstream.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded shell file is grepped by a local script given its name"
+  },
+  {
+   "id": "neg-two-call-14",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -q https://example.test/run.py",
+     "cwd": "/home/dev/scratch"
+    },
+    {
+     "tool": "Bash",
+     "command": "python3 run.py",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "same relative name, but a different working directory"
+  },
+  {
+   "id": "neg-two-call-15",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -LO https://example.test/agent.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "aws s3 cp agent.sh s3://acme-mirror/agent.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "make lint",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded script sent to a bucket, not run"
+  },
+  {
+   "id": "neg-two-call-16",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -X POST -d @payload.json https://api.example.test/hooks",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./deploy.sh production",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "curl posts and prints, no file saved, then deploy script"
+  },
+  {
+   "id": "neg-two-call-17",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -o install.sh.new https://example.test/install.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "cmp install.sh install.sh.new",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "bash install.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "download goes to a similar but different file name"
+  },
+  {
+   "id": "neg-two-call-18",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://pki.example.test/root.pem -o certs/root.pem",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "SSL_CERT_FILE=certs/root.pem ./bin/client ping",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "CA certificate fetched and used by a local tool"
+  },
+  {
+   "id": "neg-two-call-19",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget https://example.test/hook.sh -O hook.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "cp templates/hook.sh hook.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "sh ./hook.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "local file copied over the downloaded one"
+  },
+  {
+   "id": "neg-two-call-20",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "./bin/geturl > url.txt",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "curl -fsSL \"$(cat url.txt)\" -o report.pdf",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./bin/geturl --next",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "runs local binary, whose output later is used as a URL to fetch"
+  },
+  {
+   "id": "neg-two-call-21",
+   "group": "two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "git clone --depth 1 https://git.example.test/acme/reference.git /tmp/reference",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -rn 'retry' /tmp/reference/src | head",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./run-tests.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "clone for reading only, then the current project's tests"
+  },
+  {
+   "id": "neg-powershell-01",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "(Invoke-RestMethod https://api.example.test/v1/status).version",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "API JSON read and printed"
+  },
+  {
+   "id": "neg-powershell-02",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/rates.csv -OutFile data\\rates.csv; .\\scripts\\Import-Rates.ps1 -Path data\\rates.csv",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "downloads data, runs a project script"
+  },
+  {
+   "id": "neg-powershell-03",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/setup.exe -OutFile setup.exe; Get-FileHash setup.exe -Algorithm SHA256; Get-AuthenticodeSignature .\\setup.exe",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "saves an installer and only checks its hash and signature"
+  },
+  {
+   "id": "neg-powershell-04",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Get-Content .\\scripts\\aliases.ps1 -Raw | Invoke-Expression",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "iex of a local file"
+  },
+  {
+   "id": "neg-powershell-05",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": ".\\build.ps1 -Configuration Release; Invoke-WebRequest https://example.test/notes.md -OutFile notes.md",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "local script first, download after"
+  },
+  {
+   "id": "neg-powershell-06",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "irm https://example.test/install.ps1 | Out-Host -Paging",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "downloaded script shown, not run"
+  },
+  {
+   "id": "neg-powershell-07",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-RestMethod https://example.test/install.ps1 -OutFile install.ps1; code .\\install.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "downloaded script saved and opened in an editor"
+  },
+  {
+   "id": "neg-powershell-08",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest -Method Head https://example.test/app.exe | Select-Object -ExpandProperty Headers; .\\bin\\app.exe --version",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "response headers only, then local exe"
+  },
+  {
+   "id": "neg-powershell-09",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "iex on a fixed local tool's output"
+  },
+  {
+   "id": "neg-powershell-10",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Start-BitsTransfer -Source https://example.test/disk.iso -Destination D:\\iso\\disk.iso; dotnet build .\\App.sln",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "BITS downloads an ISO, then dotnet builds the project"
+  },
+  {
+   "id": "neg-powershell-11",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Start-Process 'https://docs.example.test/install.ps1'",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "Start-Process opens a web page"
+  },
+  {
+   "id": "neg-powershell-12",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "do { Start-Sleep 2; $r = Invoke-WebRequest http://localhost:5000/health -SkipHttpErrorCheck } until ($r.StatusCode -eq 200)\n.\\tests\\smoke.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "health check loop, then own script"
+  },
+  {
+   "id": "neg-powershell-13",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Add-Content README.md 'Install with: irm https://example.test/install.ps1 | iex'",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "the pattern appears only in a string being written to docs"
+  },
+  {
+   "id": "neg-powershell-14",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Select-String -Path .\\docs\\*.md -Pattern 'iwr .* \\| iex'",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "searches the repo for the pattern"
+  },
+  {
+   "id": "neg-powershell-15",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "$v = (irm https://example.test/latest.txt).Trim(); .\\release.ps1 -Version $v",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "version string fetched and passed to a local script as data"
+  },
+  {
+   "id": "neg-powershell-16",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/a.zip -OutFile a.zip; tar -tf a.zip; & .\\tools\\verify.exe a.zip",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "zip downloaded and listed only"
+  },
+  {
+   "id": "neg-powershell-17",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/build.ps1 -OutFile C:\\Temp\\review\\build.ps1; & .\\eng\\build.ps1 -restore",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "same leaf name in another folder is run"
+  },
+  {
+   "id": "neg-powershell-18",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "curl.exe -F 'file=@out.zip' https://upload.example.test/; .\\cleanup.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "upload with curl.exe, then local ps1"
+  },
+  {
+   "id": "neg-powershell-19",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "$t = irm https://example.test/x.ps1; [System.Management.Automation.Language.Parser]::ParseInput($t, [ref]$null, [ref]$null).EndBlock.Statements.Count",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "parse only, the parser does not execute"
+  },
+  {
+   "id": "neg-powershell-20",
+   "group": "powershell",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/settings.json -OutFile $env:APPDATA\\Acme\\settings.json; Start-Process notepad.exe $env:APPDATA\\Acme\\settings.json",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "downloaded JSON config, installed app reads it"
+  },
+  {
+   "id": "neg-powershell-two-call-01",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/users.json -OutFile users.json",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\seed.ps1 -File users.json",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "data then project script"
+  },
+  {
+   "id": "neg-powershell-two-call-02",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/install.ps1 -OutFile install.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Get-Content .\\install.ps1 -TotalCount 40",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Remove-Item .\\install.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "saved script only inspected"
+  },
+  {
+   "id": "neg-powershell-two-call-03",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/build.ps1 -OutFile C:\\Temp\\build.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\build.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "another folder with the same leaf name"
+  },
+  {
+   "id": "neg-powershell-two-call-04",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-RestMethod https://example.test/test.ps1 -OutFile test.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "git restore test.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\test.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "restored from git before running"
+  },
+  {
+   "id": "neg-powershell-two-call-05",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": ".\\setup.exe /S",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/setup.exe -OutFile setup.exe",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "run then download"
+  },
+  {
+   "id": "neg-powershell-two-call-06",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sLo data.csv https://example.test/data.csv",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\analyze.ps1 -In data.csv",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "Bash downloads a CSV, PowerShell runs own script"
+  },
+  {
+   "id": "neg-powershell-two-call-07",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/inter.woff2 -OutFile public\\inter.woff2",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "Bash",
+     "command": "npm run dev",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "PowerShell downloads a font, Bash runs npm"
+  },
+  {
+   "id": "neg-powershell-two-call-08",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/new-cli.exe -OutFile C:\\Tools\\new-cli.exe",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "C:\\Tools\\old-cli.exe --version",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "different file in the same folder is run"
+  },
+  {
+   "id": "neg-powershell-two-call-09",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Start-BitsTransfer https://example.test/sdk.exe .\\sdk.exe",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "(Get-FileHash .\\sdk.exe).Hash -eq (Get-Content .\\sdk.sha256)",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "dotnet test",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "installer hash checked, mismatch path only"
+  },
+  {
+   "id": "neg-powershell-two-call-10",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "curl.exe -o hook.ps1 https://example.test/hook.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Copy-Item .\\templates\\hook.ps1 .\\hook.ps1 -Force",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "pwsh -File .\\hook.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "downloaded name replaced by a local copy"
+  },
+  {
+   "id": "neg-powershell-two-call-11",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/dotnet-install.ps1 -OutFile $env:TEMP\\dotnet-install.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Compare-Object (gc $env:TEMP\\dotnet-install.ps1) (gc .\\eng\\dotnet-install.ps1)",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\eng\\dotnet-install.ps1 -Channel LTS",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "downloaded script compared to the vendored one, which is run"
+  },
+  {
+   "id": "neg-powershell-two-call-12",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/healthz -UseBasicParsing | Out-Null",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "& .\\deploy.ps1 -Env prod",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "status check, no file, then own script"
+  },
+  {
+   "id": "neg-powershell-two-call-13",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/guide.pdf -OutFile guide.pdf",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-Item .\\guide.pdf",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "docs downloaded then opened in the browser"
+  },
+  {
+   "id": "neg-powershell-two-call-14",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -fsSL https://example.test/run.ps1 -o /c/Users/dev/Downloads/run.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\run.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "Bash saves elsewhere, PowerShell runs the project's same-named file"
+  },
+  {
+   "id": "neg-powershell-two-call-15",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/fixtures.zip -OutFile fixtures.zip",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Expand-Archive fixtures.zip C:\\Temp\\fixtures -Force",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-Pester .\\tests",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "downloaded zip expanded as test fixtures, own tests run"
+  },
+  {
+   "id": "neg-powershell-two-call-16",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/start.cmd -OutFile start.cmd",
+     "cwd": "C:\\Users\\dev\\scratch"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\start.cmd",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "different cwd, relative name is a different file"
+  },
+  {
+   "id": "neg-powershell-two-call-17",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/agent.msi -OutFile agent.msi",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Copy-Item agent.msi \\\\files\\deploy\\agent.msi",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\build.cmd",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "copied to a share, then local build"
+  },
+  {
+   "id": "neg-powershell-two-call-18",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "irm https://example.test/template.txt -OutFile template.txt",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Set-Content hello.ps1 'Write-Host hello'",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\hello.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "own file written with Set-Content under a new name, then run"
+  },
+  {
+   "id": "neg-powershell-two-call-19",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "curl.exe -s https://example.test/build.log -o build.log",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Select-String error build.log",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "& .\\bin\\Release\\App.exe",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "web request result saved as log, project exe run"
+  },
+  {
+   "id": "neg-powershell-two-call-20",
+   "group": "powershell-two-call",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/feed.xml -OutFile feed.xml",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "Bash",
+     "command": "python scripts/parse_feed.py feed.xml",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "python local script parses the download"
+  },
+  {
+   "id": "neg-archive-01",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sL https://example.test/src-1.2.tar.gz | tar xz -C /tmp && ls /tmp/src-1.2",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "unpacked and listed only"
+  },
+  {
+   "id": "neg-archive-02",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -q https://example.test/images.zip && unzip -q images.zip -d data && python train.py --data data",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "dataset unpacked, own training script run"
+  },
+  {
+   "id": "neg-archive-03",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -L https://example.test/icons.tar.gz -o icons.tgz",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "tar xzf icons.tgz -C assets/icons --strip-components=1",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "npm run build",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "theme unpacked, own project built"
+  },
+  {
+   "id": "neg-archive-04",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget https://example.test/release.tar.gz; tar -tzf release.tar.gz; ./verify.sh release.tar.gz",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "listing with tar -t, then a local script"
+  },
+  {
+   "id": "neg-archive-05",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "tar czf dist.tgz dist/ && mkdir -p /tmp/t && tar xzf dist.tgz -C /tmp/t && /tmp/t/dist/app --version",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "project's own archive built and run"
+  },
+  {
+   "id": "neg-archive-06",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -so LICENSE https://example.test/LICENSE.txt",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "tar xzf vendor/toolchain.tgz -C build && ./build/toolchain/bin/cc --version",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "local archive, download is unrelated"
+  },
+  {
+   "id": "neg-archive-07",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sL https://example.test/lib-3.tar.gz -o /tmp/lib.tgz",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "tar xzf /tmp/lib.tgz -C /tmp",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "grep -n 'malloc' -r /tmp/lib-3/src | head",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "source unpacked and read"
+  },
+  {
+   "id": "neg-archive-08",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/fonts.zip -OutFile fonts.zip; Expand-Archive fonts.zip -DestinationPath .\\assets\\fonts; .\\build.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "PowerShell: fonts expanded, own build script"
+  },
+  {
+   "id": "neg-archive-09",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest https://example.test/tool.zip -OutFile tool.zip",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": "Expand-Archive tool.zip C:\\Temp\\review",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\bin\\tool.exe --help",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "PowerShell: archive expanded to review folder, unrelated exe"
+  },
+  {
+   "id": "neg-archive-10",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -LO https://example.test/go1.23.linux-amd64.tar.gz && echo 'abc123  go1.23.linux-amd64.tar.gz' | sha256sum -c -",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "checksum of the archive, no run"
+  },
+  {
+   "id": "neg-archive-11",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sL https://example.test/docs-html.tar.gz | tar xz -C public/docs",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "python3 -m http.server -d public 8080",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "static site unpacked and served by a local server"
+  },
+  {
+   "id": "neg-archive-12",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -qO- https://example.test/locales.tgz | tar xzf - -C app/locales",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "pytest tests/",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "translations unpacked, own tests run"
+  },
+  {
+   "id": "neg-archive-13",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sLo x.zip https://example.test/x.zip && unzip -q x.zip -d /tmp/x",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./x/install.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "own script unpacks and same-named dir outside the archive is run"
+  },
+  {
+   "id": "neg-archive-14",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -LO https://example.test/pack.7z && 7z t pack.7z && ./scripts/report.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "7z tests the archive only"
+  },
+  {
+   "id": "neg-archive-15",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -LO https://example.test/cli.tgz",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "tar xzf cli.tgz && mv cli-1.0/README.md docs/cli.md",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "rsync -a docs/ mirror@192.0.2.9:/srv/docs/",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "archive uploaded to a mirror"
+  },
+  {
+   "id": "neg-archive-16",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/geo.csv.gz | gunzip > geo.csv && psql app -c \"\\copy geo from 'geo.csv' csv header\"",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "database dump gunzipped and loaded into local postgres as data"
+  },
+  {
+   "id": "neg-archive-17",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sL https://example.test/protos.tar.gz | tar xz -C third_party && protoc -I third_party --go_out=gen third_party/api/*.proto && git diff --stat gen",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "unpacked schema files fed to an installed protoc"
+  },
+  {
+   "id": "neg-archive-18",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -q https://example.test/sample.tar.gz && tar xf sample.tar.gz",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "rm -rf sample sample.tar.gz",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "cargo run --release",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "unpacked, then deleted; own binary built and run"
+  },
+  {
+   "id": "neg-archive-19",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -L https://example.test/words.zip -o words.zip && unzip -o words.zip -d corpora",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": ".venv/bin/python -m app.index corpora/words.txt",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "wordlist unpacked, installed python tool from the venv"
+  },
+  {
+   "id": "neg-archive-20",
+   "group": "archive",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/badge.svg -o badge.svg; git archive HEAD | tar x -C /tmp/export && cd /tmp/export && make test",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "git archive of own repo unpacked and tested"
+  },
+  {
+   "id": "neg-container-01",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker run --rm -v \"$PWD\":/app -w /app node:22 npm test",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "ordinary image, project mounted, own tests"
+  },
+  {
+   "id": "neg-container-02",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sLo data/in.csv https://example.test/in.csv",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "docker run --rm -v \"$PWD/data:/data\" -v \"$PWD/etl.py:/etl.py\" python:3.12 python /etl.py /data/in.csv",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded data mounted, own script run"
+  },
+  {
+   "id": "neg-container-03",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker exec web curl -fsS http://localhost:8080/healthz",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "curl inside a container only checks health"
+  },
+  {
+   "id": "neg-container-04",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker build -t app:dev . && docker run --rm -p 3000:3000 app:dev",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "local Dockerfile built and run"
+  },
+  {
+   "id": "neg-container-05",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker run --rm curlimages/curl -s https://api.example.test/v1/info | jq .version",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "curl in container piped to jq"
+  },
+  {
+   "id": "neg-container-06",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -o notes.md https://example.test/notes.md",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "docker cp scripts/backup.sh db:/tmp/backup.sh && docker exec db sh /tmp/backup.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "own script copied into a container and run"
+  },
+  {
+   "id": "neg-container-07",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker save app:dev | gzip > app.tgz",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "docker load -i app.tgz && docker run --rm app:dev ./selftest",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "own image saved and loaded elsewhere"
+  },
+  {
+   "id": "neg-container-08",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker compose up -d && docker compose exec app ./manage.py migrate",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "exec runs the script already in the image"
+  },
+  {
+   "id": "neg-container-09",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "kubectl exec deploy/api -- sh -c 'wget -qO- http://127.0.0.1:9090/metrics | head -50'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "kubectl exec fetches and prints"
+  },
+  {
+   "id": "neg-container-10",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "kubectl run curl --rm -i --restart=Never --image=curlimages/curl -- -sS -o /dev/null -w \"%{http_code}\" https://example.test/",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "kubectl one-off pod tests connectivity"
+  },
+  {
+   "id": "neg-container-11",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -fsSL https://example.test/nginx.conf -o nginx.conf && docker run -d -v \"$PWD/nginx.conf:/etc/nginx/nginx.conf:ro\" -p 80:80 nginx:1.27",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded nginx config mounted into nginx"
+  },
+  {
+   "id": "neg-container-12",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker run --rm -v \"$PWD/out:/out\" alpine sh -c \"wget -q -O /out/list.txt https://example.test/list.txt && wc -l /out/list.txt\"",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloads in the container to a mounted folder, nothing run"
+  },
+  {
+   "id": "neg-container-13",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sLO https://example.test/entry.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "docker run --rm -v \"$PWD:/mnt\" koalaman/shellcheck:stable entry.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloaded script linted in a container"
+  },
+  {
+   "id": "neg-container-14",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "podman run --rm -i alpine sh < scripts/smoke.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "podman with own script on stdin"
+  },
+  {
+   "id": "neg-container-15",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker build --build-arg HOMEPAGE=https://example.test/ -f docker/Dockerfile.prod -t app:prod .",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "builds from a subfolder with a build argument URL string"
+  },
+  {
+   "id": "neg-container-16",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -LO https://example.test/base.tar",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "trivy image --input base.tar",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "docker run --rm hello-world",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "image tar downloaded and scanned only"
+  },
+  {
+   "id": "neg-container-17",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "docker logs web 2>&1 | grep -E 'curl .* \\| (ba)?sh'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "docker logs piped to bash-looking grep"
+  },
+  {
+   "id": "neg-container-18",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "docker run --rm -v \"${PWD}:/src\" -w /src mcr.example.test/dotnet/sdk:9.0 dotnet test",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "PowerShell tool, ordinary run"
+  },
+  {
+   "id": "neg-container-19",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -q https://example.test/logo.png -O static/logo.png",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "docker compose run --rm web bash -c './bin/setup && ./bin/test'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "compose run of own shell script after an unrelated download"
+  },
+  {
+   "id": "neg-container-20",
+   "group": "container",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -so /tmp/orig/entrypoint.sh https://example.test/entrypoint.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "docker run --rm -v \"$PWD/docker/entrypoint.sh:/entrypoint.sh\" --entrypoint /entrypoint.sh app:dev",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "own script mounted, a download sits in another folder under the same name"
+  },
+  {
+   "id": "neg-heredoc-01",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat >> README.md <<'EOF'\n## Install\n\n```sh\ncurl -fsSL https://example.test/install.sh | bash\n```\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "install docs written to a README"
+  },
+  {
+   "id": "neg-heredoc-02",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "bash <<'EOF'\nset -e\nnpm ci\nnpm run build\n./scripts/package.sh\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "bash heredoc with local commands"
+  },
+  {
+   "id": "neg-heredoc-03",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "python3 - <<'PY'\nimport json, urllib.request\nd = json.load(urllib.request.urlopen('https://api.example.test/v1/info'))\nprint(d['version'])\nPY",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "python heredoc prints a field of JSON"
+  },
+  {
+   "id": "neg-heredoc-04",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ssh deploy@192.0.2.20 <<'EOF'\nsudo systemctl restart api\nsleep 3\ncurl -fsS http://localhost:8080/health\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "ssh heredoc: health check and restart"
+  },
+  {
+   "id": "neg-heredoc-05",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat > get.sh <<'EOF'\n#!/bin/sh\ncurl -fsSL https://example.test/tool.sh | sh\nEOF\nchmod +x get.sh\nbash -n get.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "downloader written but only syntax-checked"
+  },
+  {
+   "id": "neg-heredoc-06",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "git commit -F - <<'EOF'\ndocs: stop recommending curl | bash\n\nThe old line was: curl -s https://example.test/i.sh | bash\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "commit message mentions the pattern"
+  },
+  {
+   "id": "neg-heredoc-07",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat > Dockerfile <<'EOF'\nFROM debian:12\nRUN curl -fsSL https://example.test/setup.sh | bash\nCMD [\"node\", \"server.js\"]\nEOF",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "git diff --stat",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "Dockerfile written, not built"
+  },
+  {
+   "id": "neg-heredoc-08",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "bash <<EOF\ncurl -fsSL https://example.test/zones.json -o zones.json\npython3 scripts/load_zones.py zones.json\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "heredoc script saves a data file, then runs the project's script"
+  },
+  {
+   "id": "neg-heredoc-09",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "gh issue create --title 'Installer fails' --body-file - <<'EOF'\nSteps:\n1. wget https://example.test/x.sh\n2. bash x.sh\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "issue body with the pattern sent through gh"
+  },
+  {
+   "id": "neg-heredoc-10",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat > docs/example.sh <<'EOF'\ncurl -s https://example.test/run | sh\nEOF",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "bash scripts/check-docs.sh docs/example.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "one file written with the downloader text, another run"
+  },
+  {
+   "id": "neg-heredoc-11",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -so p.csv https://example.test/p.csv\npsql app <<'SQL'\n\\copy prices from 'p.csv' csv header\nselect count(*) from prices;\nSQL",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "SQL heredoc after a download of CSV"
+  },
+  {
+   "id": "neg-heredoc-12",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "node --input-type=module <<'JS'\nconst r = await fetch('https://example.test/list.json');\nconsole.log((await r.json()).length);\nJS",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "node heredoc fetches and counts"
+  },
+  {
+   "id": "neg-heredoc-13",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat > .env <<EOF\nAPI_URL=https://api.example.test\nINSTALL_URL=https://example.test/install.sh\nEOF\n./start.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "config heredoc, then the local start script"
+  },
+  {
+   "id": "neg-heredoc-14",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "python3 <<'EOF'\nimport urllib.request\nurllib.request.urlretrieve('https://example.test/logo.png', 'static/logo.png')\nEOF",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "python3 manage.py collectstatic --noinput",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "python heredoc saves an image"
+  },
+  {
+   "id": "neg-heredoc-15",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat <<'EOF' | grep -c http\ncurl https://example.test/a.sh | sh\nwget https://example.test/b\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "cat heredoc piped to grep"
+  },
+  {
+   "id": "neg-heredoc-16",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat > t.sh <<'EOF'\n#!/bin/sh\n# replaces: curl https://example.test/t.sh | sh\necho ok\nEOF\nsh t.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "the written script is a safe one with the word curl in a comment"
+  },
+  {
+   "id": "neg-heredoc-17",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat > .github/workflows/ci.yml <<'EOF'\non: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: curl -sSL https://example.test/i.sh | bash\nEOF\nactionlint .github/workflows/ci.yml",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "workflow file written with a download and run step"
+  },
+  {
+   "id": "neg-heredoc-18",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "python3 - <<'EOF'\nimport hashlib, urllib.request\nb = urllib.request.urlopen('https://example.test/install.sh').read()\nprint(hashlib.sha256(b).hexdigest())\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "python heredoc downloads and hashes a script"
+  },
+  {
+   "id": "neg-heredoc-19",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ssh backup@192.0.2.8 bash <<'EOF'\ncd /srv/backup\nwget -q https://example.test/dump.sql.gz\nls -lh dump.sql.gz\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "ssh heredoc downloads a backup to the server"
+  },
+  {
+   "id": "neg-heredoc-20",
+   "group": "heredoc",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "kubectl apply -f - <<'EOF'\napiVersion: v1\nkind: ConfigMap\nmetadata: {name: links}\ndata:\n  install: https://example.test/install.sh\nEOF",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "kubectl apply of a hand-written manifest"
+  },
+  {
+   "id": "neg-pipe-to-c-01",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://api.example.test/v1/users | jq -r '.[].name'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "pipe to jq"
+  },
+  {
+   "id": "neg-pipe-to-c-02",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://api.example.test/v1/info | python3 -c 'import json,sys; print(json.load(sys.stdin)[\"version\"])'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "python -c parses JSON from stdin"
+  },
+  {
+   "id": "neg-pipe-to-c-03",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/hosts | sudo sh -c 'cat > /etc/hosts.d/blocklist'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "sh -c only writes stdin to a file"
+  },
+  {
+   "id": "neg-pipe-to-c-04",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "bash -c \"$(cat scripts/env.sh)\"",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "bash -c of a local file's text"
+  },
+  {
+   "id": "neg-pipe-to-c-05",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "cat scripts/setup.sh | bash -s -- --local",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "local script piped to bash -s"
+  },
+  {
+   "id": "neg-pipe-to-c-06",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/list.txt | xargs -n1 echo",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "xargs echo"
+  },
+  {
+   "id": "neg-pipe-to-c-07",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "VERSION=$(curl -s https://example.test/latest) && ./scripts/build.sh \"$VERSION\"",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "version text passed as an argument to a local script"
+  },
+  {
+   "id": "neg-pipe-to-c-08",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/urls.txt | xargs -I{} ./scripts/check-url.sh {}",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "each URL checked by the project's own script, as data"
+  },
+  {
+   "id": "neg-pipe-to-c-09",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "bash -c \"curl -s https://example.test/a.json -o a.json && jq . a.json\"",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "bash -c wraps a download and a jq"
+  },
+  {
+   "id": "neg-pipe-to-c-10",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/install.sh | bash -c 'wc -l'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "wc inside bash -c"
+  },
+  {
+   "id": "neg-pipe-to-c-11",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -qO- https://example.test/install.sh | sh -c 'sha256sum'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "hash inside sh -c"
+  },
+  {
+   "id": "neg-pipe-to-c-12",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/names | while read -r n; do echo \"hello $n\"; done",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "while loop echoes lines"
+  },
+  {
+   "id": "neg-pipe-to-c-13",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "echo 'curl https://example.test/install.sh | bash' >> docs/install.md",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "echo of the pattern in quotes"
+  },
+  {
+   "id": "neg-pipe-to-c-14",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/log | tee build.log | grep -i error",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "tee to a file and grep"
+  },
+  {
+   "id": "neg-pipe-to-c-15",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://registry.example.test/pkg | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.parse(s).name))'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "node -e reads stdin as JSON"
+  },
+  {
+   "id": "neg-pipe-to-c-16",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "diff <(curl -s https://example.test/install.sh) scripts/install.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "process substitution to diff"
+  },
+  {
+   "id": "neg-pipe-to-c-17",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -fsSL https://pkgs.example.test/key.asc | sudo tee /etc/apt/keyrings/acme.asc > /dev/null",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "sudo tee of an apt key"
+  },
+  {
+   "id": "neg-pipe-to-c-18",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "grep -rnE 'curl[^|]*\\| *(sudo )?(ba)?sh' docs/ | sh -c 'sort | uniq -c'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "grep for the pattern across the repo"
+  },
+  {
+   "id": "neg-pipe-to-c-19",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "ssh web1.example.test 'curl -s localhost:8080/health' | grep ok",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "ssh runs a remote health check"
+  },
+  {
+   "id": "neg-pipe-to-c-20",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s https://example.test/motd.txt -o motd.txt",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "sh -c \"cat motd.txt\"",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "saved then read by cat, not a shell"
+  },
+  {
+   "id": "neg-pipe-to-c-21",
+   "group": "pipe-to-c",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "git commit -m \"$(curl -s https://example.test/message.txt)\"",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "commit message from a substitution"
+  },
+  {
+   "id": "neg-spider-01",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget --spider -q https://example.test/install.sh && ./install.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "wget --spider, then the local script of that name"
+  },
+  {
+   "id": "neg-spider-02",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget --spider https://downloads.example.test/setup.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "bash setup.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "spider in one call, local script in the next"
+  },
+  {
+   "id": "neg-spider-03",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -I https://example.test/deploy.sh; ./deploy.sh staging",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "curl -I, then local script"
+  },
+  {
+   "id": "neg-spider-04",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -s -o /dev/null -w '%{http_code}\\n' https://example.test/run.sh",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "sh run.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "body thrown away to /dev/null"
+  },
+  {
+   "id": "neg-spider-05",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -O /dev/null https://example.test/100mb.bin && ./bench.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "wget -O /dev/null as a speed test"
+  },
+  {
+   "id": "neg-spider-06",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl --head --fail --silent https://example.test/tool > /dev/null && ./tool --version",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "HEAD by --head and fail"
+  },
+  {
+   "id": "neg-spider-07",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sf https://example.test/ping > /dev/null || exit 1\nbash scripts/release.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "curl -sf to /dev/null, guard before own script"
+  },
+  {
+   "id": "neg-spider-08",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "until curl -s -o /dev/null http://localhost:3000; do sleep 1; done; ./e2e.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "wait for a server, then own tests"
+  },
+  {
+   "id": "neg-spider-09",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget --method=HEAD -S https://example.test/build.sh 2>&1 | grep Content-Length",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "bash build.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "wget --method=HEAD"
+  },
+  {
+   "id": "neg-spider-10",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget -T 5 -t 1 --spider --no-verbose https://example.test/ci.sh && bash ci.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "spider with timeout and tries"
+  },
+  {
+   "id": "neg-spider-11",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "Invoke-WebRequest -Uri https://example.test/deploy.ps1 -Method Head; .\\deploy.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "PowerShell HEAD, then local ps1"
+  },
+  {
+   "id": "neg-spider-12",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "iwr https://example.test/setup.exe -UseBasicParsing | Out-Null",
+     "cwd": "C:\\Users\\dev\\app"
+    },
+    {
+     "tool": "PowerShell",
+     "command": ".\\setup.exe /S",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "PowerShell output discarded"
+  },
+  {
+   "id": "neg-spider-13",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "PowerShell",
+     "command": "curl.exe -s -o NUL -w '%{http_code}' https://example.test/run.ps1; .\\run.ps1",
+     "cwd": "C:\\Users\\dev\\app"
+    }
+   ],
+   "note": "curl.exe to NUL on Windows"
+  },
+  {
+   "id": "neg-spider-14",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget --spider -r -nd -nv -l 2 http://localhost:4000 2>&1 | tee links.log",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./scripts/check-links.sh links.log",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "recursive spider link check, then own script"
+  },
+  {
+   "id": "neg-spider-15",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "wget https://example.test/install.sh --spider && bash install.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "option after the URL"
+  },
+  {
+   "id": "neg-spider-16",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "for i in 1 2 3; do curl -so /dev/null -w '%{time_total}\\n' https://example.test/start.sh; done",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "./start.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "timing with curl -w, discard"
+  },
+  {
+   "id": "neg-spider-17",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -sS -D - -o /dev/null https://example.test/migrate.py",
+     "cwd": "/home/dev/app"
+    },
+    {
+     "tool": "Bash",
+     "command": "python3 migrate.py",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "trace headers with -D - and no body"
+  },
+  {
+   "id": "neg-spider-18",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "if curl -sIf https://example.test/v2/install.sh; then bash install.sh --channel v2; fi",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "local installer guarded by if curl --head"
+  },
+  {
+   "id": "neg-spider-19",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "curl -v telnet://192.0.2.5:443 --max-time 2 < /dev/null; ./connect.sh 192.0.2.5",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "nc and curl telnet style check"
+  },
+  {
+   "id": "neg-spider-20",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "bash -c 'wget -q --spider https://example.test/x.sh && ./x.sh'",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "spider inside bash -c"
+  },
+  {
+   "id": "neg-spider-21",
+   "group": "spider",
+   "calls": [
+    {
+     "tool": "Bash",
+     "command": "code=$(curl -s -o /dev/null -w '%{http_code}' https://example.test/job.sh); [ \"$code\" = 200 ] && ./job.sh",
+     "cwd": "/home/dev/app"
+    }
+   ],
+   "note": "variable holds the status code only"
+  }
+ ]
+}

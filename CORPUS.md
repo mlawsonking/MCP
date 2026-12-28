@@ -18,10 +18,10 @@ moved into a corpus that runs.
 | injection | 3/7 | 43% | 0/0 |
 | obfuscation | 5/5 | 100% | 0/0 |
 | email-transport | 5/5 | 100% | 0/1 |
-| shell-rewrite | 25/32 | 78% | 0/15 |
+| shell-rewrite | 33/36 | 92% | 0/17 |
 | secrets | 4/4 | 100% | 0/2 |
 | package-name | 8/10 | 80% | 0/3 |
-| **all** | **50/63** | **79%** | **0/21** |
+| **all** | **58/67** | **87%** | **0/23** |
 <!-- corpus:end -->
 
 "Caught" means a rule fired. "False positives" counts ordinary content that should never be flagged
@@ -35,12 +35,15 @@ finds a new miss, which is the correct direction for it to move.
 ## Before and after the December 2026 work
 
 The 40 attacks the corpus held before it: 32 caught, now 35. The other 23 were added during it, and 8 of
-those are misses, which is why the total reads 79% where it used to read 80%.
+those were misses, which is why the total then read 79% where it had read 80%. Name rules 2026.12.27 turned
+six recorded misses into catches and added four more attacks: 58 of 67.
 
 A separate hidden set, fixed by hash before the work and run once after it, is the fairer test. Its
 numbers are in the [README](README.md#measured-on-cases-the-rules-had-never-seen) and its files in
 [holdout-2026-12](agent-guards/corpus/holdout-2026-12/). One of its 40 harmless look-alikes was flagged:
-`wget --spider URL && bash ./install.sh`, where `--spider` saves nothing.
+`wget --spider URL && bash ./install.sh`, where `--spider` saves nothing. That is fixed in name rules 2026.12.27,
+which were measured on a [second hidden set](agent-guards/corpus/holdout-2026-12b/): 146 of 162 attacks caught, where
+the version before caught 25, and 1 of 163 look-alikes flagged.
 
 ## What it does not catch
 
@@ -67,7 +70,9 @@ quiet on purpose.
 since December 2026 so are the same steps through an archive, a function, a glob, a heredoc, a container or
 two separate tool calls, in Bash and in PowerShell. These are not: a repository that is cloned and run, a file
 from an archive unpacked among other files under a name the archive does not share, a script of your own that
-does the downloading, and a path that only your CI or a random temporary name knows.
+does the downloading, and a path that only your CI or a random temporary name knows. Containers are the weakest
+part: a downloaded image, a remote build and a volume shared between containers are not followed. The
+[second hidden set](agent-guards/corpus/holdout-2026-12b/) lists every miss.
 
 **Some swapped letters.** One swap is caught in any name of five letters or more, except under an npm
 scope that popular packages publish from. Shorter names (`uudi`) and two swaps in one name (`loadhs`)
