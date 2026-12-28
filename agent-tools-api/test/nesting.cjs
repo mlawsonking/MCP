@@ -1,4 +1,4 @@
-// Very deep pages through /api/read: the whole text or a refusal, never a part of it, and quickly.
+// Very deep pages through /api/read: never less text than converting the page as it is would give.
 // Run: node test/nesting.cjs. See lib/unnest.cjs.
 const { spawnSync } = require('child_process');
 
@@ -38,25 +38,39 @@ const SHAPES = {
     check(`${name}: all ${count} words, in order (${Date.now() - t} ms)`, got.length === count && wrong === -1, `${got.length} words, first wrong at ${wrong}: ${out.slice(0, 150)}`);
   }
 
-  // What cannot be made shallower without changing the answer.
-  for (const [name, html] of [
-    ['quotes', `${'<blockquote>'.repeat(2000)}x`],
-    ['lists', `${'<ul><li>a '.repeat(1000)}x`],
-    ['blocks Readability may drop', `${'<div class="comment">'.repeat(2000)}x`],
-  ]) {
+  // Pages where Readability keeps only part of a shallower copy, so they have to be converted as they
+  // are. Each gave a part of its text, or a refusal, when the copy was used without checking.
+  const some = (k) => Array.from({ length: k }, () => `<p>${sentence()}</p>`).join('');
+  const around = (depth, open, tag) => { n = 0; const html = `<title>Deep</title><body>${open}${some(20)}${`<${tag}>`.repeat(depth)}${some(20)}`; return [html, n]; };
+  for (const [name, [html, count]] of Object.entries({
+    'an article with half its text 530 levels down': around(530, '<div class="article-content">', 'div'),
+    'the same without a class, 700 levels': around(700, '<div>', 'div'),
+    'text inside 1,200 nested sections': around(1200, '', 'section'),
+    'text inside 1,200 nested quotes': around(1200, '', 'blockquote'),
+    'text inside 1,200 blocks classed as comments': (() => { n = 0; return [`<title>Deep</title><body>${'<div class="comment">'.repeat(1200)}${some(4)}`, n]; })(),
+  })) {
     const t = Date.now();
-    const out = await read(html, 10000);
-    check(`2,000 nested ${name} are refused (${Date.now() - t} ms)`, out === 'ERROR the page is nested too deeply to convert', out);
+    const words = new Set((await read(html, 30000)).match(/\bw\d+\b/g));
+    check(`${name}: all ${count} words (${Date.now() - t} ms)`, words.size === count, `${words.size} words`);
   }
+  const span = await read(`<title>Deep</title><div>ALPHA before ${'<span>'.repeat(700)}BRAVO middle${'</span>'.repeat(700)} CHARLIE after, ${sentence()}</div><article>${some(10)}</article>`, 30000);
+  check('a sentence with 700 nested <span>s in it stays one line', /^ALPHA before BRAVO middle CHARLIE after, w/m.test(span), span);
+  const inText = unnest(`<div>one ${'<span>'.repeat(700)}two${'</span>'.repeat(700)} three</div>`, []).copy.replace(/<\/?span>/g, '');
+  check('and the copy does not break it either', inText.includes('<div>one two three</div>'), inText);
+
+  // Deeper than anything that finishes, and nothing that may be split.
+  const t = Date.now();
+  let out = await read(`${'<blockquote>'.repeat(7000)}x`, 30000);
+  check(`7,000 nested quotes are refused (${Date.now() - t} ms)`, out === 'ERROR the page is nested too deeply to convert', out);
 
   const inner = '<div>'.repeat(700);
-  let out = await read(`<p>${'Seen text, and more of it. '.repeat(30)}</p>${inner}<div style="display:none">${inner}secret</div>`, 10000);
+  out = await read(`<p>${'Seen text, and more of it. '.repeat(30)}</p>${inner}<div style="display:none">${inner}secret</div>`, 10000);
   check('text inside a hidden block stays hidden', /Seen text/.test(out) && !/secret/.test(out), out);
-  out = unnest(`<div hidden>${'<div>'.repeat(600)}x`, []);
+  out = unnest(`<div hidden>${'<div>'.repeat(600)}x`, []).copy;
   check('and the hidden block is still around it', /^<html><head><\/head><body><div hidden="">.*x.*<\/div><\/body><\/html>$/.test(out) && out.split('<div>').length < 220, out);
 
   const ordinary = `<!DOCTYPE html><p>a<div class=x>${'<div>'.repeat(480)}b`;
-  check('a page that is not that deep is not touched', unnest(ordinary, []) === ordinary);
+  check('a page that is not that deep is not copied', unnest(ordinary, []) === null);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

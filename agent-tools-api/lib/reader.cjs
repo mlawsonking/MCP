@@ -24,7 +24,7 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
   const { JSDOM } = require('jsdom');
   const { Readability } = require('@mozilla/readability');
   const TurndownService = require('turndown');
-  const { unnest, TooDeep } = require('./unnest.cjs');
+  const { unnest } = require('./unnest.cjs');
 
   // Readability 0.6 with three of its internal steps adjusted. package.json pins the exact version, and
   // test/readability.cjs fails if any of them stops applying.
@@ -90,8 +90,9 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
 
   const { unlikelyCandidates, negative, byline: author } = Readability.prototype.REGEXPS;
 
-  const convert = (page, url) => {
-    const html = unnest(page, [unlikelyCandidates, negative, author]);
+  // `complete` is given for a page that was changed first. Then the answer is null unless the article
+  // passes it.
+  const convert = (html, url, complete) => {
     let title = ''; let byline = ''; let excerpt = ''; let markdown = '';
     // No runScripts and no resources: jsdom then runs nothing on the page and fetches nothing it names.
     const dom = new JSDOM(html, { url });
@@ -100,6 +101,7 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
       const td = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-' });
       let article = null;
       try { article = new Reader(document).parse(); } catch { /* fall back to the whole body */ }
+      if (complete && !(article && article.content && complete(article))) return null;
       if (article && article.content) {
         title = article.title || document.title || '';
         byline = article.byline || ''; excerpt = article.excerpt || '';
@@ -115,9 +117,20 @@ if (!isMainThread && workerData && workerData.role === 'agent-tools-reader') {
     return { title, byline, excerpt, markdown: markdown.replace(/\n{3,}/g, '\n\n').trim() };
   };
 
-  parentPort.on('message', ({ html, url }) => {
-    try { parentPort.postMessage({ value: convert(html, url) }); }
-    catch (e) { parentPort.postMessage(e instanceof TooDeep ? { refuse: e.message } : { error: String((e && e.stack) || e) }); }
+  const answer = ({ html, url }) => {
+    const deep = unnest(html, [unlikelyCandidates, negative, author]);
+    if (deep) {
+      const value = deep.copy && convert(deep.copy, url, deep.complete);
+      if (value) return { value };
+      if (deep.hopeless) return { refuse: 'the page is nested too deeply to convert' };
+      parentPort.postMessage({ again: true }); // trying the copy first must not cost the page any time
+    }
+    return { value: convert(html, url) };
+  };
+
+  parentPort.on('message', (page) => {
+    try { parentPort.postMessage(answer(page)); }
+    catch (e) { parentPort.postMessage({ error: String((e && e.stack) || e) }); }
   });
   parentPort.postMessage({ ready: true });
 } else {
