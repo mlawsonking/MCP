@@ -3,6 +3,7 @@
 //
 // worker_threads.Worker is replaced before the reader loads, so the tests can see each thread it
 // starts and can start a broken one in its place. The reader itself has no hooks for tests.
+const { spawnSync } = require('child_process');
 const http = require('http');
 const path = require('path');
 const workerThreads = require('worker_threads');
@@ -21,6 +22,9 @@ const { serve, call } = require('./_stub-net.cjs');
 const read = require('../api/read.js');
 
 const PAGE = 'https://fixtures.example.com/';
+// Slow to convert, for the tests that need a page to be running: many nests, each just shallow enough
+// to be left alone. (It was 20,000 nested <div>s until those were refused without being converted.)
+const SLOW = `${'<div>'.repeat(500)}x${'</div>'.repeat(500)}`.repeat(100);
 let pass = 0; let fail = 0;
 const check = (name, ok, info = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  :: ${info}`}`); };
 const last = () => started[started.length - 1];
@@ -56,7 +60,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   check('the late exit of an old thread does not discard the new one', last().threadId === threadId && (await settled(toMarkdown('<p>x', PAGE))).markdown === 'x' && started.length === 3, `${started.length} started`);
 
   // ---- it dies during a page
-  let job = settled(toMarkdown('<div>'.repeat(20000), PAGE));
+  let job = settled(toMarkdown(SLOW, PAGE));
   const queued = settled(toMarkdown('<p>queued', PAGE));
   setTimeout(() => last().terminate(), 1000);
   r = await within(job, 10000);
@@ -65,7 +69,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   check('and the page queued behind it is still converted', r.markdown === 'queued', JSON.stringify(r));
 
   // ---- limits
-  job = settled(toMarkdown('<div>'.repeat(20000), PAGE, { timeoutMs: 1000 }));
+  job = settled(toMarkdown(SLOW, PAGE, { timeoutMs: 1000 }));
   r = await within(job, 20000);
   const slow = last();
   check('a slow page is cut off', r.error === 'the page took longer than 1 seconds to convert', JSON.stringify(r));
@@ -80,6 +84,33 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   const t = Date.now();
   r = await settled(toMarkdown(`${'<div>'.repeat(1000)}x`, PAGE));
   check('1,000 nested elements still convert', r.markdown === 'x', `${JSON.stringify(r)} after ${Date.now() - t} ms`);
+
+  // ---- more pages than it can take. The reader has one thread.
+  serve(`${PAGE}slow`, SLOW);
+  serve(`${PAGE}ok`, '<p>ordinary');
+  serve(`${PAGE}big`, 'x'.repeat(4500000)); // six of these may wait, a seventh would make it 30 million characters
+  const crowd = [call(read, { url: `${PAGE}slow` }), call(read, { url: `${PAGE}slow` })]; // 15 seconds each
+  await new Promise((ok) => setTimeout(ok, 300));
+  const began = Date.now();
+  const timed = (p) => p.then((res) => ({ ...res, ms: Date.now() - began }));
+  for (let i = 0; i < 6; i++) crowd.push(timed(call(read, { url: `${PAGE}big` })));
+  crowd.push(timed(call(read, { url: `${PAGE}ok` })));
+  await new Promise((ok) => setTimeout(ok, 300));
+  const extra = await timed(call(read, { url: `${PAGE}big` }));
+  check('one page too many is turned away at once', extra.code === 503 && extra.ms < 2000 && /busy/.test(extra.json.detail) && extra.headers['Retry-After'] === '5', `${extra.body} after ${extra.ms} ms`);
+  const waited = await Promise.all(crowd.slice(2));
+  check('pages behind two slow ones are turned away after 20 seconds', waited.length === 7 && waited.every((w) => w.code === 503 && w.ms > 19000 && w.ms < 24000), waited.map((w) => `${w.code} ${w.ms}`).join());
+  await last().terminate();
+  await Promise.all(crowd);
+
+  // Ordinary pages, all at once. The queue clears in seconds, so nobody should be turned away.
+  const paragraph = '<p>A paragraph of an article, with commas, and about as many words as one usually has in it.</p>';
+  serve(`${PAGE}small`, `<title>t</title>${paragraph.repeat(5)}`);
+  serve(`${PAGE}article`, `<title>t</title><article>${paragraph.repeat(5200)}</article>`);
+  for (const [name, count, page] of [['20 small pages, no thread running', 20, 'small'], ['20 small pages', 20, 'small'], ['8 articles of 0.5 MB', 8, 'article']]) {
+    const got = await Promise.all(Array.from({ length: count }, () => call(read, { url: PAGE + page })));
+    check(`${name} at once: all converted`, got.every((g) => g.code === 200 && /A paragraph/.test(g.json.markdown)), got.map((g) => `${g.code} ${g.json.detail || ''}`).join());
+  }
 
   // ---- a thread that cannot start. The cause names files on the server, so only the log gets it.
   await last().terminate();
@@ -136,6 +167,7 @@ process.on('uncaughtException', (e) => { uncaught = e; });
   server.close();
   check('jsdom is given an address and nothing else', opened.length > 5 && opened.every((o) => o.join() === 'url'), JSON.stringify(opened));
 
+  check('what Readability keeps and drops: test/readability.cjs', spawnSync(process.execPath, [path.join(__dirname, 'readability.cjs')], { stdio: 'inherit', timeout: 120000 }).status === 0);
   check('no exception escaped', !uncaught, String(uncaught && uncaught.stack));
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

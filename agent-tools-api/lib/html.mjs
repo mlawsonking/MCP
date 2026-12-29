@@ -137,6 +137,18 @@ function filterBy(selectors, elems, options) {
   return elems.filter((e) => found.has(e));
 }
 
+// The elements and every one that follows them under the same parent. prepareContext can do this, but it
+// lists a sibling once for each element before it: 200 million entries for a list of 20,000, which
+// took over a gigabyte and then failed.
+function withNextSiblings(elems) {
+  const all = new Set(elems);
+  const walked = new Set(); // everything after one of these is in `all` already
+  for (const e of elems) {
+    for (let n = e; n && !walked.has(n); n = DomUtils.nextElementSibling(n)) { walked.add(n); all.add(n); }
+  }
+  return [...all];
+}
+
 // `from` is the document (search its children) or a set of elements. `below` is false once a
 // selector has only to narrow the set it was given rather than look below it.
 function selectPositional(from, tokens, options, below) {
@@ -157,7 +169,7 @@ function selectPositional(from, tokens, options, below) {
   if (descends) {
     if (isTraversal(rest[0])) {
       if (rest[0].type === SelectorType.Sibling || rest[0].type === SelectorType.Adjacent) {
-        result = prepareContext(result, adapter, true);
+        result = prepareContext(withNextSiblings(result), adapter);
       }
       rest = [UNIVERSAL, ...rest]; // css-select refuses a selector that opens with a combinator
     }
