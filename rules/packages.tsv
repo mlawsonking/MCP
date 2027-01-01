@@ -3511,7 +3511,7 @@ npm	@cybs-ui/components	7.0.0	MAL-2023-7944
 npm	@cygnus-dao/core	*	MAL-2026-19982
 npm	@cygnus-finance/sdk	*	MAL-2026-19983
 npm	@cygnusfi/sdk	*	MAL-2026-19984
-npm	@cynb666/taffy-ver	1.0.10,1.0.20,1.0.8,1.0.9	MAL-2026-22214
+npm	@cynb666/taffy-ver	1.0.10,1.0.11,1.0.20,1.0.8,1.0.9	MAL-2026-22214
 npm	@d0ug_dc_1/fulfillment-cuprum-auth-widget	0.0.1	MAL-2026-21177
 npm	@dadaai/common	*	MAL-2026-21659
 npm	@daffaadev/baileys	1.0.1	MAL-2026-18813
@@ -6416,6 +6416,7 @@ npm	@keirabail/why	1.0.1	MAL-2026-22075
 npm	@kellyman17/kellymanteasproject	*	MAL-2025-97559
 npm	@kelvdra/baileys	1.0.5-rc.3,1.0.6,1.0.6-rc.1,1.0.6-rc.2,1.0.6-rc.3,1.0.6-rc.4,1.0.6-rc.5,1.0.6-rc.6	MAL-2026-17362
 npm	@kennylindahl/malicious-npm-package	*	MAL-2023-1043
+npm	@kestiro/cli-linux-arm64	0.1.1	MAL-2027-4
 npm	@kevin-b2t/baileys	1.0.4	MAL-2026-18855
 npm	@keybank/fetlife-assets	*	MAL-2022-376
 npm	@keydev/pino-pretty-logger	1.1.0	MAL-2026-7080
@@ -10987,7 +10988,7 @@ npm	@roku-web-ui/standard-footer	99.9.7	MAL-2025-1475
 npm	@roosterbank/shared-utils	*	MAL-2025-9269
 npm	@rootenterprise/rootrename	1.0.4,1.0.9	MAL-2026-21757
 npm	@rootenterprise/rootrework	1.0.1	MAL-2026-21758
-npm	@rosyn/whats	0.1.10	MAL-2026-22481
+npm	@rosyn/whats	0.1.10,0.1.12	MAL-2026-22481
 npm	@rothaus/falcologgerinternalstate	*	MAL-2026-1303
 npm	@row-components/pricing-embedded-sui	0.0.1-security,77.7.7,78.0.0	MAL-2026-526
 npm	@roxylabss/baileys	2.0.12	MAL-2026-21613
@@ -44331,6 +44332,7 @@ npm	chatgpt-pro-activator	1.0.0,1.0.1,1.0.2,1.0.3	MAL-2026-18057
 npm	chatgpt-pro-setup-tool	1.0.0,1.0.1,1.0.2	MAL-2026-18058
 npm	chatgroup	*	MAL-2025-16862
 npm	chatham	*	MAL-2025-16863
+npm	chatly-sdk	3.1.0	MAL-2027-5
 npm	chatruby	*	MAL-2025-16864
 npm	chatscala	*	MAL-2025-16865
 npm	chatvader	*	MAL-2025-16866
@@ -182050,6 +182052,7 @@ npm	ssr-catalogue-sfcc	99.99.4	MAL-2026-2391
 npm	ssr-data-router	*	MAL-2025-1627
 npm	ssr-dom-shim	213.21.24	MAL-2024-9867
 npm	ssr-frontend	1.0.0	MAL-2025-33885
+npm	ssrce-pkgpub-probe-cec9d9	1.1.15	MAL-2027-1
 npm	sss2h	0.0.6	MAL-2024-11106
 npm	sssaya-salwa-tea	*	MAL-2025-178693
 npm	ssssaya-salwa-tea	*	MAL-2025-178694
@@ -210598,6 +210601,7 @@ npm	vite-next-logger	*	MAL-2025-47836
 npm	vite-next-loggers	*	MAL-2025-48269
 npm	vite-parse	*	MAL-2025-38510
 npm	vite-paypal	1.0.0,1.2.3,10.9.9,9.9.9	MAL-2025-717
+npm	vite-plugin-asset-stamp	1.0.0,1.0.1	MAL-2027-2
 npm	vite-plugin-bar-plus	1.0.47	MAL-2026-20289
 npm	vite-plugin-bug-tracker	1.0.0,1.1.0	MAL-2026-14479
 npm	vite-plugin-chunk	2.0.5	MAL-2025-47837
@@ -226449,6 +226453,7 @@ pypi	anduril-sdk	1.0.0,1.0.1	MAL-2026-2083
 pypi	animated-octo-spoon	0.1.0,0.1.1	MAL-2026-10985
 pypi	aniresolve	0.0.1	MAL-2026-1543
 pypi	anistream	0.0.1,0.0.2,0.0.3,0.0.4	MAL-2026-1499
+pypi	ankitx-helper	1.0.0,1.0.1	MAL-2026-22537
 pypi	anku1-rce	0.0.1	MAL-2025-6432
 pypi	anku2-rce	0.0.1,0.0.2	MAL-2025-6433
 pypi	anontest123	1.0.1	MAL-2026-1339
@@ -231331,6 +231336,7 @@ pypi	ligitkidss	1.0	MAL-2024-5328
 pypi	lindze	0.1	MAL-2024-5329
 pypi	linting	99.0.0	MAL-2026-2177
 pypi	litellm	1.107.0,1.82.7,1.82.8	MAL-2026-2144
+pypi	litespan	2.4.7	MAL-2026-22538
 pypi	littelbitx0	1.1.0	MAL-2025-42
 pypi	lium-4-96	0.0.3	MAL-2026-54
 pypi	lium-io-gztensor	0.0.3,0.0.5,4.96	MAL-2026-55
@@ -231863,6 +231869,7 @@ pypi	nasrpy	0.2	MAL-2024-11644
 pypi	nasrtox	8.0	MAL-2024-1546
 pypi	natazx	0.1.2	MAL-2026-3778
 pypi	nayzakishere	0.1.3	MAL-2025-191800
+pypi	nb-micromamba-kernels	99.0.0	MAL-2027-3
 pypi	ncurses	6.0.0	MAL-2025-41705
 pypi	nebulallm	1.4.3	MAL-2026-18297
 pypi	nebulix-ai	1.0.0,1.0.3	MAL-2026-4758
@@ -236219,6 +236226,7 @@ pypi	sqlalchemy-os	14.0.10	MAL-2023-1414
 pypi	sqlalchemy-requests	7.1.1	MAL-2023-1415
 pypi	sqligen	1.0.0,1.0.5,1.0.6,1.0.7,1.0.8,1.1.1,1.1.3,1.1.4	MAL-2026-6515
 pypi	squeezieontop	5	MAL-2024-6036
+pypi	squirrel-signaling	0.1.1,0.1.3	MAL-2026-22539
 pypi	srcapy	*	MAL-2023-2285
 pypi	sscikit-learn	*	MAL-2023-2286
 pypi	sscrapy	*	MAL-2023-2287
