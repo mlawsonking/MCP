@@ -1,19 +1,17 @@
 # Handoff
 
-Last updated 2026-12-27. This file is public, like the rest of the repository. Keep secrets, personal
+Last updated 2027-01-01. This file is public, like the rest of the repository. Keep secrets, personal
 details and private plans out of it.
 
 ## State
 
-- Pull request 1, the December hardening, is merged. Three draft pull requests against `main` follow it:
-  3, `js-sha3-0.16` (replaces Dependabot's pull request 2, which cannot pass alone); 4, `guards-gaps-2026-12` (this
-  file, the detection work and the version bumps); 5, `api-limits-2026-12` (`agent-tools-api` only). CI passed on
-  all three, and they merge cleanly in that order.
-- npm still has `agent-guards` 0.4.0 and the six servers at 1.4.0. The branch prepares 0.5.0 and 1.5.0. Nothing
-  is published.
-- The Claude Code plugin goes to 1.6.0. It installs from `main`, so merging is its release.
-- The hosted APIs are deployed by hand with `vercel` from each product folder. Merging does not deploy them, and
-  the live `agent-tools-api` is older than pull request 1.
+- The December pull requests 1, 3, 4 and 5 are merged. Plugin 1.6.0 is out; it installs from `main`.
+- npm has `agent-guards` 0.5.0 and the six servers at 1.5.0, published 2027-01-01 from `8e76978`. The seven MCP
+  registry records match.
+- `agent-tools-api` is live from the same commit since 2027-01-01. Deploys are by hand with `vercel` from each
+  product folder; merging does not deploy. In light use it peaked at 771 MB of 2,048 MB. The hostile pages were not
+  tried on Vercel.
+- Private vulnerability reporting is on.
 - `rules.yml` rebuilds, signs and commits the rules bundle to `main` every day at 04:20 UTC.
 
 ## Layout
@@ -102,14 +100,16 @@ After any change under `agent-guards-plugin/`, bump its version in `plugin.json`
 
 ## Owner steps
 
-The exact commands are in [RELEASE.md](RELEASE.md).
+The exact commands are in [RELEASE.md](RELEASE.md). Open:
 
-1. Merge in this order: `js-sha3-0.16`, `guards-gaps-2026-12`, `api-limits-2026-12`. Close pull request 2.
-2. Turn on private vulnerability reporting in the repository settings. `SECURITY.md` depends on it.
-3. Publish to npm from a clean `main`, `agent-guards` first, then the six servers, then the registry records.
-4. Deploy `agent-tools-api` to a preview, try `/api/read` and `/api/extract`, then promote it.
-5. In a live Claude Code session, try one "ask" prompt, one download in one command and its run in the next, and one
-   PowerShell install.
+1. In a live Claude Code session, try one "ask" prompt, one download in one command and its run in the next, and one
+   PowerShell install. Only a replay through the installed hooks has passed.
+
+Learned in the 2027-01 release:
+
+- npm publishing needs two-factor on the account and a real terminal. Each approval link lasts five minutes.
+- A new version takes a few minutes to appear. Asking for its `.tgz` too early caches a 404 for five minutes.
+- Vercel does not promote a preview build. `vercel deploy --prod --skip-domain`, test that, then `vercel promote`.
 
 ## Where settings live
 
