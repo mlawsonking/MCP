@@ -3625,6 +3625,7 @@ npm	@devtea2026/quo-odio-nobis-labore	*	MAL-2025-42402
 npm	@devtea2026/reiciendis-et-accusantium-maxime	*	MAL-2025-42403
 npm	@devtea2027/est-laborum-eligendi-ipsum	*	MAL-2025-42404
 npm	@devtea2027/qui-error-soluta-iusto	*	MAL-2025-42405
+npm	@devtools-hub/fmt-lite	1.4.0	MAL-2027-13
 npm	@devx-commerce/plugin-discounts	2.0.0-beta.1	MAL-2025-191451
 npm	@dexwilt/mf-node	2.7.46	MAL-2026-22007
 npm	@dexwilt/node-fetch	2.7.3	MAL-2026-11203
@@ -5510,6 +5511,8 @@ npm	@goriv/dt-lib-lumberjack	0.999.999	MAL-2026-21055
 npm	@goriv/eux	0.999.999	MAL-2026-21056
 npm	@gpbw-fcop-ui-packages/theme	10.0.9	MAL-2026-7071
 npm	@gpsu/common	*	MAL-2022-293
+npm	@gpzhang2001/sharpkit-tools-darwin-arm64	0.4.0	MAL-2027-10
+npm	@gpzhang2001/sharpkit-tools-win32-x64	0.4.0	MAL-2027-11
 npm	@gqb333/baileys	2.7.71	MAL-2026-18781
 npm	@gqb333/based	2.7.71,2.7.72,2.7.73,2.7.75,2.7.76,2.7.78,2.7.79,2.7.80,2.7.81,2.7.82,2.7.83,3.0.0,3.0.1,3.0.2,3.0.3,3.0.4	MAL-2026-18782
 npm	@gr-common/async	1.0.0,99.0.0	MAL-2025-191559
@@ -7875,6 +7878,7 @@ npm	@manomano-toolbox/components	*	MAL-2022-415
 npm	@manomano-toolbox/hub	*	MAL-2022-416
 npm	@manomano-toolbox/pim-management	*	MAL-2022-417
 npm	@manomano-toolbox/toolkit	*	MAL-2022-418
+npm	@mantitup/repro-win32-x64	0.7.0	MAL-2027-17
 npm	@maps-bc/i18n	1.0.0	MAL-2024-10375
 npm	@maps-bc/runtime	1.0.0	MAL-2024-10374
 npm	@marcomayo.com/firefly-shared-js	1.999.0,5.999.0	MAL-2023-1084
@@ -25059,6 +25063,7 @@ npm	amazon-model	999.9.9	MAL-2025-383
 npm	amazon-oauth	999.9.9	MAL-2025-384
 npm	amazon-oss-attribution-builder	*	MAL-2022-956
 npm	amazon-payment	999.9.9	MAL-2025-385
+npm	amazon-payment-services	0.0.2	MAL-2027-12
 npm	amazon-q-developer-streaming-client	99.9.11,99.9.13,99.9.15	MAL-2026-3016
 npm	amazon-q-vscode	*	MAL-2025-41938
 npm	amazon-s3-data-replication-hub-plugin	*	MAL-2022-957
@@ -52732,6 +52737,7 @@ npm	cryptoid-adapter	*	MAL-2022-2256
 npm	cryptolib-js	*	MAL-2022-2257
 npm	cryptomkt-adapter	*	MAL-2022-2258
 npm	cryptomus-aurora-kit	9.0.15,9.0.17,9.0.4	MAL-2025-2347
+npm	cryptonia	0.1.0	MAL-2027-6
 npm	cryptonote-util	*	MAL-2025-47884
 npm	cryptopapi	*	MAL-2026-1945
 npm	cryptopay-button	0.1.0,0.1.1,0.1.10,0.1.11,0.1.12,0.1.13,0.1.14,0.1.15,0.1.16,0.1.17,0.1.18,0.1.19,0.1.2,0.1.20,0.1.21,0.1.3,0.1.4,0.1.5,0.1.6,0.1.7,0.1.8,0.1.9	MAL-2025-4170
@@ -55577,6 +55583,7 @@ npm	dennis-soluble-pot	*	MAL-2025-101343
 npm	dennis-validator-catalyst	*	MAL-2025-101344
 npm	dennis-wallet-store	*	MAL-2025-101345
 npm	deno-r4-basic	*	MAL-2025-6713
+npm	dentsuxyz	1.3.1	MAL-2027-15
 npm	deobfuscatorv2	*	MAL-2023-232
 npm	deompres	*	MAL-2022-2423
 npm	dep-b	*	MAL-2025-3962
@@ -63278,7 +63285,7 @@ npm	dsh-blue-team-mode	3.0.0-beta.17,3.0.0-beta.18,3.0.0-beta.19,3.0.0-beta.20,3
 npm	dsh-codex-style-computer-use	2.2.6	MAL-2026-22519
 npm	dsh-completion-traffic-light	1.0.5	MAL-2026-21733
 npm	dsh-locator	0.21.1	MAL-2026-20626
-npm	dsh-meeting-plugin	0.9.0	MAL-2026-22231
+npm	dsh-meeting-plugin	0.8.0,0.9.0	MAL-2026-22231
 npm	dsh-mobile-frpc-win32-arm64	0.72.0	MAL-2026-22187
 npm	dsh-moss-console	3.3.0	MAL-2026-18522
 npm	dsh-moss-wallpaper	3.4.0	MAL-2026-18523
@@ -78289,6 +78296,7 @@ npm	fmgsra-notthedevs	*	MAL-2025-102842
 npm	fmpcloud-adapter	*	MAL-2022-3088
 npm	fmt-date-lite	1.0.0	MAL-2026-10115
 npm	fmt-helpers-794b	1.0.0	MAL-2026-6092
+npm	fmt-lite	1.4.0	MAL-2027-14
 npm	fmt-util-k7x2	1.0.0,1.0.1	MAL-2026-13950
 npm	fn-util	*	MAL-2025-20727
 npm	fnatural	*	MAL-2025-20728
@@ -110808,6 +110816,7 @@ npm	kronos-webdriver-manager-celeste-luna	*	MAL-2025-144231
 npm	krsduh-devapptea	*	MAL-2025-104898
 npm	kruit	*	MAL-2022-4227
 npm	krypton_toolkit_4_3_2_cracked_best__1ll6	*	MAL-2026-21334
+npm	kryptonia	0.1.0	MAL-2027-7
 npm	kryptonite_5c0w5_iu9lc_jade	*	MAL-2025-24782
 npm	kryptonite_hwt6p_qwc2v_fern	*	MAL-2025-44903
 npm	kryptonite_kpbw1_peo9r_crown	*	MAL-2025-44904
@@ -125675,7 +125684,7 @@ npm	mayfly-risk	10.13.0	MAL-2025-41306
 npm	mayhem-wma	*	MAL-2025-191464
 npm	maynard-teadev	*	MAL-2025-105721
 npm	mayowish	*	MAL-2025-26034
-npm	mayx-blog	0.0.0-g0938411,0.0.0-gc020e39,1.0.0	MAL-2026-20296
+npm	mayx-blog	0.0.0-g0938411,0.0.0-gab12cbe,0.0.0-gc020e39,1.0.0	MAL-2026-20296
 npm	mazayaweb	*	MAL-2025-26035
 npm	mazemap	99.9.1	MAL-2026-5448
 npm	mazerpg	*	MAL-2025-26036
@@ -150342,6 +150351,7 @@ npm	pdb-geobase	*	MAL-2023-672
 npm	pdb-uatraits	*	MAL-2023-673
 npm	pdf-a-court-of-wings-and-ruin-a-court-of-thorns-and-roses-3-by-sarah-j-maas-on-iphone-full-chapters-	*	MAL-2023-674
 npm	pdf-annotation	0.0.2	MAL-2025-190985
+npm	pdf-fontmatrix-sample-7f3a	1.0.1,1.0.2	MAL-2027-16
 npm	pdf-gods-generals-the-military-lives-of-moses-the-buddha-and-muhammad-by-richard-a-gabriel-on-textbo	*	MAL-2023-675
 npm	pdf-html5-page-flip	2.0.1,2.0.2	MAL-2026-19153
 npm	pdf-lib-enhanced	2.2.0	MAL-2026-4799
@@ -227713,6 +227723,7 @@ pypi	cryptographylibs	1.0.0,2.0.0	MAL-2024-5003
 pypi	cryptographymethods	0.0.0.1	MAL-2025-2951
 pypi	cryptolibs	1.0.0,1.2.0	MAL-2024-5004
 pypi	cryptolock	1.0.0,1.0.1	MAL-2026-5089
+pypi	cryptonia	0.0.1	MAL-2027-8
 pypi	cryptoo	2.8.2	MAL-2025-6489
 pypi	cryptoocmpare	*	MAL-2023-1740
 pypi	cryptoocompare	*	MAL-2023-1741
@@ -238094,6 +238105,7 @@ pypi	vocabbench	0.1.0	MAL-2026-18173
 pypi	vocabblend	0.1.0	MAL-2026-18174
 pypi	voicekit	0.1.0	MAL-2026-18175
 pypi	voicemetterr	1.0.0,1.0.1,1.0.2,1.0.3,1.0.4,1.0.5	MAL-2025-191921
+pypi	voidx-helper	1.0.0	MAL-2027-9
 pypi	voipms-service	0.1	MAL-2025-191922
 pypi	voltswannts	0.1.0	MAL-2026-17920
 pypi	voto3	0.1,0.2,0.2.0,0.3,0.3.0,0.7.0,0.9.0	MAL-2024-11746
